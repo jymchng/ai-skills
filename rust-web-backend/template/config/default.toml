@@ -1,0 +1,75 @@
+# config/default.toml
+#
+# Every non-secret default this service has. The values match the `Default` impls in
+# `src/config/settings.rs` exactly, on purpose: a value that appears in both places and disagrees is
+# a bug that shows up as "it works in development".
+#
+# Nothing secret belongs in this file. `jwt_secret` and `database.url` are present but empty, which
+# is not an accident — leaving them empty makes validation fail with the variable to set, instead of
+# failing later with a confusing connection or signature error:
+#
+#     auth.jwt_secret is empty; set APP__AUTH__JWT_SECRET (openssl rand -base64 48)
+#     database.url is empty; set DATABASE_URL or APP__DATABASE__URL
+#
+# Merge order, first wins only where a later layer is silent; in practice later layers override:
+#
+#   1. this file
+#   2. config/<APP_ENV>.toml            APP_ENV selects it; defaults to `development`
+#   3. .env, exported by the shell      (dotenvy, development only)
+#   4. the process environment          `APP__SECTION__KEY`
+#
+# The separator is a double underscore, so `APP__HTTP__MAX_BODY_BYTES` sets `http.max_body_bytes`.
+# `DATABASE_URL` is also accepted verbatim, because every PostgreSQL tool already agrees on it.
+
+[server]
+# 127.0.0.1 rather than 0.0.0.0: a laptop on an untrusted network should not expose a development
+# server. A container sets APP__SERVER__HOST=0.0.0.0.
+host = "127.0.0.1"
+port = 8080
+
+[database]
+url = ""
+# Instances x max_connections must stay below the database's own max_connections. That is the
+# arithmetic that ends in "FATAL: sorry, too many clients already".
+max_connections = 10
+min_connections = 1
+acquire_timeout_ms = 3000
+idle_timeout_s = 600
+max_lifetime_s = 1800
+
+[auth]
+jwt_secret = ""
+jwt_issuer = "http://localhost:8080"
+jwt_audience = "api"
+# 15 minutes: long enough that a client is not refreshing constantly, short enough that a revoked
+# role stops mattering quickly. Access tokens are stateless and cannot be revoked.
+access_token_ttl_s = 900
+# 30 days, rotated on every use. Presenting an already-rotated token revokes the whole family.
+refresh_token_ttl_s = 2592000
+# OWASP's Argon2id baseline: 19 MiB, 2 iterations, 1 lane. Raising these raises the CPU cost of
+# every login and of every deliberately failed login (see password::burn).
+argon2_memory_kib = 19456
+argon2_iterations = 2
+argon2_parallelism = 1
+
+[cors]
+# Empty means "install no CORS layer at all", which is correct for a service that only talks to
+# other services. A browser client needs its exact origins listed here.
+#
+#   allowed_origins = ["https://app.example.com"]
+allowed_origins = []
+
+[http]
+request_timeout_s = 10
+max_body_bytes = 1048576
+rate_limit_per_minute = 120
+
+[observability]
+# `pretty` for a terminal, `json` for a log shipper.
+log_format = "pretty"
+# One of trace, debug, info, warn, error. Directive syntax belongs in RUST_LOG, not here.
+log_level = "info"
+
+[docs]
+# Serves GET /openapi.json and the interactive reference.
+enabled = true

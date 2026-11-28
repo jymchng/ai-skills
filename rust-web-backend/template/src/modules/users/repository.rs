@@ -29,7 +29,9 @@
 //! ```
 //!
 //! The migration in `migrations/` is the authority; the block above is repeated so this file can
-//! be read on its own, and so the list ordering below has an index to match.
+//! be read on its own, and so the list ordering below has an index to match. Columns this module
+//! does not read are omitted on purpose — `users.last_login_at`, added by
+//! `0002_add_users_last_login_at.sql`, is written by the login path and never selected here.
 //!
 //! No query here selects `password_hash`. The one place a hash appears is a parameter of
 //! [`insert`] and [`update`]: it goes in, never out.

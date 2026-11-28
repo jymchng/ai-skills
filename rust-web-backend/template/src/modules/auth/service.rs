@@ -111,6 +111,17 @@ impl AuthService {
             .issue_pair(&mut connection, &user, role, Uuid::new_v4())
             .await?;
 
+        // After the tokens exist, and never fatal: the credentials were correct, so a bookkeeping
+        // write that failed is worth a warning and nothing else. Failing here would answer 500 to a
+        // login that worked and invite the client to retry it.
+        if let Err(error) = store::touch_last_login(&mut connection, user.id).await {
+            tracing::warn!(
+                user_id = %user.id,
+                error = %error,
+                "could not record the last login"
+            );
+        }
+
         Ok(issued.response)
     }
 

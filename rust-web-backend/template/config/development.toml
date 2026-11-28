@@ -1,0 +1,65 @@
+# config/development.toml
+#
+# Local development and CI. This file is committed, so everything in it must be safe in a public
+# repository and useful with no further setup beyond `docker compose up`.
+#
+# The connection string below matches docker-compose.yml on purpose: `app`/`app` against a database
+# named `app` on localhost. It is a throwaway credential for a container that is not reachable from
+# outside the machine, not a secret — and it is the only environment where `sslmode=disable` is
+# acceptable. Validation refuses that setting in production.
+#
+# Everything here can be overridden: `DATABASE_URL` beats `database.url`, and
+# `APP__OBSERVABILITY__LOG_LEVEL` beats `observability.log_level`.
+
+[server]
+# Unchanged from the default: a laptop should bind loopback. A container sets
+# APP__SERVER__HOST=0.0.0.0 via .env.
+host = "127.0.0.1"
+port = 8080
+
+[database]
+url = "postgres://app:app@localhost:5432/app?sslmode=disable"
+# Small on purpose: a developer machine runs several services, and a pool that opens ten
+# connections each is how a local database runs out of them.
+max_connections = 5
+min_connections = 1
+acquire_timeout_ms = 3000
+idle_timeout_s = 600
+max_lifetime_s = 1800
+
+[auth]
+# Deliberately not set here. There is no such thing as a development JWT secret that is safe to
+# commit: it would be copied into a deployment sooner or later. Generate one into .env instead:
+#
+#     openssl rand -base64 48
+#     APP__AUTH__JWT_SECRET=<paste>
+jwt_secret = ""
+jwt_issuer = "http://localhost:8080"
+jwt_audience = "rust-web-backend-api"
+access_token_ttl_s = 900
+refresh_token_ttl_s = 2592000
+# The production cost. Lowering it to make tests fast would make the tests test a different
+# hasher; the auth tests that hash use the same parameters as production for that reason.
+argon2_memory_kib = 19456
+argon2_iterations = 2
+argon2_parallelism = 1
+
+[cors]
+# A local browser client. `localhost` and `127.0.0.1` are different origins to a browser, so both
+# are listed; that is a common afternoon lost otherwise.
+allowed_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+[http]
+request_timeout_s = 10
+max_body_bytes = 1048576
+# High enough that a person clicking around is never throttled, low enough that a loop in a test
+# shows up as a 429 rather than as a slow test suite.
+rate_limit_per_minute = 120
+
+[observability]
+# `RUST_LOG` still wins for per-crate directives; this is the floor.
+log_level = "debug"
+log_format = "pretty"
+
+[docs]
+enabled = true

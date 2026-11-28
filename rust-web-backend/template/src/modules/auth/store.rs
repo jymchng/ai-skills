@@ -16,7 +16,8 @@
 //!     role          TEXT NOT NULL CHECK (role IN ('user', 'admin')),
 //!     is_active     BOOLEAN NOT NULL DEFAULT TRUE,
 //!     created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-//!     updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+//!     updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+//!     last_login_at TIMESTAMPTZ                     -- added in 0002
 //! );
 //!
 //! CREATE TABLE refresh_tokens (
@@ -28,10 +29,12 @@
 //!     revoked_at  TIMESTAMPTZ,
 //!     replaced_by UUID REFERENCES refresh_tokens (id) ON DELETE SET NULL
 //! );
+//!
+//! CREATE INDEX refresh_tokens_live_family_idx ON refresh_tokens (family_id) WHERE revoked_at IS NULL;
 //! ```
 //!
-//! The migration in `migrations/` is the authority; the block above exists so this module can be
-//! read without opening another file.
+//! `migrations/0001_initial_schema.sql` and `0002_add_users_last_login_at.sql` are the authority;
+//! the block above exists so this module can be read without opening another file.
 
 use sqlx::{FromRow, PgConnection};
 use time::OffsetDateTime;
@@ -230,4 +233,25 @@ pub async fn revoke_family(
     .await
     .map(|result| result.rows_affected())
     .map_err(ApplicationError::from)
+}
+
+/// Records a successful login in `users.last_login_at`.
+///
+/// `updated_at` is deliberately not touched. A login is not a profile edit, and a client that
+/// caches the profile it fetched from `/auth/me` should not see it change every time the user logs
+/// in. The column arrives in `0002_add_users_last_login_at.sql`, which is also the template's
+/// worked example of an additive migration.
+///
+/// The caller logs a failure here rather than returning it: the password was already verified, so a
+/// bookkeeping write that failed must not turn a correct login into a 500.
+pub async fn touch_last_login(
+    connection: &mut PgConnection,
+    user_id: Uuid,
+) -> Result<(), ApplicationError> {
+    sqlx::query("UPDATE users SET last_login_at = now() WHERE id = $1")
+        .bind(user_id)
+        .execute(connection)
+        .await
+        .map(|_| ())
+        .map_err(ApplicationError::from)
 }

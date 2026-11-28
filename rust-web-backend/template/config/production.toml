@@ -1,0 +1,70 @@
+# config/production.toml
+#
+# Real traffic. Two things are deliberately left empty here, because a production value that is
+# committed is a production value that leaks:
+#
+#   database.url   -> DATABASE_URL                      (or APP__DATABASE__URL)
+#   auth.jwt_secret -> APP__AUTH__JWT_SECRET             (openssl rand -base64 48)
+#
+# Validation fails on both with the variable to set, and no secret has to be invented for this file
+# to exist. Everything else below is a non-secret default that a deployment may override.
+
+[server]
+# A container is reachable only through its own namespace, so binding all interfaces is correct
+# here in a way that it is not on a laptop.
+host = "0.0.0.0"
+port = 8080
+
+[database]
+url = ""
+# Instances x max_connections must stay below the database's max_connections. At three replicas
+# that is 60 connections, which a small managed instance can serve and a micro one cannot.
+max_connections = 20
+# Keeping five warm avoids a burst of connection setup after a quiet period, at the cost of five
+# idle backends. A pool that is never warm turns the first request after a pause into a timeout.
+min_connections = 5
+acquire_timeout_ms = 2000
+idle_timeout_s = 300
+max_lifetime_s = 1800
+
+[auth]
+jwt_secret = ""
+# Not a placeholder that would pass validation and be forgotten: an empty issuer is refused at
+# startup, so the deployment has to state who it is.
+#
+#   jwt_issuer = "https://api.example.com"
+jwt_issuer = ""
+# Tokens minted for another service are rejected by the `aud` check, so this must be stable for the
+# life of the issued tokens.
+jwt_audience = "rust-web-backend-api"
+# 15 minutes: the window in which a role change or a disabled account has not taken effect yet.
+access_token_ttl_s = 900
+refresh_token_ttl_s = 2592000
+# Raising these costs CPU on every login; measure before changing them.
+argon2_memory_kib = 19456
+argon2_iterations = 2
+argon2_parallelism = 1
+
+[cors]
+# No browser clients by default. Listing an origin here is a deliberate act; a wildcard is refused
+# by validation in this environment.
+#
+#   allowed_origins = ["https://app.example.com"]
+allowed_origins = []
+
+[http]
+request_timeout_s = 10
+max_body_bytes = 1048576
+rate_limit_per_minute = 120
+
+[observability]
+# One JSON object per line, for a log shipper. `pretty` in production means a log aggregator that
+# cannot parse anything.
+log_format = "json"
+log_level = "info"
+
+[docs]
+# The OpenAPI document and the interactive reference are off by default here: they describe every
+# endpoint and every field, which is a map of the service for anyone who can reach it. A deployment
+# that wants them public turns them back on and puts them behind the network policy.
+enabled = false
