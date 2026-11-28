@@ -1,0 +1,12 @@
+# Single-application repository. The `packages` field is what a monorepo
+# extends (apps/*, packages/*); see references/monorepo.md. It is declared here
+# so `pnpm install` behaves identically before and after a workspace split.
+packages:
+  - "."
+
+onlyBuiltDependencies:
+  - "@sentry/cli"
+  - "@tailwindcss/oxide"
+  - "esbuild"
+  - "sharp"
+  - "unrs-resolver"
