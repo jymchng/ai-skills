@@ -1,7 +1,6 @@
 # Only stable rustfmt options are set. Anything here that stable rustfmt does not know is
 # silently ignored with a warning, which trains people to ignore warnings — so the
-# nightly-only knobs this project would like (`imports_granularity`, `group_imports`,
-# `wrap_comments`) stay commented out rather than half-working.
+# nightly-only knobs this project would like stay commented out rather than half-working.
 edition = "2024"
 max_width = 100
 hard_tabs = false
@@ -12,12 +11,12 @@ use_try_shorthand = true
 reorder_imports = true
 reorder_modules = true
 match_block_trailing_comma = true
-trailing_comma = "Vertical"
-trailing_semicolon = true
-empty_item_single_line = true
-fn_single_line = false
 
-# Requires nightly:
+# Requires nightly (stable rustfmt warns and ignores these):
+# empty_item_single_line = true
+# fn_single_line = false
+# trailing_comma = "Vertical"
+# trailing_semicolon = true
 # imports_granularity = "Module"
 # group_imports = "StdExternalCrate"
 # wrap_comments = true
