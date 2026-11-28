@@ -74,13 +74,12 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
 
 # --- Security ---------------------------------------------------------------
-# Argon2 0.5 and rand 0.8 share rand_core 0.6, so `SaltString::generate` accepts the same
-# `OsRng` used to mint refresh tokens. Keeping them on one rand_core avoids two copies of
-# the RNG traits in the tree.
+# Argon2id for passwords, `jsonwebtoken` for HS256 access and refresh tokens. Salts come from
+# `argon2`'s re-exported `rand_core::OsRng`, and token identifiers are UUID v4s, so neither the
+# `rand` crate nor a base64 encoder is needed: both would be a second copy of something already
+# in the tree.
 argon2 = "0.5"
 jsonwebtoken = "9.3"
-rand = "0.8"
-base64 = "0.22"
 
 # --- Domain primitives ------------------------------------------------------
 uuid = { version = "1.26", features = ["v4", "serde"] }

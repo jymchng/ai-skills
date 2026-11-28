@@ -11,6 +11,7 @@
 //! - [`database`] — pool construction, migrations and the readiness probe.
 //! - [`errors`] — [`ApplicationError`] and its problem-document rendering.
 //! - [`http`] — routing, middleware, extractors and operational endpoints.
+//! - [`modules`] — feature modules: authentication today, and the pattern for the next one.
 //! - [`observability`] — logging, metrics and request correlation.
 //! - [`state`] — the value handlers receive.
 //!
@@ -40,6 +41,7 @@ pub mod config;
 pub mod database;
 pub mod errors;
 pub mod http;
+pub mod modules;
 pub mod observability;
 pub mod state;
 

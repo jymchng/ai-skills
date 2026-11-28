@@ -10,6 +10,11 @@
 //! | `GET /health/ready` | none | readiness probe: probes PostgreSQL, `503` when it is down |
 //! | `GET /metrics` | none | Prometheus exposition (restrict at the network layer) |
 //! | `GET /api/v1` | none | service identity and version |
+//! | `POST /api/v1/auth/register` | none | create an account |
+//! | `POST /api/v1/auth/login` | none | exchange credentials for a token pair |
+//! | `POST /api/v1/auth/refresh` | refresh token in the body | rotate a token pair |
+//! | `POST /api/v1/auth/logout` | refresh token in the body | revoke the rotation family |
+//! | `GET /api/v1/auth/me` | bearer access token | the caller's own account |
 //!
 //! Operational endpoints sit outside `/api/v1` and outside authentication on purpose: an
 //! orchestrator must be able to probe a process before it can authenticate, and a readiness
@@ -40,6 +45,7 @@ use crate::{
         middleware::{body_limit, cors, rate_limit, request_id, timeout, trace},
         responses,
     },
+    modules::auth,
     state::AppState,
 };
 
@@ -61,6 +67,7 @@ pub fn build(state: &AppState) -> Router {
     // would take the instance out of rotation for the wrong reason.
     let api = Router::new()
         .route("/", get(index))
+        .nest("/auth", auth::routes())
         .layer(middleware::from_fn(move |request, next| {
             let limiter = Arc::clone(&limiter);
             async move { rate_limit::enforce(limiter, request, next).await }
