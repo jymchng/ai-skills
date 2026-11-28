@@ -1,0 +1,36 @@
+# Anything listed here is absent from the Docker build context, which keeps images small
+# and keeps secrets out of the builder stage.
+
+# Build output: the builder produces its own.
+target/
+**/target/
+*.profraw
+*.profdata
+
+# Version control and CI metadata are not needed inside the image.
+.git/
+.gitignore
+.github/
+
+# Local configuration. Secrets reach the container through the environment at run time,
+# never through the image.
+.env
+.env.*
+docker-compose.yml
+docker-compose.override.yml
+
+# Development-only trees.
+tests/
+benches/
+docs/
+scratch/
+tmp/
+
+# Editor and OS noise
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Local database/volume state, should anyone run compose with a bind mount here.
+data/

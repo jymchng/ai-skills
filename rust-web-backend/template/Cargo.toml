@@ -1,0 +1,142 @@
+[package]
+# `{{project_name}}` is the human-facing name (usually kebab-case); `{{crate_name}}` is the
+# same identifier with hyphens folded to underscores so `use` statements and `cargo` agree.
+name = "{{project_name}}"
+version = "0.1.0"
+edition = "2024"
+# The floor is enforced, not aspirational: every dependency below is pinned to a major
+# version whose own declared `rust_version` is <= 1.85. Raising this value is a deliberate
+# decision that needs a changelog entry, because it silently drops older toolchains.
+rust-version = "1.85"
+description = "{{description}}"
+authors = ["{{author_name}}"]
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/{{author_name}}/{{project_name}}"
+keywords = ["axum", "postgres", "api", "backend"]
+categories = ["web-programming::http-server"]
+publish = false
+
+[dependencies]
+# --- HTTP -------------------------------------------------------------------
+axum = { version = "0.8", features = ["macros", "http2"] }
+tower = { version = "0.5", features = ["util", "timeout", "limit"] }
+tower-http = { version = "0.7", features = [
+  "trace",
+  "request-id",
+  "cors",
+  "compression-gzip",
+  "timeout",
+  "limit",
+  "catch-panic",
+  "set-header",
+  "sensitive-headers",
+] }
+http = "1.5"
+
+# --- Runtime ----------------------------------------------------------------
+tokio = { version = "1.54", features = [
+  "macros",
+  "rt-multi-thread",
+  "signal",
+  "net",
+  "time",
+  "sync",
+] }
+
+# --- Serialization ----------------------------------------------------------
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# --- Persistence ------------------------------------------------------------
+# `default-features = false` matters: sqlx's default set drags in every driver and the
+# `macros` feature, which compiles queries by connecting to a database at build time.
+# This template deliberately uses runtime queries (`sqlx::query_as`), so a build never
+# needs `DATABASE_URL`.
+sqlx = { version = "0.8", default-features = false, features = [
+  "runtime-tokio-rustls",
+  "postgres",
+  "uuid",
+  "time",
+  "migrate",
+  "derive",
+] }
+
+# --- Configuration ----------------------------------------------------------
+# One typed configuration tree, layered as: defaults -> config/<env>.toml -> APP__* env.
+figment = { version = "0.10", features = ["toml", "env"] }
+dotenvy = "0.15"
+
+# --- Errors and diagnostics -------------------------------------------------
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
+
+# --- Security ---------------------------------------------------------------
+# Argon2 0.5 and rand 0.8 share rand_core 0.6, so `SaltString::generate` accepts the same
+# `OsRng` used to mint refresh tokens. Keeping them on one rand_core avoids two copies of
+# the RNG traits in the tree.
+argon2 = "0.5"
+jsonwebtoken = "9.3"
+rand = "0.8"
+base64 = "0.22"
+
+# --- Domain primitives ------------------------------------------------------
+uuid = { version = "1.26", features = ["v4", "serde"] }
+# `time`, not `chrono`: sqlx, utoipa and serde all support it, so one time crate is
+# enough and the tree does not carry two date libraries with different formatting rules.
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+validator = { version = "0.20", features = ["derive"] }
+utoipa = { version = "5.5", features = ["axum_extras", "uuid", "time"] }
+
+[dev-dependencies]
+criterion = { version = "0.7", features = ["html_reports"] }
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+
+[[bench]]
+name = "api_throughput"
+harness = false
+
+# Lint policy. Groups are `warn` so `cargo clippy -- -D warnings` turns them into the gate;
+# keeping the level here means `cargo clippy` alone stays informative instead of blocking.
+#
+# `clippy::unwrap_used` and `clippy::expect_used` are **not** set here. A `[lints]` table is
+# package-wide and cannot tell `#[cfg(test)]` code from production code, and tests legitimately
+# unwrap. They are denied at the crate roots with
+# `#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]` instead.
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+# Panicking by accident is the failure mode this template exists to avoid, so these are
+# hard errors even outside CI.
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+# Correctness-adjacent style lints worth keeping explicit even though `all` covers them,
+# listed because they were the ones reviewers actually asked for.
+await_holding_lock = "deny"
+large_futures = "warn"
+redundant_clone = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+incremental = false
+# `catch_panic` in the middleware stack needs unwinding; `panic = "abort"` would turn a
+# handled panic into a process exit.
+panic = "unwind"
+
+[profile.bench]
+lto = "thin"
+codegen-units = 1
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

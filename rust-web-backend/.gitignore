@@ -29,7 +29,7 @@ Cargo.lock
 *.log
 
 # Scratch space for scaffold runs: rendered templates, throwaway projects, archived
-# output. Reproducible from `template/` plus the three tokens, so never committed.
+# output. Reproducible from `template/` plus the scaffold tokens, so never committed.
 /scratch/
 /tmp/
 /out/

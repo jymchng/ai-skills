@@ -1,0 +1,35 @@
+# Build output. `target/` is per-machine state, never shared.
+/target/
+**/*.rs.bk
+
+# Cargo.lock is **not** ignored. This template produces a binary, so the lockfile is the
+# only record of what was tested; CI runs with `--locked` because of it.
+
+# Coverage and profiling artefacts (cargo llvm-cov, cargo nextest)
+*.profraw
+*.profdata
+/lcov.info
+/coverage/
+/htmlcov/
+/tarpaulin-report.*
+
+# Local configuration and secrets. `.env` is generated from `.env.example`; every value in
+# `.env.example` is a placeholder and `.env` is where real ones go. Never commit either
+# if it ever holds a credential.
+.env
+.env.*
+!.env.example
+
+# Compose overrides for one machine
+docker-compose.override.yml
+
+# Runtime noise
+*.log
+/tmp/
+/scratch/
+
+# Editor and OS noise
+.idea/
+.vscode/
+*.swp
+.DS_Store

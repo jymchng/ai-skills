@@ -1,0 +1,17 @@
+# The channel is `stable`, not a pinned version, because this file ships to projects that
+# should receive toolchain fixes without a template release. Reproducibility comes from
+# `rust-version = "1.85"` in Cargo.toml (the floor CI verifies against) and from
+# Cargo.lock in a rendered project (the exact dependency set).
+#
+# Switch channel to e.g. "1.85.0" when a project needs byte-identical builds across
+# machines; that is a project decision, not a template one.
+[toolchain]
+channel = "stable"
+profile = "minimal"
+components = [
+  # rustfmt and clippy are hard gates in CI.
+  "rustfmt",
+  "clippy",
+  # `llvm-tools-preview` provides the profiler runtime `cargo llvm-cov` needs.
+  "llvm-tools-preview",
+]

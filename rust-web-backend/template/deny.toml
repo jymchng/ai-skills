@@ -1,0 +1,63 @@
+# cargo-deny policy. Run with `cargo deny check` (or `cargo deny --all-features check`).
+# Every entry that is not the obvious default carries the reason it is there.
+
+[graph]
+# Check the dependency graph for the platforms this service actually ships to. Adding a
+# target here widens the audit surface; removing one can hide a vulnerable transitive
+# dependency that only exists for a dropped platform.
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+]
+
+[advisories]
+version = 2
+# A yanked crate is not necessarily vulnerable, but it is unsupported: fail and make the
+# maintainer decide, rather than silently shipping something the registry withdrew.
+yanked = "deny"
+# Only fail on advisories that affect code paths this workspace actually uses.
+unmaintained = "workspace"
+ignore = []
+
+[licenses]
+version = 2
+# Permissive licences plus MPL-2.0 (file-level copyleft, fine for a service) and
+# Unicode-3.0 (unicode-ident, unavoidable through syn/proc-macro2).
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "0BSD",
+  "Unicode-3.0",
+  "Zlib",
+  "MPL-2.0",
+  "CC0-1.0",
+  # `ring` (pulled in by jsonwebtoken) ships under a composite OpenSSL-style licence.
+  # It is not copyleft in the GPL sense, but it is not OSI-permissive either, so it is
+  # named explicitly rather than folded into a wildcard.
+  "OpenSSL",
+]
+confidence-threshold = 0.93
+
+[licenses.private]
+# Workspace crates are first-party and carry the package licence; no need to detect one.
+ignore = true
+
+[bans]
+# Duplicate major versions are a review prompt, not a build breaker: the tree is small and
+# `cargo tree -d` in CI makes them visible.
+multiple-versions = "warn"
+# Wildcard requirements make builds depend on whatever resolved last.
+wildcards = "deny"
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
