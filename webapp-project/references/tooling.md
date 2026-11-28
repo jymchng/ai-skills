@@ -96,7 +96,7 @@ Allowed types come from `@commitlint/config-conventional` (`feat`, `fix`, `chore
 
 ## Knip and dependency hygiene
 
-`knip.json` declares the real entry points — App Router files, `src/proxy.ts`, `next.config.ts`, `drizzle.config.ts`, `src/db/seed.ts`, migrations, `.storybook/main.ts` and stories — so framework-driven imports are not reported as unused. Rules: files/dependencies/unlisted are errors; unused exports and types are warnings.
+`knip.json` declares the real entry points — App Router files, `next.config.ts`, `drizzle.config.ts`, `src/db/seed.ts`, migrations, `.storybook/main.ts` and stories — so framework-driven imports are not reported as unused. Rules: files/dependencies/unlisted are errors; unused exports and types are warnings.
 
 `renovate.json` groups upgrades: framework (Next/React), database (Drizzle), lint/format, test tooling, and everything else, with `rangeStrategy: "bump"`, dashboard approval for major framework bumps, and lockfile maintenance monthly.
 
@@ -117,6 +117,32 @@ Storybook 10 with `@storybook/nextjs`: stories live beside the component (`Compo
 | TypeScript | Workspace version, not the editor's | Prevents phantom errors. |
 | Tailwind IntelliSense | `tailwind.config.ts` | Class completion and sorting agree with Prettier. |
 | Env files | Copy `.env.example` → `.env` | `.env` is git-ignored; see `security.md`. |
+
+## Alternatives and trade-offs
+
+| Option | Strengths | Costs | Choose it when |
+| --- | --- | --- | --- |
+| ESLint + Prettier (this template) | ESLint owns correctness, Prettier owns formatting, both are the ecosystem default; every editor and CI system already understands them; type-aware rules catch real bugs | Two tools, two configs, and the "which tool owns this rule" question recurs | You want maximum rule coverage and zero surprises. |
+| Biome | One binary, one config, ~20x faster; formatter and linter built in; excellent Next.js support | Smaller rule set than typescript-eslint (as of v2), no type-aware rules, plugin ecosystem far smaller | Lint/format time is a real bottleneck, or you want one tool and fewer dependencies. |
+| `oxlint` | Extremely fast, native, ESLint-compatible rule names | Rules only — no formatter, incomplete coverage | You want a pre-commit fast path in front of ESLint. |
+| `tsc --noEmit` alone | Zero extra tooling | Catches types only: unused imports, hook dependencies, accessibility and floating promises all pass | Never as the only check. |
+| Prettier only | No rule debate at all | No correctness rules | A very small codebase with disciplined review. |
+
+Biome is the credible alternative and the migration is mostly mechanical (`biome check --write`), but the type-aware rules in this template (`no-floating-promises`, `require-await`, `consistent-type-imports`) are exactly the ones that catch real Next.js bugs — an unawaited `redirect()`-adjacent promise, an async handler that never awaits — and Biome does not have an equivalent yet. Revisit when it does; the cost of switching is one config file and a pre-commit hook.
+
+## Package manager and runtime
+
+| Option | Strengths | Costs | Choose it when |
+| --- | --- | --- | --- |
+| pnpm (this template) | Content-addressed store, strict `node_modules` (no phantom dependencies), fast, `pnpm dlx`, first-class workspaces | Some tools assume hoisted `node_modules`; occasional `onlyBuiltDependencies` prompts | Default for apps; the strictness is a feature. |
+| npm | Ships with Node, zero setup, universally understood | Slow on large trees, no phantom-dependency protection, weaker workspace ergonomics | A contributor's first five minutes matter more than CI minutes. |
+| Yarn (Berry) | Plug'n'Play removes `node_modules`, strong constraints | PnP breaks tools that read the filesystem; a smaller plugin ecosystem now | You want strict dependency enforcement and no hoisting at all. |
+| Bun | Very fast install and runtime, built-in test runner and bundler, Node-compatible APIs | Not 1:1 with Node for every native module; production platforms are still Node-first; `drizzle-kit` and `next build` edge cases appear | Local scripts and tests, with production still on Node. |
+| Node 24 LTS | Matches production runtimes, stable | Slower installs than Bun (mitigated by pnpm) | Always the production runtime. |
+
+Bun as the *package manager* (`bun install`, `bunx`) is largely a drop-in for this template, with one caveat that bites: the lockfile is `pnpm-lock.yaml`, so mixing the two produces divergent trees. Pick one per repository and enforce it with `packageManager` in `package.json`. Bun as the *runtime* for `next build` is not supported in the same way Node is — deploy on Node even if you develop on Bun.
+
+Whatever you choose, keep the contract in `package.json` `scripts` unchanged; CI, hooks and documentation all reference `pnpm <script>`. Renaming the runner means editing `.github/workflows/*`, `.husky/*` and the docs in one change, which is the point of having the scripts indirection at all.
 
 ## Troubleshooting
 

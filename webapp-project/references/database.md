@@ -18,12 +18,14 @@ PostgreSQL 16 with Drizzle ORM, migrations committed as SQL, and a data-access l
 ```
 src/db/
   index.ts          postgres() client + drizzle(db, { schema }) export
-  schema.ts         all table definitions, index definitions, relations
+  schema/           one file per domain: auth.ts, organisations.ts, projects.ts, billing.ts
+  schema/index.ts   re-exports every table so drizzle({ schema }) sees them all
+  relations.ts      drizzle relations() definitions (kept separate so circular FKs are fine)
   seed.ts           idempotent fixtures (pnpm db:seed)
   migrations/       generated SQL + meta/ journal (committed, never edited)
 ```
 
-`drizzle.config.ts` at the project root points `drizzle-kit` at `src/db/schema.ts`, writes to `src/db/migrations`, dialect `postgresql`, and reads `DATABASE_URL` from the environment.
+`drizzle.config.ts` at the project root points `drizzle-kit` at `src/db/schema/index.ts`, writes to `src/db/migrations`, dialect `postgresql`, and reads `DATABASE_URL` from the environment.
 
 Only `src/db/index.ts` constructs a connection. Two pools in one process exhaust Postgres connections in serverless environments; `globalThis` caching guards against HMR creating a new pool on every reload.
 
@@ -69,7 +71,7 @@ Every tenant-scoped index starts with `organisation_id`: queries are always filt
 
 | Command | Effect | Use |
 | --- | --- | --- |
-| `pnpm db:generate` | Diffs `schema.ts` against the journal and writes `.sql` | After every schema edit. Review the SQL. |
+| `pnpm db:generate` | Diffs `src/db/schema/` against the journal and writes `.sql` | After every schema edit. Review the SQL. |
 | `pnpm db:migrate` | Applies pending migrations | Local, CI, and production deploys. |
 | `pnpm db:push` | Force-syncs schema without migration files | Throwaway local databases only. |
 | `pnpm db:studio` | Drizzle Studio | Inspecting rows. |
@@ -88,7 +90,7 @@ Because everything is plain SQL, the generated files are readable in review and 
 
 ## Query patterns
 
-Reads live in `src/server/queries/*.ts`; writes in `src/server/actions/*.ts` (or `src/server/services/*.ts` when reused). Both go through Drizzle — a raw `db.execute(sql\`...\`)` is allowed only for reporting queries with a comment explaining why.
+Reads live in `src/server/services/*.ts`; writes in `src/server/actions/*.ts` (or as a service function when reused). Both go through Drizzle — a raw `db.execute(sql\`...\`)` is allowed only for reporting queries with a comment explaining why.
 
 ```ts
 export async function listProjects(organisationId: string) {
@@ -149,6 +151,25 @@ Seed data must never include real secrets, real emails, or anything that would b
 - Integration tests run against `TEST_DATABASE_URL` (`webapp_test`), created by the init script in `docker-compose.yml`.
 - Each test file runs in a transaction that is rolled back, or truncates the tables it owns in `beforeEach`.
 - e2e uses the same test database and asserts through the UI; see `testing.md`.
+
+## Alternatives and trade-offs
+
+| Option | Strengths | Costs | Choose it when |
+| --- | --- | --- | --- |
+| Drizzle (this template) | SQL-shaped, no code generation step, types inferred from the schema, edge-capable, tiny runtime | Younger ecosystem than Prisma; no built-in migration diffing against a live DB (use `db:push` for local only); relations must be declared by hand | You are comfortable with SQL and want the generated SQL to be reviewable in a PR. |
+| Prisma | Best-in-class DX, `prisma migrate` with drift detection, huge ecosystem, mature Studio | A generation step and a separate engine binary; historically awkward on edge/serverless cold starts; the schema is a second language (`.prisma`) next to TypeScript | The team is unfamiliar with SQL, or you want migrations and introspection handled for you. |
+| Kysely | Superb type-safe query builder, no schema DSL, incremental adoption over raw SQL | You write migrations yourself (or add `kysely-ctl`); no relational query API | You want typed SQL without an ORM owning your schema. |
+| Raw SQL + `postgres.js` | Zero abstraction, total control, smallest surface | No type inference from the database; every query and row type is hand-written | A small, stable schema where the ORM earns nothing. |
+| `pg` / node-postgres | Ubiquitous, every tutorial and extension assumes it | No typed query builder; pool tuning is yours | You need a driver with unusual proxy or pooler requirements. |
+
+Drizzle was chosen because the acceptance bar for this template is *reviewable SQL*: `drizzle-kit generate` writes a plain `.sql` file that a reviewer can read, a mixed-version deploy can replay, and a DBA can audit. Prisma's generation step and engine binary buy a better developer experience at the cost of a build artefact that must match the runtime exactly.
+
+The ports matter more than the ORM: the repository layer takes an injectable `database`, so replacing Drizzle with Kysely means rewriting `src/server/services/*` and the schema definition, not every page, action and route handler. What you would lose is the compile-time tie between the Postgres enum and `ProjectStatus` — keep that link if you migrate.
+
+Two limits are worth knowing before you commit:
+
+- **Drizzle will not diff against a live database for you.** That is why `db:push` is local-only here and production always replays committed SQL.
+- **`drizzle-kit` loads `drizzle.config.ts`, which validates `DATABASE_URL`.** A tool run without the variable set (CI, `knip`) must either provide a dummy URL or be excluded; silently defaulting to a localhost URL hides real misconfiguration.
 
 ## Troubleshooting
 

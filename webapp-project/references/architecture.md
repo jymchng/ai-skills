@@ -20,19 +20,22 @@ The template is a **Next.js 15 App Router** application with **React Server Comp
 ```
 src/
   app/                      route segments (only routing concerns)
-    (marketing)/            public pages, no auth
-    (auth)/                 sign-in, sign-up, verify, reset
-    (app)/                  authenticated application shell
+    (auth)/                 sign-in, sign-up — no session guard
+    (dashboard)/            authenticated application shell
       [orgSlug]/            tenant-scoped segments
-    api/                    route handlers (webhooks, auth, health)
+    api/                    route handlers (auth, projects REST, Stripe webhook)
+    dashboard/              post-sign-in redirect target
     layout.tsx              root layout: providers, fonts, metadata
-    globals.css             Tailwind entry point
+    loading.tsx             route-level loading UI
+    error.tsx               route error boundary
+    not-found.tsx           404
   components/
     ui/                     shadcn/ui primitives (generated, styled)
-    <feature>/              feature components
+    <feature>/              feature components (+ co-located stories, tests)
   db/
     index.ts                pooled client, drizzle instance
-    schema.ts               table definitions (single source of truth)
+    schema/                 table definitions, one file per domain
+    relations.ts            drizzle relations
     seed.ts                 idempotent local fixtures
     migrations/             generated SQL, committed
   lib/
@@ -40,10 +43,15 @@ src/
     utils.ts                cn, formatDate, formatCurrency
     query-client.ts         QueryClient factory + browser singleton
     query-keys.ts           hierarchical cache-key factory
+    schemas/                zod contracts shared by actions, routes and forms
   server/
     actions/                "use server" mutations
-    queries/                read-only data access
-    services/               business rules, pure where possible
+    services/               tenant-scoped repositories (reads and writes)
+    auth/                   Better Auth config, session and authorisation helpers
+    billing/                plan catalogue, Stripe provider, webhook orchestration
+  styles/globals.css        Tailwind entry point
+  instrumentation.ts        Sentry registration per runtime (opt-in)
+  test/msw/                 MSW handlers and server for tests
   types/                    shared domain types
 tests/setup.ts              Vitest global setup (jsdom, MSW, jest-dom)
 e2e/                        Playwright specs
@@ -70,9 +78,9 @@ A Client Component boundary is a **leaf**. Placing `"use client"` on a layout tu
 
 ## Request lifecycle
 
-1. **Proxy (`src/proxy.ts`)** runs before routing for matched paths: attaches a request id, refreshes the session cookie, and rewrites unauthenticated traffic away from protected segments.
+1. **Layout guard** — there is deliberately **no middleware**: the first authenticated layout calls `requireSession()`, which redirects to `/sign-in?next=<path>` before any protected subtree renders. A matcher-based proxy drifts from the route table; a layout cannot protect a segment it does not wrap.
 2. **Route segment resolution** picks the layout chain (`app/layout.tsx` → group layout → `[orgSlug]/layout.tsx`). Layouts run once per segment and are **not** re-rendered on navigation between siblings, so they must not depend on `searchParams`.
-3. **Server Component render** calls a query from `src/server/queries`, which validates input, resolves the tenant, and reads through Drizzle.
+3. **Server Component render** calls a service from `src/server/services`, which validates input, resolves the tenant, and reads through Drizzle.
 4. **Streaming** flushes the shell; suspended sections resolve as their promises settle.
 5. **Hydration** hands dehydrated React Query state to the client boundary, which continues from the same data the server rendered.
 6. **Server Actions** invoked from the page re-validate with the same `zod` schema, mutate inside a transaction, then `revalidatePath`/`revalidateTag` (or invalidate a query key) so both caches agree.
@@ -106,7 +114,7 @@ Rule: **one mutation invalidates every layer it touched**. A Server Action that 
 | File | Purpose | Notes |
 | --- | --- | --- |
 | `error.tsx` | Render errors for a segment | Must be a Client Component; show a retry that calls `reset()`. |
-| `global-error.tsx` | Root layout failures | Renders its own `<html>`; report to Sentry here. |
+| `global-error.tsx` | Root layout failures | **Not shipped** — add it yourself once Sentry is wired: it must render its own `<html>`/`<body>` and is the only place a root-layout crash can be reported. |
 | `not-found.tsx` | 404 for `notFound()` | Used for tenant mismatches and missing records. |
 | `loading.tsx` | Skeleton for the segment | Prefer per-section `<Suspense>` for long pages. |
 
@@ -114,10 +122,10 @@ Error objects crossing a Server Action boundary are sanitised: throw a typed err
 
 ## Adding a feature
 
-1. Add tables to `src/db/schema.ts`, then `pnpm db:generate` and review the SQL.
-2. Add a query in `src/server/queries/<feature>.ts` that takes `organisationId` first.
+1. Add tables to `src/db/schema/<domain>.ts` (re-export from `schema/index.ts`), then `pnpm db:generate` and review the SQL.
+2. Add a query in `src/server/services/<feature>.ts` that takes `organisationId` first.
 3. Add mutations in `src/server/actions/<feature>.ts` with a `zod` schema and a permission check.
-4. Add the route segment under `src/app/(app)/[orgSlug]/<feature>/`.
+4. Add the route segment under `src/app/(dashboard)/[orgSlug]/<feature>/`.
 5. Add cache keys to `src/lib/query-keys.ts` if the client will read the data.
 6. Add a unit test beside the service, an integration test for the action, and an e2e journey if the flow is user-critical.
 

@@ -8,14 +8,15 @@ Better Auth owns credential storage, session cookies, OAuth handshakes and email
 
 | File | Responsibility |
 | --- | --- |
-| `src/auth/server.ts` | `betterAuth({...})` — database adapter, providers, session config, plugins. Server-only. |
-| `src/auth/client.ts` | `createAuthClient()` — browser helpers (`signIn`, `signUp`, `signOut`, `useSession`). |
-| `src/auth/providers.ts` | Builds the provider map from validated env; a provider exists only if both its values exist. |
+| `src/server/auth/index.ts` | `betterAuth({...})` — database adapter, providers, session config, plugins. Server-only. |
+| `src/server/auth/client.ts` | `createAuthClient()` — browser helpers (`signIn`, `signUp`, `signOut`, `useSession`). |
+| `src/server/auth/providers.ts` | Builds the provider map from validated env; a provider exists only if both its values exist. Server-only. |
+| `src/server/auth/providers.meta.ts` | Client-safe provider catalogue (ids, labels, scopes) — no env, no `server-only`, so a Client Component may import it. |
 | `src/app/api/auth/[...all]/route.ts` | Mounts the auth handler (`GET`/`POST`) at `/api/auth/*`. |
 | `src/server/auth/session.ts` | `getSession()`, `requireSession()`, `requireMembership()`, `requireRole()`. |
-| `src/proxy.ts` | Cheap cookie/route gate before rendering; refreshes the session. |
+| `src/app/(dashboard)/layout.tsx` | The route gate: calls `requireSession()`, which redirects anonymous traffic. No middleware — see "Route protection". |
 
-Rules: `server.ts` and the session helpers import `server-only`. The client module never imports `server.ts`.
+Rules: the server modules import `server-only`. The client module never imports the server one, and `providers.meta.ts` exists precisely so UI code can list providers without pulling environment validation into the bundle.
 
 ## Data model
 
@@ -71,15 +72,14 @@ Provider-specific setup, scopes and error diagnosis live in `auth-oauth-provider
 
 ## Route protection
 
-Three layers, each cheap-first:
+Two layers, and the second is the only one that authorises:
 
 | Layer | Check | Purpose |
 | --- | --- | --- |
-| `src/proxy.ts` | Session cookie present for protected prefixes | Avoid rendering a protected tree for anonymous traffic. |
-| Layout (`(app)/layout.tsx`) | `requireSession()` | Real validation; redirect to `/sign-in?next=<path>`. |
+| Layout (`(dashboard)/layout.tsx`) | `requireSession()` | Redirect anonymous traffic to `/sign-in?next=<path>` before rendering the protected tree. |
 | Action / route handler | `requireSession()` + `requireMembership()` + `requireRole()` | The only layer that may authorise a mutation. |
 
-A proxy-only guard is not authorisation: the matcher can miss a path, and Server Actions can be invoked directly. Every mutation re-checks server-side.
+There is **no middleware**: a matcher-based guard drifts from the route table and misses newly added segments, whereas a layout cannot protect a segment it does not wrap. The layout redirect is therefore an optimisation, not a security boundary — a Server Action can be invoked directly without ever rendering the layout, so every mutation re-checks server-side.
 
 Redirect targets must be validated as relative paths — an attacker-supplied `next=https://evil.example` is an open redirect.
 
@@ -144,11 +144,28 @@ Do not cache a session in a module-level variable; it will leak between users.
 
 Never disable auth checks in test builds; stub the session resolver instead.
 
+## Alternatives and trade-offs
+
+| Option | Strengths | Costs | Choose it when |
+| --- | --- | --- | --- |
+| Better Auth (this template) | Own your data: users and sessions in your Postgres; email+password, OAuth, 2FA, passkeys, organisations and Stripe plugins in one library; no per-MAU fee | You operate it — migrations, secret rotation, email delivery; a younger project than Auth.js | You want sessions in your own database and no vendor dependency. |
+| Auth.js (NextAuth) | The de-facto Next.js default, huge provider list, database or JWT sessions | Callback-style config is fiddly for credentials flows; organisations, 2FA and billing are not included; session shape differs per strategy | You need a well-trodden OAuth-only login and nothing more. |
+| Clerk | Hosted UI, prebuilt components, organisations and roles out of the box, fast to ship | Per-MAU pricing that punishes success; user data lives with a vendor; migrating away means re-creating every account | Time-to-market beats data ownership, typically an early startup. |
+| Supabase Auth | Auth colocated with Postgres and row-level security, generous free tier | RLS becomes the authorisation model, which is a different mental model from the helper functions here; tight coupling to Supabase | You already run Supabase and want RLS to be the isolation boundary. |
+| WorkOS / Auth0 | Enterprise SSO (SAML, SCIM), directory sync, compliance paperwork | Real cost, an external dependency for the login path | You are selling to enterprises that demand SAML on day one. |
+| Roll your own | Total control | You will reimplement session fixation, CSRF, password hashing and reset tokens — and get one of them wrong | Essentially never. |
+
+The reason this template does not use a hosted provider is tenant isolation: because sessions live in the same Postgres as `memberships`, authorisation can be a single join, and there is no window where a vendor's view of a tenant disagrees with ours. `requireSession`, `requireRole` and `requireOrganisationAccess` read that join.
+
+The cost is real and should be stated plainly: you own password reset email deliverability, secret rotation and the upgrade path. If none of that is interesting, Clerk removes the work — but plan the exit before you take it, because account migration is the part that hurts.
+
+The helper shape survives a provider swap better than the provider does: keep every page and action calling `requireSession` / `requireRole` / `requireOrganisationAccess`, and confine the replacement to `src/server/auth/*`. Anything that reads the provider's SDK directly in a page will need rewriting.
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Infinite redirect loop | Layout redirects to a path inside the protected matcher | Exclude `/sign-in`, `/sign-up`, `/verify` from the proxy matcher. |
+| Infinite redirect loop | A sign-in page is rendered inside the `(dashboard)` layout, so `requireSession()` redirects to itself | Keep auth pages in the `(auth)` route group, which has no session guard. |
 | Cookie not set behind a proxy | `BETTER_AUTH_URL` ≠ public origin | Align the value; ensure `X-Forwarded-Proto`. |
 | 401 immediately after sign-in | Mismatched cookie domain or `Secure` on http | Use `http://localhost:3000` locally, https in prod. |
 | Session lost on deploy | Secret changed | Rotate deliberately and accept re-login. |

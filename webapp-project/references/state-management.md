@@ -148,6 +148,23 @@ Root layout order matters:
 
 `QueryClientProvider` belongs in a Client Component wrapper, not in `app/layout.tsx` directly, so the layout itself stays a Server Component. React Query DevTools mount only in development.
 
+## Alternatives and trade-offs
+
+| Option | Strengths | Costs | Choose it when |
+| --- | --- | --- | --- |
+| TanStack Query (this template) | Server-state caching, deduplication, background refetch, first-class optimistic updates and rollback, devtools | A second state model to learn; retries and `staleTime` need thinking about | Data lives on a server and the UI must stay honest about freshness. |
+| Zustand | Tiny, unopinionated, no provider, easy selectors, excellent for local UI flags | You write fetching, caching, invalidation and rollback yourself | State is genuinely local (a wizard, a canvas, a filter draft) — often *alongside* Query. |
+| Redux Toolkit / RTK Query | Predictable reducers, DevTools time travel, RTK Query mirrors Query's caching, huge enterprise familiarity | Boilerplate and a store to maintain; easy to treat the store as the database | A large team needs a single auditable state contract, or you already run Redux. |
+| Jotai / atom-based | Fine-grained subscriptions, little ceremony, good derived state | Atom graphs get hard to reason about at scale; smaller ecosystem | Many independent pieces of leaf state. |
+| React Context only | No dependency, built in | Every consumer re-renders on any change; no caching, no invalidation | A rarely-changing value (theme, session, locale). |
+| URL + RSC only | No client cache at all, shareable views, smallest bundle | Full navigation on every filter change; no optimistic feedback | Lists are simple and correctness beats interactivity. |
+
+The split this template enforces is the important part, not the library: **server state belongs in TanStack Query, client state stays local**. Reaching for Zustand or Redux is fine for the second category and a mistake for the first — you would be reimplementing caching, deduplication and rollback, badly. `queryKeys` exists because the alternative, inline key strings, fails silently when an invalidation misses.
+
+If you do add Zustand or Redux, keep it off the root provider stack: the root is `QueryClientProvider` plus a theme provider, so a store added at the top re-renders the whole tree on every write. Mount it per feature.
+
+Redux Toolkit is the right answer when you need an auditable, serialisable history of state for compliance or replay; TanStack Query is the right answer when the state is a cache of the server. Most SaaS apps need the second and mistake it for the first.
+
 ## Anti-patterns
 
 | Anti-pattern | Why it hurts | Instead |

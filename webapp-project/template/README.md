@@ -42,22 +42,22 @@ Status badges live here rather than at the top so the template never ships a bro
 
 ## What is included
 
-| Concern            | Choice                                                        | Notes                                                                 |
-| ------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Framework          | Next.js 15.5 (App Router, React 19, Server Components)        | Route handlers for the API surface, Server Actions for mutations      |
-| Language           | TypeScript 5.9 in `strict` mode, no `any` in application code | Path alias `@/*` → `src/*`                                            |
-| Runtime            | Node.js 22 LTS (`engines.node >= 22.12.0`), pnpm 11.15.0      | pnpm is pinned via `packageManager`; Corepack and CI both obey it     |
-| Database           | PostgreSQL 16 via Drizzle ORM 0.45 + Drizzle Kit 0.31         | SQL migrations committed under `src/db/migrations`                    |
-| Authentication     | Better Auth 1.7 with 16 optional OAuth providers              | Sessions are read on the server; nothing sensitive reaches the client |
-| Billing            | Stripe 23 subscriptions (`pro`, `enterprise`)                 | Price IDs come from the environment, never from literals              |
-| Server state       | TanStack Query 5                                              | `src/lib/query-keys.ts` is the single source of query keys            |
-| Validation         | Zod 4                                                         | One schema serves forms (`react-hook-form`), route handlers and env   |
-| UI                 | Tailwind CSS 3.4 + shadcn/ui (`new-york`), Radix primitives   | Styling lives in `src/components`; no CSS-in-JS                       |
-| Component workshop | Storybook 10.6                                                | Stories sit next to components; a11y addon is on                      |
-| Testing            | Vitest 3 + Testing Library, Playwright 1.65, MSW              | Unit, integration and end-to-end layers; 81 % coverage floor          |
-| Observability      | Sentry 11 (server, edge and client)                           | Instrumentation files at the `src` root; release tagging via env      |
-| Tooling            | ESLint 9 flat config, Prettier 3, Knip 6, commitlint, husky   | Fast hooks locally, slow checks in CI                                 |
-| CI/CD              | GitHub Actions, Codecov, Dependabot, dependency review        | Every action pinned to a commit SHA                                   |
+| Concern            | Choice                                                        | Notes                                                                         |
+| ------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Framework          | Next.js 15.5 (App Router, React 19, Server Components)        | Route handlers for the API surface, Server Actions for mutations              |
+| Language           | TypeScript 5.9 in `strict` mode, no `any` in application code | Path alias `@/*` → `src/*`                                                    |
+| Runtime            | Node.js 22 LTS (`engines.node >= 22.12.0`), pnpm 11.15.0      | The pnpm version is pinned via `packageManager`; Corepack and CI both obey it |
+| Database           | PostgreSQL 16 via Drizzle ORM 0.45 + Drizzle Kit 0.31         | SQL migrations committed under `src/db/migrations`                            |
+| Authentication     | Better Auth 1.7 with 16 optional OAuth providers              | Sessions are read on the server; nothing sensitive reaches the client         |
+| Billing            | Stripe 23 subscriptions (`pro`, `enterprise`)                 | Price IDs come from the environment, never from literals                      |
+| Server state       | TanStack Query 5                                              | `src/lib/query-keys.ts` is the single source of query keys                    |
+| Validation         | Zod 4                                                         | One schema serves forms (`react-hook-form`), route handlers and env           |
+| UI                 | Tailwind CSS 3.4 + shadcn/ui (`new-york`), Radix primitives   | Styling lives in `src/components`; no CSS-in-JS                               |
+| Component workshop | Storybook 10.6                                                | Stories sit next to components; a11y addon is on                              |
+| Testing            | Vitest 3 + Testing Library, Playwright 1.65, MSW              | Unit, integration and end-to-end layers; 81 % coverage floor                  |
+| Observability      | Sentry 11 (server, edge and client)                           | Instrumentation files at the `src` root; release tagging via env              |
+| Tooling            | ESLint 9 flat config, Prettier 3, Knip 6, commitlint, husky   | Fast hooks locally, slow checks in CI                                         |
+| CI/CD              | GitHub Actions, Codecov, Dependabot, dependency review        | Every action pinned to a commit SHA                                           |
 
 ## Requirements
 
@@ -214,6 +214,11 @@ Never set it in production.
 | `pnpm deps:check`      | List outdated packages                                                  |
 | `pnpm deps:update`     | Interactive upgrade of every package                                    |
 | `pnpm clean`           | Remove build and cache directories                                      |
+| `pnpm prepare`         | Husky lifecycle hook: install the Git hooks (runs on `pnpm install`)    |
+
+Every `pnpm <name>` above is a real entry in `package.json` `scripts`. The only other `pnpm`
+commands used in this documentation are pnpm's own built-ins — `pnpm install`, `pnpm exec`,
+`pnpm dlx` and `pnpm version` — which need no script.
 
 ## Project structure
 
@@ -459,6 +464,29 @@ issue, and include reproduction steps. We aim to acknowledge within two working 
 | `knip` reports an export you know is used | The file is not reachable from an entry point in `knip.json`. Add the entry rather than an ignore comment.            |
 | Storybook cannot resolve `@/`             | The alias is read from `tsconfig.json`; restart Storybook after editing `paths`.                                      |
 | Husky hooks do not run                    | `pnpm install` was skipped, so `prepare` never ran: `pnpm exec husky`.                                                |
+
+## Further reading
+
+The decisions behind the defaults, the alternatives that were rejected, and the trade-offs are
+documented outside this file so this README can stay a getting-started guide:
+
+| Document                                                 | Read it when                                                                      |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [architecture.md](../references/architecture.md)         | You are adding a feature and need to know which layer owns what.                  |
+| [tooling.md](../references/tooling.md)                   | A script, ESLint rule, hook or Knip entry is in your way.                         |
+| [database.md](../references/database.md)                 | You are changing the schema, writing a query or reasoning about tenant isolation. |
+| [testing.md](../references/testing.md)                   | You are writing a test and need to know which layer it belongs in.                |
+| [security.md](../references/security.md)                 | Secrets, headers, authorisation or anything that touches credentials.             |
+| [deployment.md](../references/deployment.md)             | You are shipping, setting environment variables or rolling back.                  |
+| [monorepo.md](../references/monorepo.md)                 | You are extracting a package or this app becomes one of several.                  |
+| [auth.md](../references/auth.md)                         | Sign-in, sessions, roles, or replacing the auth provider.                         |
+| [state-management.md](../references/state-management.md) | You are deciding where a piece of state should live.                              |
+| [billing.md](../references/billing.md)                   | Subscriptions, Checkout, the billing portal or the Stripe webhook.                |
+| [observability.md](../references/observability.md)       | Errors are not reaching you, or you are adding logging and alerts.                |
+
+Each document states the choice, why it was made, and what it costs — including the alternatives
+(Prisma/Kysely, Auth.js/Clerk/Supabase, Zustand/Redux, Biome, Bun, non-Vercel platforms) so you can
+disagree with the default deliberately rather than by accident.
 
 ## Contributing
 

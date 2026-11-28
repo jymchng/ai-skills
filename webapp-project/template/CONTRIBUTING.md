@@ -304,6 +304,11 @@ Documentation is part of the change, not a follow-up:
 - Architecture-level decision → a short note in the pull request, and a paragraph in the README when
   it changes how the next person should think about the code.
 - Developer-facing rules → this file.
+- A changed default or a rejected alternative → the matching document under `references/`
+  (`architecture.md`, `tooling.md`, `database.md`, `testing.md`, `security.md`, `deployment.md`,
+  `monorepo.md`, `auth.md`, `state-management.md`, `billing.md`, `observability.md`). Each one
+  carries the decision and its cost, so an update there is what stops the next person
+  re-litigating it.
 
 Write for the reader who arrives in six months with no context. Prefer one accurate sentence to a
 paragraph of aspiration.

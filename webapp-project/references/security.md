@@ -44,7 +44,7 @@ Set in `next.config.ts` for **every** route (including static assets, which a pr
 | `object-src` | `'none'` | No plugins. |
 | `upgrade-insecure-requests` | production only | Force HTTPS for subresources. |
 
-Keep CSP in **one** place. `'unsafe-inline'` for scripts is the known weakness; migrating to a nonce generated per request in `src/proxy.ts` and threaded through the app is the documented upgrade path. Until then, never add `'unsafe-inline'` to a second directive without stating why.
+Keep CSP in **one** place. `'unsafe-inline'` for scripts is the known weakness; migrating to a per-request nonce threaded through the app (which requires adding a middleware file — the template deliberately has none) is the documented upgrade path. Until then, never add `'unsafe-inline'` to a second directive without stating why.
 
 Adding a third-party script requires three coordinated edits: CSP `script-src`, CSP `connect-src` for its API calls, and `images.remotePatterns` in `next.config.ts` if it serves images. Reviewers should treat a bare CSP relaxation as a red flag.
 
@@ -67,7 +67,7 @@ Adding a third-party script requires three coordinated edits: CSP `script-src`, 
 ## Authentication and session
 
 - Sessions are httpOnly cookies issued by Better Auth; JavaScript never reads the token.
-- Session refresh happens in `src/proxy.ts`; protected segments resolve the session there and again in the layout (defence in depth, because proxy matchers drift).
+- Session refresh is handled by Better Auth's handler at `/api/auth/*`; there is no middleware, so the `(dashboard)` layout resolves the session with `requireSession()` and every mutation re-resolves it through the authorisation helpers.
 - Every Server Action and route handler re-checks the session server-side. A hidden button is not authorisation.
 - CSRF: mutations go through Server Actions (origin-checked) or handlers that verify the request origin; cookie-authenticated `GET` handlers never mutate.
 - Session expiry and revoked sessions must fail closed: no "assume owner" fallback.

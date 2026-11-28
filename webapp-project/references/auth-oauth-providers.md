@@ -2,7 +2,7 @@
 
 The sixteen providers the template can enable, the env pair each one needs, the redirect URI that must be registered, and how to diagnose the failures you will actually hit.
 
-A provider is **optional by construction**. `src/auth/providers.ts` registers a provider only when both of its variables are present; otherwise the button is not rendered and no route is registered. Adding a provider is an env change, not a code change.
+A provider is **optional by construction**. `src/server/auth/providers.ts` registers a provider only when both of its variables are present; otherwise the button is not rendered and no route is registered. Adding a provider is an env change, not a code change.
 
 ## Redirect URI
 
