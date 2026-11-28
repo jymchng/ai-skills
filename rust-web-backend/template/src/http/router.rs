@@ -15,6 +15,11 @@
 //! | `POST /api/v1/auth/refresh` | refresh token in the body | rotate a token pair |
 //! | `POST /api/v1/auth/logout` | refresh token in the body | revoke the rotation family |
 //! | `GET /api/v1/auth/me` | bearer access token | the caller's own account |
+//! | `GET /api/v1/users` | bearer `admin` | one page of accounts |
+//! | `POST /api/v1/users` | bearer `admin` | create an account with an explicit role |
+//! | `GET /api/v1/users/{id}` | bearer, self or `admin` | one account |
+//! | `PATCH /api/v1/users/{id}` | bearer, self or `admin` | update an account |
+//! | `DELETE /api/v1/users/{id}` | bearer, self or `admin` | delete an account |
 //!
 //! Operational endpoints sit outside `/api/v1` and outside authentication on purpose: an
 //! orchestrator must be able to probe a process before it can authenticate, and a readiness
@@ -45,7 +50,7 @@ use crate::{
         middleware::{body_limit, cors, rate_limit, request_id, timeout, trace},
         responses,
     },
-    modules::auth,
+    modules::{auth, users},
     state::AppState,
 };
 
@@ -68,6 +73,7 @@ pub fn build(state: &AppState) -> Router {
     let api = Router::new()
         .route("/", get(index))
         .nest("/auth", auth::routes())
+        .merge(users::routes())
         .layer(middleware::from_fn(move |request, next| {
             let limiter = Arc::clone(&limiter);
             async move { rate_limit::enforce(limiter, request, next).await }

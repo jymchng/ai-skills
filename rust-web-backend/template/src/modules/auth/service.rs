@@ -264,8 +264,12 @@ struct IssuedPair {
     refresh_jti: Uuid,
 }
 
-/// Lowercases and trims an address, the form the unique constraint is enforced on.
-fn normalise_email(email: &str) -> String {
+/// Trims and lowercases an email for storage.
+///
+/// `pub(crate)` because the users module writes the same column: one definition, so a
+/// registration and an administrator-created account cannot end up with different stored forms
+/// of the same address and slip past the unique index.
+pub(crate) fn normalise_email(email: &str) -> String {
     email.trim().to_lowercase()
 }
 

@@ -7,3 +7,4 @@
 //! same `users` rows rather than duplicating them.
 
 pub mod auth;
+pub mod users;

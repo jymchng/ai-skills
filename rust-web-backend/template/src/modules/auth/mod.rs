@@ -27,7 +27,10 @@
 
 mod dto;
 mod handlers;
-mod password;
+// `pub(crate)`, not private: the users module creates accounts too, and a password that an
+// administrator sets must be hashed by the same code that hashes a registration — a second
+// Argon2 configuration is a second set of parameters to keep in step.
+pub(crate) mod password;
 mod principal;
 mod role;
 mod routes;
@@ -43,3 +46,8 @@ pub use routes::routes;
 pub use service::AuthService;
 pub use store::{RefreshTokenRow, UserRow};
 pub use tokens::{Claims, TokenIssuer, TokenType};
+
+// Not part of the public API, but shared inside the crate: one definition of how an email is
+// stored, so a registration and an administrator-created account cannot disagree about case or
+// surrounding whitespace.
+pub(crate) use service::normalise_email;

@@ -31,6 +31,21 @@ pub struct Principal {
 }
 
 impl Principal {
+    /// Builds a principal from claims that have already been verified.
+    ///
+    /// `pub(crate)`, not `pub`: outside this crate the only way to obtain a `Principal` must be
+    /// to present a token to the [`AuthUser`] extractor. Inside the crate it exists so the
+    /// extractor has one construction path and so the users module can test its authorization
+    /// rules without forging a JWT — a rule tested through a token is a rule that only runs when
+    /// the token machinery does.
+    pub(crate) fn from_claims(user_id: Uuid, role: Role, token_id: Uuid) -> Self {
+        Self {
+            user_id,
+            role,
+            token_id,
+        }
+    }
+
     /// Id of the authenticated user.
     pub fn user_id(&self) -> Uuid {
         self.user_id
@@ -106,11 +121,11 @@ impl FromRequestParts<AppState> for AuthUser {
 
         let claims = TokenIssuer::new(&state.settings().auth).verify(token, TokenType::Access)?;
 
-        Ok(Self(Principal {
-            user_id: claims.sub,
-            role: claims.role,
-            token_id: claims.jti,
-        }))
+        Ok(Self(Principal::from_claims(
+            claims.sub,
+            claims.role,
+            claims.jti,
+        )))
     }
 }
 
