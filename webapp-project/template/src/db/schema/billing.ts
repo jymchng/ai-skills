@@ -1,4 +1,13 @@
-import { boolean, index, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { organisations } from "./organisations";
 
@@ -44,9 +53,7 @@ export const subscriptions = pgTable(
   },
   (table) => [
     unique("subscriptions_organisation_id_unique").on(table.organisationId),
-    unique("subscriptions_stripe_subscription_id_unique").on(
-      table.stripeSubscriptionId,
-    ),
+    unique("subscriptions_stripe_subscription_id_unique").on(table.stripeSubscriptionId),
     // Webhooks look rows up by status (e.g. dunning lists `past_due`), which is
     // cheap and selective once the table grows.
     index("subscriptions_status_idx").on(table.status),

@@ -3,11 +3,7 @@ import { index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-co
 import { users } from "./auth";
 import { organisations } from "./organisations";
 
-export const projectStatus = pgEnum("project_status", [
-  "active",
-  "archived",
-  "completed",
-]);
+export const projectStatus = pgEnum("project_status", ["active", "archived", "completed"]);
 
 /**
  * Tenant-scoped projects.
@@ -46,13 +42,17 @@ export const projects = pgTable(
       table.createdAt.desc(),
     ),
     // "Show me the active projects" filter next to the tenant predicate.
-    index("projects_organisation_id_status_idx").on(
-      table.organisationId,
-      table.status,
-    ),
+    index("projects_organisation_id_status_idx").on(table.organisationId, table.status),
   ],
 );
 
 export type Project = typeof projects.$inferSelect;
 export type NewProject = typeof projects.$inferInsert;
+/** Status values as a const, so UI code can iterate them without hard-coding strings. */
+export const ProjectStatus = {
+  active: "active",
+  archived: "archived",
+  completed: "completed",
+} as const satisfies Record<string, (typeof projectStatus.enumValues)[number]>;
+
 export type ProjectStatus = (typeof projectStatus.enumValues)[number];

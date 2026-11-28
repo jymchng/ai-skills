@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { LogOut, Settings } from "lucide-react"
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { LogOut, Settings } from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,45 +15,45 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import type { SessionUser } from "@/types"
+} from "@/components/ui/dropdown-menu";
+import type { SessionUser } from "@/types";
 
 function initials(user: SessionUser): string {
-  const source = user.name?.trim() || user.email?.trim() || "?"
-  const parts = source.split(/\s+/).filter(Boolean)
+  const source = user.name?.trim() || user.email?.trim() || "?";
+  const parts = source.split(/\s+/).filter(Boolean);
 
   if (parts.length >= 2) {
-    return `${parts[0]![0]}${parts[parts.length - 1]![0]}`.toUpperCase()
+    return `${parts[0]![0]}${parts[parts.length - 1]![0]}`.toUpperCase();
   }
 
-  return source.slice(0, 2).toUpperCase()
+  return source.slice(0, 2).toUpperCase();
 }
 
 export interface UserNavProps {
-  user: SessionUser
-  className?: string
+  user: SessionUser;
+  className?: string;
 }
 
 function UserNav({ user, className }: UserNavProps) {
-  const router = useRouter()
-  const [isSigningOut, setIsSigningOut] = React.useState(false)
+  const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = React.useState(false);
 
   async function handleSignOut(event: Event) {
-    event.preventDefault()
-    if (isSigningOut) return
+    event.preventDefault();
+    if (isSigningOut) return;
 
-    setIsSigningOut(true)
+    setIsSigningOut(true);
 
     try {
       await fetch("/api/auth/sign-out", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({}),
-      })
+      });
     } finally {
-      router.push("/sign-in")
-      router.refresh()
-      setIsSigningOut(false)
+      router.push("/sign-in");
+      router.refresh();
+      setIsSigningOut(false);
     }
   }
 
@@ -66,12 +66,8 @@ function UserNav({ user, className }: UserNavProps) {
           aria-label={`Account menu for ${user.name}`}
         >
           <Avatar className="size-7">
-            {user.image ? (
-              <AvatarImage src={user.image} alt="" />
-            ) : null}
-            <AvatarFallback className="text-[11px] font-medium">
-              {initials(user)}
-            </AvatarFallback>
+            {user.image ? <AvatarImage src={user.image} alt="" /> : null}
+            <AvatarFallback className="text-[11px] font-medium">{initials(user)}</AvatarFallback>
           </Avatar>
           <span className="hidden max-w-32 truncate text-sm font-medium sm:inline">
             {user.name}
@@ -82,9 +78,7 @@ function UserNav({ user, className }: UserNavProps) {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="flex flex-col gap-0.5">
           <span className="truncate text-sm font-medium">{user.name}</span>
-          <span className="truncate text-xs font-normal text-muted-foreground">
-            {user.email}
-          </span>
+          <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
 
@@ -107,7 +101,7 @@ function UserNav({ user, className }: UserNavProps) {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }
 
-export { UserNav }
+export { UserNav };

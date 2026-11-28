@@ -13,11 +13,7 @@ import { createAuthClient } from "better-auth/react";
 import { organizationClient } from "better-auth/client/plugins";
 import { createAccessControl } from "better-auth/plugins/access";
 
-import {
-  ORG_ACCESS_STATEMENTS,
-  ORG_ROLE_GRANTS,
-  type MemberRole,
-} from "./authorisation";
+import { ORG_ACCESS_STATEMENTS, ORG_ROLE_GRANTS, type MemberRole } from "./authorisation";
 
 /**
  * The same access-control matrix the server enforces, so UI affordances and API
@@ -88,7 +84,11 @@ export interface SignInWithProviderOptions {
  */
 export async function signInWithProvider(
   provider: Parameters<typeof authClient.signIn.social>[0]["provider"],
-  { callbackURL = "/dashboard", errorCallbackURL = "/sign-in", scopes }: SignInWithProviderOptions = {},
+  {
+    callbackURL = "/dashboard",
+    errorCallbackURL = "/sign-in",
+    scopes,
+  }: SignInWithProviderOptions = {},
 ) {
   return authClient.signIn.social({
     provider,

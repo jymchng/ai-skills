@@ -63,13 +63,11 @@ export function isSafeReturnPath(path: string): boolean {
  * Wrapped in React's `cache` so several components in one render share a single
  * lookup instead of hitting the database once per component.
  */
-export const getSession = cache(
-  async (): Promise<AuthSessionPayload | null> => {
-    const requestHeaders = await headers();
-    const session = await auth.api.getSession({ headers: requestHeaders });
-    return session ?? null;
-  },
-);
+export const getSession = cache(async (): Promise<AuthSessionPayload | null> => {
+  const requestHeaders = await headers();
+  const session = await auth.api.getSession({ headers: requestHeaders });
+  return session ?? null;
+});
 
 /**
  * Session lookup for code that already holds the request headers — route
@@ -83,15 +81,11 @@ export async function getSessionFromHeaders(
   return session ?? null;
 }
 
-export function getSessionUser(
-  session: AuthSessionPayload | null,
-): AuthUser | null {
+export function getSessionUser(session: AuthSessionPayload | null): AuthUser | null {
   return session?.user ?? null;
 }
 
-export function getSessionRecord(
-  session: AuthSessionPayload | null,
-): AuthSession | null {
+export function getSessionRecord(session: AuthSessionPayload | null): AuthSession | null {
   return session?.session ?? null;
 }
 
@@ -123,7 +117,9 @@ export async function isAuthenticated(): Promise<boolean> {
  * (changing email, deleting the account, rotating API keys). Mirrors Better
  * Auth's `freshAge` window of one hour.
  */
-export async function isSessionFresh(freshAgeSeconds = FRESH_SESSION_AGE_SECONDS): Promise<boolean> {
+export async function isSessionFresh(
+  freshAgeSeconds = FRESH_SESSION_AGE_SECONDS,
+): Promise<boolean> {
   const session = await getSession();
   if (!session) return false;
 
@@ -170,9 +166,7 @@ export async function requireSessionOrThrow(): Promise<AuthSessionPayload> {
  * read defensively: a session created before the plugin was enabled has no such
  * column and must not crash an otherwise valid request.
  */
-export function getActiveOrganisationId(
-  session: AuthSessionPayload | null,
-): string | null {
+export function getActiveOrganisationId(session: AuthSessionPayload | null): string | null {
   const value = (session?.session as { activeOrganizationId?: string | null } | undefined)
     ?.activeOrganizationId;
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -191,12 +185,7 @@ export async function requireOrganisationId(
   const organisationId = getActiveOrganisationId(session);
 
   if (!organisationId) {
-    redirect(
-      buildSignInUrl(
-        options.returnTo,
-        options.selectOrganisationTo ?? "/organisations",
-      ),
-    );
+    redirect(buildSignInUrl(options.returnTo, options.selectOrganisationTo ?? "/organisations"));
   }
 
   return { session, organisationId };

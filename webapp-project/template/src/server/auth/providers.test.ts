@@ -13,6 +13,7 @@
  */
 import { generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -36,7 +37,9 @@ const PROVIDER_ENV_KEYS = [
   "MICROSOFT_TENANT_ID",
 ] as const;
 
-type ProvidersModule = typeof import("./providers");
+import type * as providersModule from "./providers";
+
+type ProvidersModule = typeof providersModule;
 
 function stubEnv(values: Readonly<Record<string, string>> = {}): void {
   for (const key of PROVIDER_ENV_KEYS) {
@@ -65,13 +68,13 @@ afterEach(() => {
 
 describe("provider catalogue", () => {
   it("is client-safe: no server-only, env or Node imports", () => {
-    const source = readFileSync(
-      new URL("./providers.meta.ts", import.meta.url),
-      "utf8",
-    );
-    expect(source).not.toMatch(/server-only/);
-    expect(source).not.toMatch(/@\/lib\/env/);
-    expect(source).not.toMatch(/node:/);
+    const source = readFileSync(join(process.cwd(), "src/server/auth/providers.meta.ts"), "utf8");
+    // Match import statements, not prose: the module's own docstring explains
+    // that it deliberately avoids these, and a plain substring check would
+    // fail on that explanation.
+    expect(source).not.toMatch(/from\s+["']server-only["']/);
+    expect(source).not.toMatch(/from\s+["']@\/lib\/env["']/);
+    expect(source).not.toMatch(/from\s+["']node:/);
   });
 
   it("covers every supported provider exactly once", () => {
@@ -221,14 +224,13 @@ describe("socialProviders", () => {
       APPLE_KEY_ID: "KEY123456",
       APPLE_PRIVATE_KEY: testPrivateKeyPem().replace(/\n/g, "\\n"),
     });
-    const { enabledSocialProviders, socialProviders, buildSocialProviders } =
-      await loadProviders();
+    const { enabledSocialProviders, socialProviders, buildSocialProviders } = await loadProviders();
 
     expect(enabledSocialProviders()).toEqual(["apple"]);
     const secret = buildSocialProviders().apple?.clientSecret ?? "";
     expect(secret.split(".")).toHaveLength(3);
     const payload = JSON.parse(
-      Buffer.from(secret.split(".")[1], "base64url").toString("utf8"),
+      Buffer.from(secret.split(".")[1] ?? "", "base64url").toString("utf8"),
     );
     expect(payload).toMatchObject({
       iss: "TEAM123456",
@@ -273,10 +275,7 @@ describe("provider status helpers", () => {
       enabled: false,
       callbackPath: "/api/auth/callback/google",
     });
-    expect(definition?.requiredEnv).toEqual([
-      "GOOGLE_CLIENT_ID",
-      "GOOGLE_CLIENT_SECRET",
-    ]);
+    expect(definition?.requiredEnv).toEqual(["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]);
     expect(definition?.docsUrl).toMatch(/^https:\/\//);
   });
 });

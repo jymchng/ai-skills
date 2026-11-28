@@ -25,9 +25,7 @@ const DEMO_USER_EMAIL = "owner@acme.test";
 
 async function main() {
   const { getDb } = await import("./index");
-  const { memberships, organisations, projects, users } = await import(
-    "./schema/index"
-  );
+  const { memberships, organisations, projects, users } = await import("./schema/index");
 
   const db = getDb();
 

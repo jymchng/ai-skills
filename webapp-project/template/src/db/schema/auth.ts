@@ -1,11 +1,4 @@
-import {
-  boolean,
-  index,
-  pgTable,
-  text,
-  timestamp,
-  unique,
-} from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 
 /**
  * Identity tables.
@@ -80,10 +73,7 @@ export const accounts = pgTable(
   (table) => [
     // One row per (provider, external account id): prevents linking the same
     // Google/GitHub identity twice to different users.
-    unique("accounts_provider_id_account_id_unique").on(
-      table.providerId,
-      table.accountId,
-    ),
+    unique("accounts_provider_id_account_id_unique").on(table.providerId, table.accountId),
     index("accounts_user_id_idx").on(table.userId),
   ],
 );

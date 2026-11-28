@@ -12,7 +12,7 @@ import { db } from "@/db";
 import { organisations, subscriptions, subscriptionStatus } from "@/db/schema";
 import { env } from "@/lib/env";
 
-import { requireRole } from "@/server/auth/authorisation";
+import { requireRole } from "@/server/auth/organisation-access";
 
 import {
   getPlan,
@@ -64,11 +64,7 @@ export {
   BillingSignatureError,
   BillingError,
 } from "./provider";
-export type {
-  BillingEvent,
-  BillingProvider,
-  SubscriptionSnapshot,
-} from "./provider";
+export type { BillingEvent, BillingProvider, SubscriptionSnapshot } from "./provider";
 export type { BillingOutcome, BillingRepository } from "./webhook";
 export { billingStatuses } from "./provider";
 export { StripeBillingProvider };
@@ -83,9 +79,7 @@ type SubscriptionStatus = (typeof subscriptionStatus.enumValues)[number];
  * The two are kept in step, but a processor status we have not migrated yet
  * must never grant access, so anything unknown is stored as `incomplete`.
  */
-function toSubscriptionStatus(
-  status: SubscriptionSnapshot["status"],
-): SubscriptionStatus {
+function toSubscriptionStatus(status: SubscriptionSnapshot["status"]): SubscriptionStatus {
   const known: readonly string[] = subscriptionStatus.enumValues;
   if (known.includes(status)) {
     return status as SubscriptionStatus;
@@ -149,9 +143,7 @@ export function createBillingRepository({
   }
 
   return {
-    async findOrganisationById(
-      organisationId: string,
-    ): Promise<OrganisationRecord | null> {
+    async findOrganisationById(organisationId: string): Promise<OrganisationRecord | null> {
       const [organisation] = await database
         .select({
           id: organisations.id,
@@ -164,9 +156,7 @@ export function createBillingRepository({
       return organisation ?? null;
     },
 
-    async findOrganisationByCustomerId(
-      customerId: string,
-    ): Promise<OrganisationRecord | null> {
+    async findOrganisationByCustomerId(customerId: string): Promise<OrganisationRecord | null> {
       const [organisation] = await database
         .select({
           id: organisations.id,
@@ -179,19 +169,14 @@ export function createBillingRepository({
       return organisation ?? null;
     },
 
-    async setCustomerId(
-      organisationId: string,
-      customerId: string,
-    ): Promise<void> {
+    async setCustomerId(organisationId: string, customerId: string): Promise<void> {
       await database
         .update(organisations)
         .set({ stripeCustomerId: customerId })
         .where(eq(organisations.id, organisationId));
     },
 
-    async findOrganisationIdBySubscription(
-      subscriptionId: string,
-    ): Promise<string | null> {
+    async findOrganisationIdBySubscription(subscriptionId: string): Promise<string | null> {
       const [subscription] = await database
         .select({ organisationId: subscriptions.organisationId })
         .from(subscriptions)
@@ -201,10 +186,7 @@ export function createBillingRepository({
       return subscription?.organisationId ?? null;
     },
 
-    async saveSubscription(
-      organisationId: string,
-      snapshot: SubscriptionSnapshot,
-    ): Promise<void> {
+    async saveSubscription(organisationId: string, snapshot: SubscriptionSnapshot): Promise<void> {
       await writeSubscription(organisationId, snapshot);
     },
 
@@ -310,9 +292,7 @@ export async function createSubscriptionCheckout(
 export async function createBillingPortalSession(
   customerId: string,
   returnPath: string = "/settings/billing",
-  {
-    provider = getBillingProvider(),
-  }: Pick<BillingDependencies, "provider"> = {},
+  { provider = getBillingProvider() }: Pick<BillingDependencies, "provider"> = {},
 ): Promise<string> {
   const request: PortalSessionRequest = {
     customerId,
@@ -388,10 +368,7 @@ export function isBillingConfigured(): boolean {
   if (env.STRIPE_SECRET_KEY === undefined) {
     return false;
   }
-  return (
-    env.STRIPE_PRICE_PRO !== undefined ||
-    env.STRIPE_PRICE_ENTERPRISE !== undefined
-  );
+  return env.STRIPE_PRICE_PRO !== undefined || env.STRIPE_PRICE_ENTERPRISE !== undefined;
 }
 
 /** A billing action the caller may not perform. */
@@ -414,7 +391,7 @@ async function resolveBillingOrganisation(orgSlug: string): Promise<{
     readonly stripeCustomerId: string | null;
   };
 }> {
-  const context = await requireRole(["owner", "admin"]);
+  const context = await requireRole("admin");
 
   const [record] = await db
     .select({
@@ -439,13 +416,9 @@ function toUserFacingBillingError(error: unknown): Error {
     return new Error("Billing is not configured for this deployment yet.");
   }
   if (error instanceof BillingProviderError) {
-    return new Error(
-      "Stripe could not complete that request. Please try again.",
-    );
+    return new Error("Stripe could not complete that request. Please try again.");
   }
-  return error instanceof Error
-    ? error
-    : new Error("Billing failed unexpectedly.");
+  return error instanceof Error ? error : new Error("Billing failed unexpectedly.");
 }
 
 export interface StartCheckoutInput {
@@ -459,9 +432,7 @@ export interface StartCheckoutInput {
  * Throws for an unknown plan, an unconfigured deployment or an unauthorised
  * caller; otherwise returns the hosted checkout URL to redirect to.
  */
-export async function startCheckout(
-  input: StartCheckoutInput,
-): Promise<BillingRedirect> {
+export async function startCheckout(input: StartCheckoutInput): Promise<BillingRedirect> {
   if (!isPlanId(input.planId) || !isPaidPlanId(input.planId)) {
     throw new Error("Choose the Pro or Enterprise plan to continue.");
   }
@@ -469,9 +440,7 @@ export async function startCheckout(
     throw new Error("Billing is not configured for this deployment yet.");
   }
 
-  const { email, organisation } = await resolveBillingOrganisation(
-    input.orgSlug,
-  );
+  const { email, organisation } = await resolveBillingOrganisation(input.orgSlug);
 
   try {
     const checkout = await createSubscriptionCheckout({
@@ -497,18 +466,14 @@ export interface OpenBillingPortalInput {
  * Throws when the organisation has never checked out (there is no Stripe
  * customer yet) or when the caller is not an owner or admin.
  */
-export async function openBillingPortal(
-  input: OpenBillingPortalInput,
-): Promise<BillingRedirect> {
+export async function openBillingPortal(input: OpenBillingPortalInput): Promise<BillingRedirect> {
   if (!isBillingConfigured()) {
     throw new Error("Billing is not configured for this deployment yet.");
   }
 
   const { organisation } = await resolveBillingOrganisation(input.orgSlug);
   if (organisation.stripeCustomerId === null) {
-    throw new Error(
-      "Your organisation has no billing account yet. Choose a plan first.",
-    );
+    throw new Error("Your organisation has no billing account yet. Choose a plan first.");
   }
 
   try {

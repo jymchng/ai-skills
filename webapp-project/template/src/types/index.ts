@@ -5,8 +5,7 @@
 
 /** Discriminated result for every Server Action: callers must handle failure. */
 export type ActionResult<T = undefined> =
-  | { ok: true; data: T }
-  | { ok: false; error: string; fieldErrors?: Record<string, string[]> };
+  { ok: true; data: T } | { ok: false; error: string; fieldErrors?: Record<string, string[]> };
 
 export type Paginated<T> = {
   items: T[];

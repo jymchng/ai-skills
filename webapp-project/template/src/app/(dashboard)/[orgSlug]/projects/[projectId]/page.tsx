@@ -7,13 +7,7 @@ import { and, eq } from "drizzle-orm";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { db } from "@/db";
 import { organisations, projects } from "@/db/schema";
@@ -104,7 +98,9 @@ export default async function ProjectDetailPage({
               <dd className="mt-1 break-all font-mono text-sm">{project.id}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">Organisation</dt>
+              <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                Organisation
+              </dt>
               <dd className="mt-1 font-mono text-sm">/{project.organisationSlug}</dd>
             </div>
             <div className="sm:col-span-2">

@@ -3,13 +3,7 @@ import { ArrowRight, Building2, CreditCard, ShieldCheck, Users } from "lucide-re
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/server/auth/session";
 
 const FEATURES = [
@@ -101,8 +95,8 @@ export default async function LandingPage() {
             </h1>
             <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
               Organisations, memberships, roles, projects and billing are already wired end to end.
-              Every page you add is a page you get to keep, because the tenant boundary is handled in
-              the server layer instead of sprinkled through components.
+              Every page you add is a page you get to keep, because the tenant boundary is handled
+              in the server layer instead of sprinkled through components.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <Button asChild size="lg">

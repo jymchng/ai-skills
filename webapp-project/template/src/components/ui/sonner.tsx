@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import type { CSSProperties } from "react"
-import { useTheme } from "next-themes"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
+import type { CSSProperties } from "react";
+import { useTheme } from "next-themes";
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-function Toaster(props: ToasterProps) {
-  const { theme = "system" } = useTheme()
+function Toaster({ theme: themeOverride, ...props }: ToasterProps) {
+  const { theme: activeTheme = "system" } = useTheme();
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={(themeOverride ?? activeTheme) as NonNullable<ToasterProps["theme"]>}
       className="toaster group"
       style={
         {
@@ -20,7 +20,7 @@ function Toaster(props: ToasterProps) {
       }
       {...props}
     />
-  )
+  );
 }
 
-export { Toaster }
+export { Toaster };

@@ -39,16 +39,13 @@ export const accountsRelations = relations(accounts, ({ one }) => ({
   }),
 }));
 
-export const organisationsRelations = relations(
-  organisations,
-  ({ many, one }) => ({
-    memberships: many(memberships),
-    projects: many(projects),
-    // One-to-one: `subscriptions.organisation_id` is unique, so this is a
-    // singular relation rather than `many(subscriptions)`.
-    subscription: one(subscriptions),
-  }),
-);
+export const organisationsRelations = relations(organisations, ({ many, one }) => ({
+  memberships: many(memberships),
+  projects: many(projects),
+  // One-to-one: `subscriptions.organisation_id` is unique, so this is a
+  // singular relation rather than `many(subscriptions)`.
+  subscription: one(subscriptions),
+}));
 
 export const membershipsRelations = relations(memberships, ({ one }) => ({
   organisation: one(organisations, {

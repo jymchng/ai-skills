@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react"
+import type { Meta, StoryObj } from "@storybook/nextjs";
 
 import {
   ProjectStatusBadge,
   PROJECT_STATUS_LABELS,
   type ProjectStatus,
-} from "@/components/projects/project-status-badge"
+} from "@/components/projects/project-status-badge";
 
 const meta = {
   title: "Projects/ProjectStatusBadge",
@@ -23,29 +23,29 @@ const meta = {
       control: "text",
     },
   },
-} satisfies Meta<typeof ProjectStatusBadge>
+} satisfies Meta<typeof ProjectStatusBadge>;
 
-export default meta
+export default meta;
 
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<typeof meta>;
 
 export const Active: Story = {
   args: {
     status: "active",
   },
-}
+};
 
 export const Completed: Story = {
   args: {
     status: "completed",
   },
-}
+};
 
 export const Archived: Story = {
   args: {
     status: "archived",
   },
-}
+};
 
 export const AllStatuses: Story = {
   render: () => (
@@ -55,4 +55,4 @@ export const AllStatuses: Story = {
       ))}
     </div>
   ),
-}
+};

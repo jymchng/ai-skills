@@ -1,14 +1,14 @@
-import { cn } from "@/lib/utils"
-import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface LoadingStateProps {
-  rows?: number
-  label?: string
-  className?: string
+  rows?: number;
+  label?: string;
+  className?: string;
 }
 
 function LoadingState({ rows = 3, label = "Loading", className }: LoadingStateProps) {
-  const safeRows = Math.max(1, Math.trunc(rows))
+  const safeRows = Math.max(1, Math.trunc(rows));
 
   return (
     <div
@@ -29,7 +29,7 @@ function LoadingState({ rows = 3, label = "Loading", className }: LoadingStatePr
         </div>
       ))}
     </div>
-  )
+  );
 }
 
-export { LoadingState }
+export { LoadingState };

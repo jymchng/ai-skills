@@ -7,18 +7,10 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db";
 import { MemberRole, memberships, organisations } from "@/db/schema";
-import { isBillingConfigured } from "@/server/billing";
-import { openBillingPortal, startCheckout } from "@/server/billing/checkout";
-import { PLANS } from "@/server/billing/plans";
+import { isBillingConfigured, openBillingPortal, PLANS, startCheckout } from "@/server/billing";
 import { requireSession } from "@/server/auth/session";
 
 export const metadata: Metadata = {
@@ -35,11 +27,7 @@ const BILLING_ROLES: readonly string[] = [MemberRole.owner, MemberRole.admin];
  * slug is resolved server-side and the checkout session is created for that
  * organisation's customer record.
  */
-export default async function BillingPage({
-  params,
-}: {
-  params: Promise<{ orgSlug: string }>;
-}) {
+export default async function BillingPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
   const session = await requireSession();
 
@@ -58,10 +46,7 @@ export default async function BillingPage({
     .select({ role: memberships.role })
     .from(memberships)
     .where(
-      and(
-        eq(memberships.organisationId, organisation.id),
-        eq(memberships.userId, session.user.id),
-      ),
+      and(eq(memberships.organisationId, organisation.id), eq(memberships.userId, session.user.id)),
     )
     .limit(1);
 
@@ -158,11 +143,7 @@ export default async function BillingPage({
               await openBillingPortal({ orgSlug: organisation.slug });
             }}
           >
-            <Button
-              type="submit"
-              variant="outline"
-              disabled={!billingReady || !canManageBilling}
-            >
+            <Button type="submit" variant="outline" disabled={!billingReady || !canManageBilling}>
               Open billing portal
             </Button>
           </form>

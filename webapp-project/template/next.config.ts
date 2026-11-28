@@ -48,6 +48,9 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },
+  // Next types `headers` as `() => Promise<Header[]>`, so it has to be async
+  // even though the table is static and nothing is awaited.
+  // eslint-disable-next-line @typescript-eslint/require-await
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

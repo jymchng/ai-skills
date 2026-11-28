@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireRole } from "@/server/auth/authorisation";
+import { requireRole } from "@/server/auth/organisation-access";
 import {
   BillingConfigurationError,
   BillingProviderError,
@@ -54,9 +54,7 @@ function authorisationStatus(error: unknown): 401 | 403 {
   }
 
   const message = error instanceof Error ? error.message : "";
-  return /\b(role|roles|forbid|permission|admin|owner)\b/i.test(message)
-    ? 403
-    : 401;
+  return /\b(role|roles|forbid|permission|admin|owner)\b/i.test(message) ? 403 : 401;
 }
 
 /**
@@ -90,7 +88,7 @@ function authorisationFailure(error: unknown): NextResponse {
 export async function POST(request: Request): Promise<NextResponse> {
   let context: Awaited<ReturnType<typeof requireRole>>;
   try {
-    context = await requireRole(["owner", "admin"]);
+    context = await requireRole("admin");
   } catch (error) {
     return authorisationFailure(error);
   }
@@ -101,10 +99,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     body = (await request.json()) as CheckoutBody;
   } catch {
-    return NextResponse.json(
-      { error: "Expected a JSON body." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Expected a JSON body." }, { status: 400 });
   }
 
   if (!isPaidPlanId(body.plan)) {
@@ -117,19 +112,13 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const returnUrl = readReturnUrl(body.returnUrl);
   if (returnUrl === null) {
-    return NextResponse.json(
-      { error: "returnUrl must be a path on this site." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "returnUrl must be a path on this site." }, { status: 400 });
   }
 
   const repository = createBillingRepository();
   const record = await repository.findOrganisationById(organisation.id);
   if (record === null) {
-    return NextResponse.json(
-      { error: "Organisation not found." },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: "Organisation not found." }, { status: 404 });
   }
 
   try {

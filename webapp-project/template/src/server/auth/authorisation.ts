@@ -61,12 +61,9 @@ function permissionOf(resource: Resource, action: string): Permission {
 }
 
 /** Flat list of every permission in the system, used by the owner role. */
-export const PERMISSIONS: readonly Permission[] = Object.entries(
-  ORG_ACCESS_STATEMENTS,
-).flatMap(([resource, actions]) =>
-  (actions as readonly string[]).map((action) =>
-    permissionOf(resource as Resource, action),
-  ),
+export const PERMISSIONS: readonly Permission[] = Object.entries(ORG_ACCESS_STATEMENTS).flatMap(
+  ([resource, actions]) =>
+    (actions as readonly string[]).map((action) => permissionOf(resource as Resource, action)),
 );
 
 /**
@@ -102,21 +99,20 @@ export const ROLE_RANK: Readonly<Record<MemberRole, number>> = {
   member: 1,
 };
 
-const ROLE_PERMISSION_SETS: ReadonlyMap<MemberRole, ReadonlySet<Permission>> =
-  new Map(
-    MEMBER_ROLES.map((role) => {
-      const grants = ORG_ROLE_GRANTS[role];
-      const permissions = new Set<Permission>();
+const ROLE_PERMISSION_SETS: ReadonlyMap<MemberRole, ReadonlySet<Permission>> = new Map(
+  MEMBER_ROLES.map((role) => {
+    const grants = ORG_ROLE_GRANTS[role];
+    const permissions = new Set<Permission>();
 
-      for (const [resource, actions] of Object.entries(grants)) {
-        for (const action of actions ?? []) {
-          permissions.add(permissionOf(resource as Resource, action));
-        }
+    for (const [resource, actions] of Object.entries(grants)) {
+      for (const action of actions ?? []) {
+        permissions.add(permissionOf(resource as Resource, action));
       }
+    }
 
-      return [role, permissions] as const;
-    }),
-  );
+    return [role, permissions] as const;
+  }),
+);
 
 /** Thrown when an authenticated principal lacks the required authorisation. */
 export class AuthorisationError extends Error {
@@ -124,11 +120,7 @@ export class AuthorisationError extends Error {
   readonly status: 401 | 403;
 
   /** Stable, machine-readable reason for logs and API responses. */
-  readonly code:
-    | "UNAUTHENTICATED"
-    | "FORBIDDEN"
-    | "INSUFFICIENT_ROLE"
-    | "ROLE_ESCALATION";
+  readonly code: "UNAUTHENTICATED" | "FORBIDDEN" | "INSUFFICIENT_ROLE" | "ROLE_ESCALATION";
 
   constructor(
     message: string,
@@ -150,24 +142,15 @@ export function isAuthorisationError(value: unknown): value is AuthorisationErro
 }
 
 export function isMemberRole(value: unknown): value is MemberRole {
-  return (
-    typeof value === "string" &&
-    (MEMBER_ROLES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (MEMBER_ROLES as readonly string[]).includes(value);
 }
 
 export function isPermission(value: unknown): value is Permission {
-  return (
-    typeof value === "string" &&
-    (PERMISSIONS as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (PERMISSIONS as readonly string[]).includes(value);
 }
 
 /** Narrow an arbitrary value (cookie, row, request body) to a `MemberRole`. */
-export function toMemberRole(
-  value: unknown,
-  fallback: MemberRole = "member",
-): MemberRole {
+export function toMemberRole(value: unknown, fallback: MemberRole = "member"): MemberRole {
   return isMemberRole(value) ? value : fallback;
 }
 
@@ -202,10 +185,7 @@ export function hasEveryPermission(
 }
 
 /** True when `role` is at least as privileged as `minimum`. */
-export function roleSatisfies(
-  role: MemberRole | null | undefined,
-  minimum: MemberRole,
-): boolean {
+export function roleSatisfies(role: MemberRole | null | undefined, minimum: MemberRole): boolean {
   if (!isMemberRole(role)) return false;
   return ROLE_RANK[role] >= ROLE_RANK[minimum];
 }
@@ -217,10 +197,7 @@ export function roleSatisfies(
  * superior (that would let an admin demote the owner), otherwise allow it.
  * Members cannot manage anybody.
  */
-export function canManageRole(
-  actor: MemberRole | null | undefined,
-  target: MemberRole,
-): boolean {
+export function canManageRole(actor: MemberRole | null | undefined, target: MemberRole): boolean {
   if (!isMemberRole(actor)) return false;
   const actorRank = ROLE_RANK[actor];
   const targetRank = ROLE_RANK[target];
@@ -229,10 +206,7 @@ export function canManageRole(
 }
 
 /** Whether `role` may hand out `role` (no privilege escalation). */
-export function canAssignRole(
-  actor: MemberRole | null | undefined,
-  role: MemberRole,
-): boolean {
+export function canAssignRole(actor: MemberRole | null | undefined, role: MemberRole): boolean {
   if (!isMemberRole(actor)) return false;
   if (!hasPermission(actor, "member:invite")) return false;
   return ROLE_RANK[actor] > ROLE_RANK[role];
@@ -256,9 +230,7 @@ export function assertPermission(
   }
 
   if (!hasPermission(role, permission)) {
-    throw new AuthorisationError(
-      `Role "${role}" lacks the "${permission}" permission.`,
-    );
+    throw new AuthorisationError(`Role "${role}" lacks the "${permission}" permission.`);
   }
 }
 
@@ -269,17 +241,12 @@ export function assertAnyPermission(
   if (!hasSomePermission(role, permissions)) {
     throw new AuthorisationError(
       `One of ${permissions.join(", ")} is required.`,
-      role === null || role === undefined
-        ? { status: 401, code: "UNAUTHENTICATED" }
-        : {},
+      role === null || role === undefined ? { status: 401, code: "UNAUTHENTICATED" } : {},
     );
   }
 }
 
-export function assertMinimumRole(
-  role: MemberRole | null | undefined,
-  minimum: MemberRole,
-): void {
+export function assertMinimumRole(role: MemberRole | null | undefined, minimum: MemberRole): void {
   if (role === null || role === undefined) {
     throw new AuthorisationError("Authentication is required.", {
       status: 401,
@@ -288,10 +255,9 @@ export function assertMinimumRole(
   }
 
   if (!isMemberRole(role) || !roleSatisfies(role, minimum)) {
-    throw new AuthorisationError(
-      `Role "${minimum}" or higher is required.`,
-      { code: "INSUFFICIENT_ROLE" },
-    );
+    throw new AuthorisationError(`Role "${minimum}" or higher is required.`, {
+      code: "INSUFFICIENT_ROLE",
+    });
   }
 }
 
@@ -300,17 +266,13 @@ export function assertCanManageRole(
   target: MemberRole,
 ): void {
   if (!canManageRole(actor, target)) {
-    throw new AuthorisationError(
-      `Role "${actor ?? "anonymous"}" may not manage a "${target}".`,
-      { code: "ROLE_ESCALATION" },
-    );
+    throw new AuthorisationError(`Role "${actor ?? "anonymous"}" may not manage a "${target}".`, {
+      code: "ROLE_ESCALATION",
+    });
   }
 }
 
-export function assertCanAssignRole(
-  actor: MemberRole | null | undefined,
-  role: MemberRole,
-): void {
+export function assertCanAssignRole(actor: MemberRole | null | undefined, role: MemberRole): void {
   if (!canAssignRole(actor, role)) {
     throw new AuthorisationError(
       `Role "${actor ?? "anonymous"}" may not assign the "${role}" role.`,

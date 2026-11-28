@@ -10,7 +10,8 @@ const config: StorybookConfig = {
   addons: ["@storybook/addon-a11y", "@storybook/addon-themes"],
   framework: { name: "@storybook/nextjs", options: {} },
   staticDirs: ["../public"],
-  docs: { autodocs: "tag" },
+  // Storybook 10 dropped `docs.autodocs`; a story opts into a docs page with
+  // `tags: ["autodocs"]` (see src/components/ui/button.stories.tsx).
   typescript: { reactDocgen: "react-docgen-typescript" },
 };
 

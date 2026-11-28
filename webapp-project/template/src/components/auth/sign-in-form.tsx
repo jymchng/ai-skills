@@ -1,50 +1,48 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { authClient } from "@/server/auth/client"
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { authClient } from "@/server/auth/client";
 
 export interface SignInFormProps {
   /** Where to send the user once the session is established. */
-  redirectTo?: string
+  redirectTo?: string;
 }
 
 function SignInForm({ redirectTo = "/" }: SignInFormProps) {
-  const router = useRouter()
-  const [email, setEmail] = React.useState("")
-  const [password, setPassword] = React.useState("")
-  const [error, setError] = React.useState<string | null>(null)
-  const [isSubmitting, setIsSubmitting] = React.useState(false)
+  const router = useRouter();
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (isSubmitting) return
+    event.preventDefault();
+    if (isSubmitting) return;
 
-    setError(null)
-    setIsSubmitting(true)
+    setError(null);
+    setIsSubmitting(true);
 
     try {
-      const result = await authClient.signIn.email({ email, password })
+      const result = await authClient.signIn.email({ email, password });
 
       if (result?.error) {
-        setError(result.error.message ?? "Invalid email or password.")
-        setIsSubmitting(false)
-        return
+        setError(result.error.message ?? "Invalid email or password.");
+        setIsSubmitting(false);
+        return;
       }
 
-      router.push(redirectTo)
-      router.refresh()
+      router.push(redirectTo);
+      router.refresh();
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Something went wrong. Try again."
-      )
-      setIsSubmitting(false)
+      setError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+      setIsSubmitting(false);
     }
   }
 
@@ -99,12 +97,15 @@ function SignInForm({ redirectTo = "/" }: SignInFormProps) {
 
       <p className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
-        <Link href="/sign-up" className="font-medium text-foreground underline-offset-4 hover:underline">
+        <Link
+          href="/sign-up"
+          className="font-medium text-foreground underline-offset-4 hover:underline"
+        >
           Create one
         </Link>
       </p>
     </form>
-  )
+  );
 }
 
-export { SignInForm }
+export { SignInForm };

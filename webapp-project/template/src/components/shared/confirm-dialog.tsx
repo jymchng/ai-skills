@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,17 +10,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 
 export interface ConfirmDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  title: string
-  description: string
-  confirmLabel?: string
-  cancelLabel?: string
-  destructive?: boolean
-  onConfirm: () => void | Promise<void>
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  destructive?: boolean;
+  onConfirm: () => void | Promise<void>;
 }
 
 function ConfirmDialog({
@@ -33,17 +33,17 @@ function ConfirmDialog({
   destructive = false,
   onConfirm,
 }: ConfirmDialogProps) {
-  const [isPending, setIsPending] = React.useState(false)
+  const [isPending, setIsPending] = React.useState(false);
 
   const handleConfirm = async () => {
     try {
-      setIsPending(true)
-      await onConfirm()
-      onOpenChange(false)
+      setIsPending(true);
+      await onConfirm();
+      onOpenChange(false);
     } finally {
-      setIsPending(false)
+      setIsPending(false);
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -51,7 +51,7 @@ function ConfirmDialog({
         showCloseButton={false}
         onEscapeKeyDown={(event) => {
           if (isPending) {
-            event.preventDefault()
+            event.preventDefault();
           }
         }}
       >
@@ -64,7 +64,7 @@ function ConfirmDialog({
             variant="outline"
             disabled={isPending}
             onClick={() => {
-              onOpenChange(false)
+              onOpenChange(false);
             }}
           >
             {cancelLabel}
@@ -73,7 +73,7 @@ function ConfirmDialog({
             variant={destructive ? "destructive" : "default"}
             disabled={isPending}
             onClick={() => {
-              void handleConfirm()
+              void handleConfirm();
             }}
           >
             {isPending ? "Working…" : confirmLabel}
@@ -81,7 +81,7 @@ function ConfirmDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-export { ConfirmDialog }
+export { ConfirmDialog };

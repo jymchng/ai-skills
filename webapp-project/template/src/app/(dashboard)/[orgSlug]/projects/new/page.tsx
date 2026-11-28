@@ -21,11 +21,7 @@ export const metadata: Metadata = {
  * Server Action repeats the authorisation check because a request body is
  * attacker-controlled.
  */
-export default async function NewProjectPage({
-  params,
-}: {
-  params: Promise<{ orgSlug: string }>;
-}) {
+export default async function NewProjectPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
 
   const organisationRows = await db

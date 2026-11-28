@@ -11,15 +11,10 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAccessControl } from "better-auth/plugins/access";
 import { organization } from "better-auth/plugins";
 
-import { db } from "@/db";
-import { schemaWithRelations } from "@/db/schema";
+import { db, schemaWithRelations } from "@/db";
 import { env } from "@/lib/env";
 
-import {
-  ORG_ACCESS_STATEMENTS,
-  ORG_ROLE_GRANTS,
-  type MemberRole,
-} from "./authorisation";
+import { ORG_ACCESS_STATEMENTS, ORG_ROLE_GRANTS, type MemberRole } from "./authorisation";
 import { buildSocialProviders, listEnabledProviders } from "./providers";
 
 /**
@@ -248,19 +243,11 @@ export {
   toMemberRole,
 } from "./authorisation";
 
-export type {
-  MembershipLike,
-  Permission,
-  Resource,
-} from "./authorisation";
+export type { MembershipLike, Permission, Resource } from "./authorisation";
 
 export { getProviderDefinition, listEnabledProviders, listProviderStatuses } from "./providers";
 
-export type {
-  SocialProviderId,
-  SocialProviderStatus,
-  SocialProviderSummary,
-} from "./providers";
+export type { SocialProviderId, SocialProviderStatus, SocialProviderSummary } from "./providers";
 
 /**
  * Tenant-scoped guards.
@@ -290,13 +277,6 @@ export type {
  * import site. Browser code should import `@/server/auth/permissions`
  * directly — that module is free of database and `next/headers` imports.
  */
-export {
-  ROLES,
-  atLeast,
-  can,
-  canAny,
-  canEvery,
-  permissionsOf,
-} from "./permissions";
+export { ROLES, atLeast, can, canAny, canEvery, permissionsOf } from "./permissions";
 
 export type { Role } from "./permissions";

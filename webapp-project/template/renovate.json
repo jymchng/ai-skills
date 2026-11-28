@@ -5,22 +5,49 @@
   "schedule": ["before 6am on monday"],
   "labels": ["dependencies"],
   "rangeStrategy": "bump",
-  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on the first day of the month"] },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"]
+  },
   "packageRules": [
     {
       "description": "Framework and runtime majors need a human: they change APIs.",
       "matchUpdateTypes": ["major"],
-      "matchPackageNames": ["next", "react", "react-dom", "typescript", "eslint", "vitest", "drizzle-orm", "drizzle-kit"],
+      "matchPackageNames": [
+        "next",
+        "react",
+        "react-dom",
+        "typescript",
+        "eslint",
+        "vitest",
+        "drizzle-orm",
+        "drizzle-kit"
+      ],
       "dependencyDashboardApproval": true
     },
     {
       "description": "Group lint/format tooling so one PR updates the whole chain.",
-      "matchPackageNames": ["eslint", "eslint-config-next", "typescript-eslint", "prettier", "prettier-plugin-tailwindcss", "eslint-config-prettier"],
+      "matchPackageNames": [
+        "eslint",
+        "eslint-config-next",
+        "typescript-eslint",
+        "prettier",
+        "prettier-plugin-tailwindcss",
+        "eslint-config-prettier"
+      ],
       "groupName": "lint and format"
     },
     {
       "description": "Test tooling moves together.",
-      "matchPackageNames": ["vitest", "@vitest/coverage-v8", "@playwright/test", "@testing-library/react", "@testing-library/user-event", "@testing-library/jest-dom", "msw"],
+      "matchPackageNames": [
+        "vitest",
+        "@vitest/coverage-v8",
+        "@playwright/test",
+        "@testing-library/react",
+        "@testing-library/user-event",
+        "@testing-library/jest-dom",
+        "msw"
+      ],
       "groupName": "testing"
     },
     {

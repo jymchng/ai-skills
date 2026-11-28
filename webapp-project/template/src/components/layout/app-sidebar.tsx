@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Circle,
   CreditCard,
@@ -10,10 +10,10 @@ import {
   Settings,
   Users,
   type LucideIcon,
-} from "lucide-react"
+} from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import type { NavItem } from "@/types"
+import { cn } from "@/lib/utils";
+import type { NavItem } from "@/types";
 
 /**
  * Icons are resolved from a name string so navigation can stay plain,
@@ -26,37 +26,35 @@ const ICONS: Record<string, LucideIcon> = {
   LayoutDashboard,
   Settings,
   Users,
-}
+};
 
 function resolveIcon(name?: string): LucideIcon {
-  if (!name) return Circle
+  if (!name) return Circle;
 
-  const direct = ICONS[name]
-  if (direct) return direct
+  const direct = ICONS[name];
+  if (direct) return direct;
 
   // Tolerate "folder-kanban", "folderKanban" and "Folder Kanban".
-  const normalised = name.replace(/[-_\s]/g, "").toLowerCase()
-  const match = Object.entries(ICONS).find(
-    ([key]) => key.toLowerCase() === normalised
-  )
+  const normalised = name.replace(/[-_\s]/g, "").toLowerCase();
+  const match = Object.entries(ICONS).find(([key]) => key.toLowerCase() === normalised);
 
-  return match ? match[1] : Circle
+  return match ? match[1] : Circle;
 }
 
 function isActive(pathname: string, item: NavItem): boolean {
-  if (item.exact) return pathname === item.href
+  if (item.exact) return pathname === item.href;
 
-  const href = item.href === "/" ? "/" : item.href.replace(/\/$/, "")
+  const href = item.href === "/" ? "/" : item.href.replace(/\/$/, "");
 
-  return pathname === href || pathname.startsWith(`${href}/`)
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export interface AppSidebarProps {
-  items: NavItem[]
+  items: NavItem[];
 }
 
 function AppSidebar({ items }: AppSidebarProps) {
-  const pathname = usePathname() ?? ""
+  const pathname = usePathname() ?? "";
 
   return (
     <aside
@@ -74,14 +72,12 @@ function AppSidebar({ items }: AppSidebarProps) {
 
       <nav aria-label="Main navigation" className="min-w-0 flex-1">
         {items.length === 0 ? (
-          <p className="px-2 text-xs text-muted-foreground">
-            No navigation items.
-          </p>
+          <p className="px-2 text-xs text-muted-foreground">No navigation items.</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {items.map((item) => {
-              const Icon = resolveIcon(item.icon)
-              const active = isActive(pathname, item)
+              const Icon = resolveIcon(item.icon);
+              const active = isActive(pathname, item);
 
               return (
                 <li key={`${item.href}::${item.label}`}>
@@ -92,20 +88,20 @@ function AppSidebar({ items }: AppSidebarProps) {
                       "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
                       active
                         ? "bg-secondary text-secondary-foreground"
-                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                     )}
                   >
                     <Icon aria-hidden="true" className="size-4 shrink-0" />
                     <span className="truncate">{item.label}</span>
                   </Link>
                 </li>
-              )
+              );
             })}
           </ul>
         )}
       </nav>
     </aside>
-  )
+  );
 }
 
-export { AppSidebar }
+export { AppSidebar };

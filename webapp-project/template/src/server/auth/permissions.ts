@@ -74,18 +74,12 @@ export type Permission = (typeof PERMISSIONS)[number];
  * Unknown or missing roles are denied by default, which makes this safe to call
  * with values straight off a cookie or a request body.
  */
-export function can(
-  role: Role | null | undefined,
-  permission: Permission,
-): boolean {
+export function can(role: Role | null | undefined, permission: Permission): boolean {
   return hasPermission(role, permission);
 }
 
 /** True when the role holds at least one of `permissions`. */
-export function canAny(
-  role: Role | null | undefined,
-  permissions: readonly Permission[],
-): boolean {
+export function canAny(role: Role | null | undefined, permissions: readonly Permission[]): boolean {
   return hasSomePermission(role, permissions);
 }
 

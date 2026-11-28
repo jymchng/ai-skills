@@ -195,9 +195,7 @@ function camelCaseKey(key: string): string {
   if (cached !== undefined) return cached;
   const camel = key
     .toLowerCase()
-    .replace(/_([a-z0-9])/g, (_match, character: string) =>
-      character.toUpperCase(),
-    );
+    .replace(/_([a-z0-9])/g, (_match, character: string) => character.toUpperCase());
   CAMEL_CASE_KEYS.set(key, camel);
   return camel;
 }
@@ -275,9 +273,7 @@ export function createAppleClientSecret(
     aud: "https://appleid.apple.com",
     sub: options.clientId,
   };
-  const signingInput = `${base64url(JSON.stringify(header))}.${base64url(
-    JSON.stringify(payload),
-  )}`;
+  const signingInput = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(payload))}`;
   const signature = createSign("sha256")
     .update(signingInput)
     .sign(createPrivateKey(normalisePem(options.privateKey)));
@@ -288,10 +284,7 @@ export function createAppleClientSecret(
 /* Credential resolution                                                       */
 /* -------------------------------------------------------------------------- */
 
-function appleClientSecret(
-  source: EnvSource,
-  clientId: string,
-): string | undefined {
+function appleClientSecret(source: EnvSource, clientId: string): string | undefined {
   const explicit = readVar(source, "APPLE_CLIENT_SECRET");
   if (explicit) return explicit;
 
@@ -309,10 +302,7 @@ function appleClientSecret(
 }
 
 /** `null` means "this provider is not configured". */
-function credentialsFor(
-  id: SocialProviderId,
-  source: EnvSource,
-): ProviderCredentials | null {
+function credentialsFor(id: SocialProviderId, source: EnvSource): ProviderCredentials | null {
   const spec = PROVIDER_ENV[id];
   const prefix = id.toUpperCase();
 
@@ -364,9 +354,7 @@ export const socialProviders: Record<
 > = buildSocialProviders();
 
 /** Ids of the providers that are configured right now, in catalogue order. */
-export function enabledSocialProviders(
-  source: object = currentEnvSource(),
-): SocialProviderId[] {
+export function enabledSocialProviders(source: object = currentEnvSource()): SocialProviderId[] {
   const envSource = asEnvSource(source);
   return SOCIAL_PROVIDER_META.filter(
     (provider) => credentialsFor(provider.id, envSource) !== null,
@@ -401,19 +389,16 @@ export interface SocialProviderDefinition extends SocialProviderMeta {
 }
 
 /** Ids that are configured, resolved lazily (same result as the function). */
-export function listEnabledProviders(
-  source: object = currentEnvSource(),
-): SocialProviderSummary[] {
+export function listEnabledProviders(source: object = currentEnvSource()): SocialProviderSummary[] {
   const enabled = new Set(enabledSocialProviders(source));
-  return SOCIAL_PROVIDER_META.filter((provider) => enabled.has(provider.id)).map(
-    (provider) => ({ id: provider.id, label: provider.label }),
-  );
+  return SOCIAL_PROVIDER_META.filter((provider) => enabled.has(provider.id)).map((provider) => ({
+    id: provider.id,
+    label: provider.label,
+  }));
 }
 
 /** Every provider with its configuration status — never leaks secrets. */
-export function listProviderStatuses(
-  source: object = currentEnvSource(),
-): SocialProviderStatus[] {
+export function listProviderStatuses(source: object = currentEnvSource()): SocialProviderStatus[] {
   const envSource = asEnvSource(source);
   return SOCIAL_PROVIDER_META.map((provider) => ({
     id: provider.id,

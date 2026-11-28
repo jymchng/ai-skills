@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { db } from "@/db";
 import { organisations } from "@/db/schema";
-import { requireOrganisationAccess } from "@/server/auth/authorisation";
+import { requireOrganisationAccess } from "@/server/auth/organisation-access";
 import { requireSession } from "@/server/auth/session";
 import type { NavItem } from "@/types";
 
@@ -22,10 +22,7 @@ export type OrganisationLayoutProps = {
  * scope its own query. A missing organisation is a 404, not a 403: confirming
  * that a slug exists in another tenant is itself a leak.
  */
-export default async function OrganisationLayout({
-  children,
-  params,
-}: OrganisationLayoutProps) {
+export default async function OrganisationLayout({ children, params }: OrganisationLayoutProps) {
   const { orgSlug } = await params;
 
   // Redirects to sign-in when there is no valid session…

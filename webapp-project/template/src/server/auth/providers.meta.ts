@@ -83,21 +83,17 @@ export const SOCIAL_PROVIDERS: readonly SocialProviderMeta[] = [
 ];
 
 /** Every supported id, in catalogue order. */
-export const SOCIAL_PROVIDER_IDS: readonly SocialProviderId[] =
-  SOCIAL_PROVIDERS.map((provider) => provider.id);
+export const SOCIAL_PROVIDER_IDS: readonly SocialProviderId[] = SOCIAL_PROVIDERS.map(
+  (provider) => provider.id,
+);
 
 /** Type guard for untrusted input (route params, form values, cookies). */
 export function isSocialProviderId(value: unknown): value is SocialProviderId {
-  return (
-    typeof value === "string" &&
-    SOCIAL_PROVIDER_IDS.includes(value as SocialProviderId)
-  );
+  return typeof value === "string" && SOCIAL_PROVIDER_IDS.includes(value as SocialProviderId);
 }
 
 /** Look up one provider's presentation data. */
-export function getSocialProvider(
-  id: SocialProviderId,
-): SocialProviderMeta | undefined {
+export function getSocialProvider(id: SocialProviderId): SocialProviderMeta | undefined {
   return SOCIAL_PROVIDERS.find((provider) => provider.id === id);
 }
 

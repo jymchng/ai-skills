@@ -92,6 +92,8 @@ optional body explaining why
 
 Allowed types come from `@commitlint/config-conventional` (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `build`, `ci`, `perf`, `revert`). Release tooling and changelog generation read these prefixes.
 
+`conventional-changelog-conventionalcommits` is a **direct** devDependency on purpose. `@commitlint/config-conventional` names it as `parserPreset`, and commitlint resolves that name from the directory of `commitlint.config.ts`. The preset is ESM-only (`exports` declares `types` + `import`, no `require`/`default`), so a transitively installed copy that pnpm's isolated linker leaves inside `.pnpm/` is unreachable: the CLI dies with `ERR_PACKAGE_PATH_NOT_EXPORTED` before it reads a single rule. Keeping it in `devDependencies` puts a link in the project's own `node_modules/`, which commitlint's ESM fallback resolves. `test -f node_modules/conventional-changelog-conventionalcommits/package.json && echo "feat: smoke" | pnpm exec commitlint` is the one-line regression check.
+
 ## Knip and dependency hygiene
 
 `knip.json` declares the real entry points — App Router files, `src/proxy.ts`, `next.config.ts`, `drizzle.config.ts`, `src/db/seed.ts`, migrations, `.storybook/main.ts` and stories — so framework-driven imports are not reported as unused. Rules: files/dependencies/unlisted are errors; unused exports and types are warnings.

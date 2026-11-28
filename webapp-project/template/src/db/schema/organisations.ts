@@ -18,11 +18,7 @@ import { users } from "./auth";
  * written out so migrations stay stable.
  */
 
-export const organisationRole = pgEnum("organisation_role", [
-  "owner",
-  "admin",
-  "member",
-]);
+export const organisationRole = pgEnum("organisation_role", ["owner", "admin", "member"]);
 
 export const organisations = pgTable(
   "organisations",
@@ -43,9 +39,7 @@ export const organisations = pgTable(
   },
   (table) => [
     unique("organisations_slug_unique").on(table.slug),
-    unique("organisations_stripe_customer_id_unique").on(
-      table.stripeCustomerId,
-    ),
+    unique("organisations_stripe_customer_id_unique").on(table.stripeCustomerId),
   ],
 );
 
@@ -66,10 +60,7 @@ export const memberships = pgTable(
   (table) => [
     // A user holds at most one role per organisation; this constraint is also
     // what makes `onConflictDoUpdate` the correct way to change a role.
-    unique("memberships_organisation_id_user_id_unique").on(
-      table.organisationId,
-      table.userId,
-    ),
+    unique("memberships_organisation_id_user_id_unique").on(table.organisationId, table.userId),
     // The PK side is already covered by the unique constraint above; this index
     // serves "which organisations does this user belong to?" (the org switcher).
     index("memberships_user_id_idx").on(table.userId),
@@ -80,4 +71,19 @@ export type Organisation = typeof organisations.$inferSelect;
 export type NewOrganisation = typeof organisations.$inferInsert;
 export type Membership = typeof memberships.$inferSelect;
 export type NewMembership = typeof memberships.$inferInsert;
+/**
+ * Roles as a value, not only a type.
+ *
+ * WHY both: a type union is erased at build time, so route guards could not write
+ * `[MemberRole.owner, MemberRole.admin]` without repeating the string literals and
+ * losing the guarantee that they still exist in the enum. Declaring the const next
+ * to the type (TypeScript keeps the value and type namespaces apart) makes the
+ * spelling checked by `satisfies` and consumed as a value at the same time.
+ */
+export const MemberRole = {
+  owner: "owner",
+  admin: "admin",
+  member: "member",
+} as const satisfies Record<string, (typeof organisationRole.enumValues)[number]>;
+
 export type MemberRole = (typeof organisationRole.enumValues)[number];

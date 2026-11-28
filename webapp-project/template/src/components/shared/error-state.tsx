@@ -1,17 +1,16 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { AlertCircle, RotateCcw } from "lucide-react"
+import * as React from "react";
+import { AlertCircle, RotateCcw } from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
-export interface ErrorStateProps
-  extends Omit<React.ComponentProps<"div">, "title"> {
-  title?: React.ReactNode
-  description?: React.ReactNode
-  onRetry?: () => void
-  retryLabel?: string
+export interface ErrorStateProps extends Omit<React.ComponentProps<"div">, "title"> {
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  onRetry?: () => void;
+  retryLabel?: string;
 }
 
 function ErrorState({
@@ -28,7 +27,7 @@ function ErrorState({
       role="alert"
       className={cn(
         "flex flex-col items-center justify-center gap-4 rounded-lg border border-destructive/40 bg-card px-6 py-12 text-center",
-        className
+        className,
       )}
       {...props}
     >
@@ -40,9 +39,7 @@ function ErrorState({
       </div>
       <div className="flex max-w-sm flex-col gap-1">
         <p className="text-base font-semibold text-foreground">{title}</p>
-        {description ? (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        ) : null}
+        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {onRetry ? (
         <Button variant="outline" onClick={onRetry}>
@@ -51,7 +48,7 @@ function ErrorState({
         </Button>
       ) : null}
     </div>
-  )
+  );
 }
 
-export { ErrorState }
+export { ErrorState };

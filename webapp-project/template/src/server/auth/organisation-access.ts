@@ -15,11 +15,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { memberships, organisations } from "@/db/schema";
 
-import {
-  AuthorisationError,
-  hasOrganisationAccess,
-  roleSatisfies,
-} from "./authorisation";
+import { AuthorisationError, hasOrganisationAccess, roleSatisfies } from "./authorisation";
 import type { Role } from "./permissions";
 import { getSession } from "./session";
 
@@ -28,8 +24,8 @@ export interface AuthorisedUser {
   id: string;
   name: string;
   email: string;
-  image?: string | null;
-  emailVerified?: boolean;
+  image?: string | null | undefined;
+  emailVerified?: boolean | undefined;
 }
 
 /** The session the caller presented. */
@@ -77,11 +73,42 @@ export interface AuthorisedContext {
  * which wins over the caller's only membership. Returning `null` means the
  * caller is authenticated but has no tenant in context.
  */
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Resolve a requested tenant to a row id.
+ *
+ * Callers pass whatever the URL carries — a slug on dashboard pages, an id in
+ * API payloads — so both spellings are accepted. A value that matches neither
+ * resolves to `null` instead of falling back to the session's active
+ * organisation: falling back would silently grant access to a *different*
+ * tenant when a slug is misspelled, which is exactly the leak this module
+ * exists to prevent.
+ */
+async function resolveRequestedOrganisationId(requested: string): Promise<string | null> {
+  const [bySlug] = await db
+    .select({ id: organisations.id })
+    .from(organisations)
+    .where(eq(organisations.slug, requested))
+    .limit(1);
+
+  if (bySlug) return bySlug.id;
+  if (!UUID_PATTERN.test(requested)) return null;
+
+  const [byId] = await db
+    .select({ id: organisations.id })
+    .from(organisations)
+    .where(eq(organisations.id, requested))
+    .limit(1);
+
+  return byId?.id ?? null;
+}
+
 async function resolveOrganisationId(
   session: AuthorisedSession,
   requestedId?: string,
 ): Promise<string | null> {
-  if (requestedId) return requestedId;
+  if (requestedId) return resolveRequestedOrganisationId(requestedId);
   if (session.activeOrganisationId) return session.activeOrganisationId;
 
   const [only] = await db
@@ -112,8 +139,7 @@ export async function getOrganisationContext(
     userId: payload.session.userId,
     expiresAt: payload.session.expiresAt,
     activeOrganisationId:
-      (payload.session as { activeOrganizationId?: string | null })
-        .activeOrganizationId ?? null,
+      (payload.session as { activeOrganizationId?: string | null }).activeOrganizationId ?? null,
   };
 
   const targetId = await resolveOrganisationId(session, organisationId);
@@ -130,12 +156,7 @@ export async function getOrganisationContext(
     })
     .from(memberships)
     .innerJoin(organisations, eq(memberships.organisationId, organisations.id))
-    .where(
-      and(
-        eq(memberships.organisationId, targetId),
-        eq(memberships.userId, payload.user.id),
-      ),
-    )
+    .where(and(eq(memberships.organisationId, targetId), eq(memberships.userId, payload.user.id)))
     .limit(1);
 
   if (!row) return null;
@@ -196,10 +217,10 @@ export async function requireOrganisationAccess(
 
   const context = await getOrganisationContext(organisationId);
   if (!context) {
-    throw new AuthorisationError(
-      "You do not have access to this organisation.",
-      { status: 403, code: "FORBIDDEN" },
-    );
+    throw new AuthorisationError("You do not have access to this organisation.", {
+      status: 403,
+      code: "FORBIDDEN",
+    });
   }
 
   return context;
@@ -218,10 +239,10 @@ export async function requireRole(
   const context = await requireOrganisationAccess(organisationId);
 
   if (!roleSatisfies(context.role, requiredRole)) {
-    throw new AuthorisationError(
-      `This action requires the ${requiredRole} role or higher.`,
-      { status: 403, code: "INSUFFICIENT_ROLE" },
-    );
+    throw new AuthorisationError(`This action requires the ${requiredRole} role or higher.`, {
+      status: 403,
+      code: "INSUFFICIENT_ROLE",
+    });
   }
 
   return context;
