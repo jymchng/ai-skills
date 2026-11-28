@@ -1,0 +1,41 @@
+# The template ships as source, not as a built project. Anything a `cargo` command,
+# a scaffold run or a local database produces is disposable and must never be
+# committed here. Keep this file in step with `template/.gitignore`: the template
+# ignores generated paths *inside a user's project*, this one ignores them *inside
+# the skill itself*.
+
+# Cargo build output and caches
+/target/
+**/target/
+.cargo/
+
+# Lockfiles produced by building the template in place. The template ships no
+# `Cargo.lock` because it is a library-plus-binary *starting point*, not a released
+# application: the first `cargo build` in a rendered project resolves and pins one.
+Cargo.lock
+
+# Coverage and profiling output
+*.profraw
+*.profdata
+/lcov.info
+/tarpaulin-report.*
+/coverage/
+/htmlcov/
+
+# Local runtime state: `.env` is generated from `.env.example` and holds real secrets
+.env
+.env.*
+!.env.example
+*.log
+
+# Scratch space for scaffold runs: rendered templates, throwaway projects, archived
+# output. Reproducible from `template/` plus the three tokens, so never committed.
+/scratch/
+/tmp/
+/out/
+
+# Editor and OS noise
+.idea/
+.vscode/
+*.swp
+.DS_Store
