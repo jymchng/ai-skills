@@ -59,8 +59,18 @@ packages = ["src/{{package_name}}"]
 
 [tool.hatch.build.targets.sdist]
 # Declared explicitly instead of relying on VCS listing so the sdist is identical
-# whether it is built from a clone or from an export without .git.
-include = ["/src", "/tests", "/README.md", "/pyproject.toml", "/uv.lock"]
+# whether it is built from a clone or from an export without .git. LICENSE and
+# CHANGELOG.md are in the list because an sdist a recipient cannot redistribute and
+# cannot read the history of is an incomplete distribution.
+include = [
+  "/src",
+  "/tests",
+  "/README.md",
+  "/LICENSE",
+  "/CHANGELOG.md",
+  "/pyproject.toml",
+  "/uv.lock",
+]
 
 [tool.ruff]
 line-length = 100

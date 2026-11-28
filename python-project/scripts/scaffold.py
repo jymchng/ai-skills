@@ -45,13 +45,13 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from validate_template import (  # noqa: E402  (path set above, by design)
+    SKIP_DIRS,
     SAMPLE_VALUES,
     render,
     validate_project,
 )
 from validate_template import Report  # noqa: E402
 
-SKIP_DIRS = frozenset({"__pycache__", ".git", ".venv", ".nox", ".cache", "dist", "build"})
 TEXT_SUFFIXES = frozenset(
     {".toml", ".py", ".yml", ".yaml", ".md", ".in", ".txt", ".cfg", ".rst", ".json"}
 )

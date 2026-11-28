@@ -21,7 +21,17 @@ DIST = pathlib.Path("dist")
 # that Hatchling adds itself: PKG-INFO, and the .gitignore it always copies into an
 # sdist. Anything else reached the archive by accident.
 ALLOWED_SDIST_ENTRIES = frozenset(
-    {".gitignore", "PKG-INFO", "README.md", "pyproject.toml", "src", "tests", "uv.lock"}
+    {
+        ".gitignore",
+        "CHANGELOG.md",
+        "LICENSE",
+        "PKG-INFO",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "tests",
+        "uv.lock",
+    }
 )
 # Workspace-local caches and outputs. They are excluded from every tool, but a glob
 # in the sdist include list is not a tool, so they need an explicit guard as well.

@@ -94,6 +94,29 @@ REQUIRED_TEMPLATE_FILES = (
     ".github/workflows/lint.yml",
     ".github/workflows/release.yml",
     "scripts/check_dist.py",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "AGENTS.md",
+    "llms.txt",
+    "llms-full.txt",
+    "skills/README.md",
+    "skills/{{project_name}}/SKILL.md",
+)
+
+#: The discovery set: what an agent needs in order to find the rules without being told
+#: where they are. Seven of the eight live at fixed paths; the eighth is the project's own
+#: skill, whose directory is named after the project and is therefore matched rather than
+#: listed. The skill package itself carries the same seven and no ``skills/<name>/`` of its
+#: own, because the Agent Skills layout puts its ``SKILL.md`` at the package root.
+DISCOVERY_FILES = (
+    "LICENSE",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "AGENTS.md",
+    "llms.txt",
+    "llms-full.txt",
+    "skills/README.md",
 )
 
 #: The twelve session names the standard fixes. A thirteenth may be added, but
@@ -133,7 +156,26 @@ BLOCKED_FRAGMENTS: tuple[tuple[str, ...], ...] = (
 
 _SKILL_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-SKIP_DIRS = frozenset({"__pycache__", ".git", ".venv", ".nox", ".cache", "dist", "build"})
+#: Directories that never contain a shipped file: VCS metadata, tool caches and build
+#: output. They are skipped when walking for the leakage check and when copying the
+#: template into a target, so a cache cannot be audited as if it were source — and,
+#: just as importantly, cannot be copied into someone's new project.
+SKIP_DIRS = frozenset(
+    {
+        "__pycache__",
+        ".git",
+        ".venv",
+        ".nox",
+        ".cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".mypy_cache",
+        ".tox",
+        "htmlcov",
+        "dist",
+        "build",
+    }
+)
 
 
 class Report:
@@ -198,6 +240,49 @@ def read_text(path: pathlib.Path) -> str:
         return path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
         return ""
+
+
+def parse_frontmatter_block(block: str) -> dict[str, str]:
+    """Parse a YAML frontmatter block without PyYAML.
+
+    The validator runs on a bare interpreter, so this small reader has to see the
+    same `description`/`license` fields the real parser does. Without it the
+    fallback reported "description is missing" and exited 1 on every machine
+    that has no PyYAML, which is exactly the machine the fallback exists for.
+
+    Only the top-level scalar forms a skill header may use are handled: plain
+    scalars, single- and double-quoted scalars, and `>`/`|` block scalars joined
+    over their indented continuation lines. Anything nested is ignored, because
+    nothing in the header is checked below the top level.
+    """
+    data: dict[str, str] = {}
+    lines = block.splitlines()
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        match = re.match(r"^([A-Za-z0-9_-]+):[ \t]*(.*)$", line)
+        if match is None:
+            continue
+        key, rest = match.group(1), match.group(2).strip()
+        if rest[:1] in {">", "|"}:
+            parts: list[str] = []
+            while index < len(lines) and (not lines[index].strip() or lines[index][:1] in " \t"):
+                parts.append(lines[index].strip())
+                index += 1
+            joiner = "\n" if rest.startswith("|") else " "
+            data[key] = joiner.join(part for part in parts if part).strip()
+            continue
+        if rest[:1] in {'"', "'"}:
+            quote = rest[0]
+            text = rest[1:]
+            while not (text.endswith(quote) and len(text) > 1) and index < len(lines):
+                text += " " + lines[index].strip()
+                index += 1
+            data[key] = text[:-1] if text.endswith(quote) else text
+            continue
+        data[key] = rest
+    return data
 
 
 def section_table(text: str, heading_pattern: str) -> list[list[str]]:
@@ -538,8 +623,7 @@ def check_skill_frontmatter(skill_root: pathlib.Path, report: Report) -> None:
     block = text.split("---", 2)[1]
     if yaml is None:
         report.warn("frontmatter", "PyYAML absent; frontmatter checked structurally only")
-        match = re.search(r"^name:\s*(\S+)\s*$", block, re.MULTILINE)
-        data = {"name": match.group(1)} if match else {}
+        data = parse_frontmatter_block(block)
     else:
         try:
             data = yaml.safe_load(block) or {}
@@ -563,6 +647,96 @@ def check_skill_frontmatter(skill_root: pathlib.Path, report: Report) -> None:
         report.warn("frontmatter", "no license field")
     if not report.failed:
         report.ok("frontmatter", f"name and {len(description)}-character description are valid")
+
+
+def check_discovery(root: pathlib.Path, report: Report, *, project: bool) -> None:
+    """The artefacts that let an agent find the rules without being told where they are.
+
+    Every one of these files is read *before* the code is: a model that lands in a project
+    with an `AGENTS.md` knows the invariants, and one that lands in a project without one
+    re-derives them — usually wrongly. Their presence is therefore part of the standard,
+    not a nicety, and a missing file is reported as a failure rather than a suggestion.
+
+    ``project`` selects the eighth item: a rendered project owns a skill of its own under
+    ``skills/<project-name>/SKILL.md``, and that skill's frontmatter is where the project's
+    domain rules are supposed to live. The skill package has no such directory, because its
+    own ``SKILL.md`` sits at the root.
+    """
+    missing = [name for name in DISCOVERY_FILES if not (root / name).is_file()]
+    empty = [
+        name
+        for name in DISCOVERY_FILES
+        if (root / name).is_file() and not read_text(root / name).strip()
+    ]
+    for name in missing:
+        report.error("discovery", f"{name} is missing")
+    for name in empty:
+        report.error("discovery", f"{name} is empty; an empty file is not an artefact")
+    if missing or empty:
+        return
+
+    changelog = read_text(root / "CHANGELOG.md")
+    if "## [Unreleased]" not in changelog:
+        report.error("discovery", "CHANGELOG.md has no '## [Unreleased]' section")
+    if "Keep a Changelog" not in changelog:
+        report.warn("discovery", "CHANGELOG.md does not name the format it follows")
+
+    claude = read_text(root / "CLAUDE.md")
+    if "AGENTS.md" not in claude:
+        report.error("discovery", "CLAUDE.md does not point at AGENTS.md as the authority")
+
+    agents = read_text(root / "AGENTS.md")
+    if "uv run nox" not in agents:
+        report.error("discovery", "AGENTS.md does not name `uv run nox` as the gate")
+
+    short = read_text(root / "llms.txt")
+    full = read_text(root / "llms-full.txt")
+    if not short.startswith("# "):
+        report.error("discovery", "llms.txt does not open with an H1 project name")
+    if "\n> " not in short:
+        report.error("discovery", "llms.txt has no '> ' summary line")
+    if len(full) <= len(short):
+        report.error("discovery", "llms-full.txt is not longer than llms.txt")
+    if "[[" in full:
+        report.error("discovery", "llms-full.txt contains a template-instruction placeholder")
+
+    contract = read_text(root / "skills/README.md")
+    for needed in ("SKILL.md", "1024", "description"):
+        if needed not in contract:
+            report.error("discovery", f"skills/README.md does not state the {needed} rule")
+
+    if project:
+        skill_files = sorted((root / "skills").glob("*/SKILL.md"))
+        if not skill_files:
+            report.error("discovery", "skills/<project-name>/SKILL.md is missing")
+            return
+        if len(skill_files) > 1:
+            report.error(
+                "discovery",
+                "several skills found: " + ", ".join(path.parent.name for path in skill_files),
+            )
+        skill = skill_files[0]
+        text = read_text(skill)
+        if not text.startswith("---\n"):
+            report.error("discovery", f"{skill.name} has no frontmatter block")
+            return
+        front = parse_frontmatter_block(text.split("---", 2)[1])
+        name = front.get("name", "")
+        if name != skill.parent.name:
+            report.error(
+                "discovery",
+                f"skill name {name!r} does not match directory {skill.parent.name!r}",
+            )
+        description = front.get("description", "")
+        if not description:
+            report.error("discovery", f"{skill.parent.name}/SKILL.md has no description")
+        elif len(description) > 1024:
+            report.error("discovery", f"skill description is {len(description)} characters")
+        elif "Use when" not in description:
+            report.error("discovery", "skill description does not say when to use the skill")
+
+    label = "eight" if project else "seven"
+    report.ok("discovery", f"{label} discovery artefacts present and coherent")
 
 
 def check_leakage(root: pathlib.Path, report: Report) -> None:
@@ -629,6 +803,7 @@ def validate_skill(skill_root: pathlib.Path, report: Report) -> pathlib.Path:
     check_workflow_safety(rendered, report)
     check_manifests(rendered, report)
     check_skill_frontmatter(skill_root, report)
+    check_discovery(skill_root, report, project=False)
     check_leakage(skill_root, report)
     check_scripts(template, report)
     return template
@@ -662,6 +837,7 @@ def validate_project(
     check_typecheck(pyproject, rendered, report)
     check_workflow_safety(rendered, report)
     check_manifests(rendered, report)
+    check_discovery(project, report, project=True)
     check_leakage(project, report)
 
 

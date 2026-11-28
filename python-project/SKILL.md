@@ -54,10 +54,12 @@ because the files look right — run the sessions and quote the output.
 | 6 | Quality gates | `noxfile.py` with the twelve sessions and the default gate | `references/manifests.md` |
 | 7 | Hooks | `.pre-commit-config.yaml` with the fast-commit / slow-push split | `references/manifests.md` |
 | 8 | CI | `.github/workflows/{tests,lint,release}.yml` | `references/project-types.md` |
-| 9 | Verify | Real output from the real sessions, plus the deviations you accepted | `references/tooling.md` |
+| 9 | Discovery | The eight artefacts that let the next agent find the rules: `LICENSE`, `CHANGELOG.md`, `AGENTS.md`, `CLAUDE.md`, `llms.txt`, `llms-full.txt`, `skills/README.md`, `skills/<project-name>/SKILL.md` | `skills/README.md` |
+| 10 | Verify | Real output from the real sessions, plus the deviations you accepted | `references/tooling.md` |
 
-Stages 0–2 are always done in that order. Stages 3–8 may be applied selectively on an existing
-project, but stage 9 is never skipped.
+Stages 0–2 are always done in that order. Stages 3–9 may be applied selectively on an existing
+project, but stage 10 is never skipped, and stage 9 is what makes the work survive the session that
+did it.
 
 ### Stage 0 — Inspect before writing
 
@@ -231,7 +233,43 @@ commit SHA with the version in a comment; `concurrency` with `cancel-in-progress
 on every job; no secrets reachable from a `pull_request` run. `--frozen` in the workflow is what makes
 the runner prove the lock is current.
 
-### Stage 9 — Verify, and report what you checked
+### Stage 9 — Discovery artefacts: make the project legible to the next agent
+
+A project is not finished when its gates pass; it is finished when the next agent to open it can
+find the rules without being told. Every project carries **eight** discovery artefacts, and the
+scaffolder renders all of them from `template/`:
+
+| Artefact | Answers |
+| - | - |
+| `LICENSE` | what a recipient may do with the code |
+| `CHANGELOG.md` | what changed, and whether it breaks an API |
+| `AGENTS.md` | the invariants for anyone changing this repository — the authority |
+| `CLAUDE.md` | the Claude-specific companion; it points at `AGENTS.md` rather than restating it |
+| `llms.txt` | the short, link-first map from the llmstxt.org convention |
+| `llms-full.txt` | the whole project in one file, for a model with no file access |
+| `skills/README.md` | the contract for the project's own `skills/` directory |
+| `skills/<project-name>/SKILL.md` | the project's own skill: the domain rules a generic guide cannot know |
+
+When you configure an existing project by hand rather than scaffolding it, **create the `skills/`
+directory yourself** and keep all eight files in step. A skill is a directory whose `SKILL.md`
+carries frontmatter: `name` equal to the directory name, lowercase and hyphenated, and a
+`description` under 1024 characters that states what the skill does and then *when* to use it —
+"Use when asked to …". That sentence is the only thing an agent reads before deciding to load the
+file, so a description with no trigger phrase is a skill nobody invokes.
+
+The one thing the scaffolder cannot write is the part that matters most: `skills/<project-name>/SKILL.md`
+ships with a "Domain notes to fill in" section. Fill it — what the package is for, which public names
+are contract, which invariants a plausible change could break, where the expensive paths are. The
+generic toolchain is already documented twice; duplicating it a third time is how three files start
+disagreeing.
+
+Keep them in step: a command renamed in `noxfile.py` and not in `AGENTS.md` and `llms-full.txt` sends
+the next reader confidently in the wrong direction. The validator's `[discovery]` check enforces
+presence, the `## [Unreleased]` section, the `AGENTS.md` → `CLAUDE.md` relationship, the `llms.txt`
+shape, and the project skill's frontmatter; it cannot enforce that the content is still true, which is
+why they are updated in the same commit as the behaviour they describe.
+
+### Stage 10 — Verify, and report what you checked
 
 ```bash
 uv sync --frozen --group dev
@@ -261,6 +299,13 @@ One concern, one file. If two files can disagree, they eventually will.
 | `.github/workflows/` | orchestration, permissions, artefacts | tool flags or command lines |
 | `README.md` | what it is, install, quick start, the session table | internal design notes |
 | `CONTRIBUTING.md` | setup, the same session table, coverage and release policy | duplicated tool config |
+| `AGENTS.md` | the invariants and the one gate command — the authority for agents | tool configuration |
+| `CLAUDE.md` | Claude-specific workflow notes; points at `AGENTS.md` | rules that `AGENTS.md` already states |
+| `CHANGELOG.md` | what changed and what breaks, under `## [Unreleased]` | commit-by-commit history |
+| `LICENSE` | the licence text the `license` metadata names | per-file headers |
+| `llms.txt` / `llms-full.txt` | the project for a model: short map, then whole text | secrets, hosts, absolute paths |
+| `skills/README.md` | the contract for the project's own skills | the skill itself |
+| `skills/<project-name>/SKILL.md` | the domain rules a generic guide cannot know | the generic toolchain, restated |
 
 `references/manifests.md` is the full field-by-field reference for each file.
 
@@ -325,7 +370,10 @@ appears to:
 ```
 template/          a complete, runnable project: pyproject.toml, noxfile.py, hooks,
                    .gitignore, .python-version, MANIFEST.in, README, CONTRIBUTING,
-                   three workflows, src/ package and unit + integration tests.
+                   three workflows, src/ package and unit + integration tests, plus
+                   the eight discovery artefacts (LICENSE, CHANGELOG.md, AGENTS.md,
+                   CLAUDE.md, llms.txt, llms-full.txt, skills/README.md and
+                   skills/{{project_name}}/SKILL.md).
                    Substitution tokens: {{project_name}}, {{package_name}},
                    {{description}}, {{author_name}}, {{author_email}},
                    {{license_id}}, {{python_floor}}, {{primary_python}},
@@ -338,7 +386,8 @@ scripts/scaffold.py          copy template/ into a target directory and substitu
 scripts/validate_template.py check the template itself: TOML/YAML/Python syntax after
                              rendering, session-name agreement across noxfile, README,
                              CONTRIBUTING, workflows and hooks, fail_under > 80, ty wired
-                             into the dev group + session + hook + CI, and no leaked
+                             into the dev group + session + hook + CI, the presence and
+                             shape of the eight discovery artefacts, and no leaked
                              reference-project names
 references/                  operational depth, loaded only when the stage needs it:
                              tooling.md (why each tool, core vs optional, fallbacks),
@@ -354,7 +403,7 @@ hand copy is how a project ends up with a `README` session table that no longer 
 `noxfile.py`.
 
 ```bash
-python3 scripts/validate_template.py            # the skill itself: 18 checks
+python3 scripts/validate_template.py            # the skill itself: 19 checks
 python3 scripts/validate_template.py --project . # a rendered project
 python3 scripts/scaffold.py ../new-project --project-name new-project
 uv run --no-project --with pytest --with pyyaml pytest tests -q   # the validator's own suite
