@@ -2,50 +2,32 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import type { z } from "zod";
 
-import { db } from "@/db";
-import { memberships, organisations, ProjectStatus, projects } from "@/db/schema";
+import { createProjectSchema } from "@/lib/schemas/project";
 import { requireSession } from "@/server/auth/session";
+import { findMembershipRole, findOrganisationBySlug } from "@/server/services/organisations";
+import { insertProject } from "@/server/services/projects";
 import type { ActionResult } from "@/types";
 
 /**
- * Server Actions for the projects slice — the write half of the CRUD example.
+ * The write half of the projects slice.
  *
- * WHY the tenant is re-derived from the `orgSlug` field instead of trusted from
- * the URL: a Server Action is a public POST endpoint. Anyone can call it with any
- * body, so the slug identifies *which* workspace the caller is acting on, and the
- * membership join below decides whether they may. Reading the slug from the
+ * WHY the tenant is re-derived from the submitted `orgSlug` instead of trusted
+ * from the URL: a Server Action is a public POST endpoint. Anyone can call it with
+ * any body, so the slug identifies *which* workspace the caller is acting on, and
+ * the membership lookup below decides whether they may. Reading the slug from the
  * session alone would break the multi-workspace case (a user can belong to
  * several organisations and switch between them without re-authenticating).
  *
- * WHY `"use server"` at the top and exported `async` functions: Next compiles
- * this file into RPC stubs, so every export is a callable endpoint. Nothing
- * secret may be exported from here — types and constants stay unexported.
+ * WHY `"use server"` at the top and only `async` exports: Next compiles this file
+ * into RPC stubs, so every export is a callable endpoint. Types stay unexported,
+ * and no secret may cross this boundary.
+ *
+ * The validation schema and the data access live outside this file (in
+ * `lib/schemas/project` and `server/services/projects`) so the REST route can
+ * enforce exactly the same rules without importing an RPC module.
  */
-
-const projectInput = z.object({
-  orgSlug: z
-    .string()
-    .min(1, "The organisation is required.")
-    .max(120, "That organisation slug is too long.")
-    .regex(/^[a-z0-9][a-z0-9-]*$/i, "That organisation slug is not valid."),
-  name: z
-    .string()
-    .trim()
-    .min(1, "Give the project a name.")
-    .max(120, "Project names are limited to 120 characters."),
-  description: z
-    .string()
-    .trim()
-    .max(1000, "Descriptions are limited to 1000 characters.")
-    .optional()
-    .transform((value) => (value === "" ? undefined : value)),
-  status: z
-    .enum([ProjectStatus.active, ProjectStatus.archived, ProjectStatus.completed])
-    .default(ProjectStatus.active),
-});
 
 type ProjectField = "orgSlug" | "name" | "description" | "status";
 
@@ -61,31 +43,6 @@ function fieldErrors(error: z.ZodError): Partial<Record<ProjectField, string[]>>
 }
 
 /**
- * Resolve the organisation the caller is allowed to write to.
- *
- * Returns `null` for "no such organisation" and for "not a member" alike: the
- * action must not tell an outsider whether a private slug exists, which is the
- * same reason the dashboard pages answer `notFound()` in both cases.
- */
-async function resolveWritableOrganisation(orgSlug: string, userId: string) {
-  const organisation = await db.query.organisations.findFirst({
-    where: and(eq(organisations.slug, orgSlug)),
-    columns: { id: true, slug: true },
-  });
-
-  if (!organisation) return null;
-
-  const membership = await db.query.memberships.findFirst({
-    where: and(eq(memberships.organisationId, organisation.id), eq(memberships.userId, userId)),
-    columns: { role: true },
-  });
-
-  if (!membership) return null;
-
-  return { organisation, role: membership.role };
-}
-
-/**
  * Create a project in the organisation named by the hidden `orgSlug` field.
  *
  * Used through React's `useActionState`, so a validation failure is returned as
@@ -95,7 +52,7 @@ async function resolveWritableOrganisation(orgSlug: string, userId: string) {
 export async function createProject(formData: FormData): Promise<ActionResult<{ id: string }>> {
   const session = await requireSession({ returnTo: "/dashboard" });
 
-  const parsed = projectInput.safeParse({
+  const parsed = createProjectSchema.safeParse({
     orgSlug: formData.get("orgSlug") ?? "",
     name: formData.get("name") ?? "",
     description: formData.get("description") ?? undefined,
@@ -110,22 +67,30 @@ export async function createProject(formData: FormData): Promise<ActionResult<{ 
     };
   }
 
-  const access = await resolveWritableOrganisation(parsed.data.orgSlug, session.user.id);
-  if (!access) {
-    // Deliberately identical for "missing" and "not a member".
+  const organisation = await findOrganisationBySlug(parsed.data.orgSlug);
+
+  // Deliberately identical for "missing" and "not a member": the action must not
+  // tell an outsider whether a private slug exists.
+  if (!organisation) {
     return { ok: false, error: "You do not have access to that organisation." };
   }
 
-  const [created] = await db
-    .insert(projects)
-    .values({
-      organisationId: access.organisation.id,
-      name: parsed.data.name,
-      description: parsed.data.description ?? null,
-      status: parsed.data.status,
-      createdBy: session.user.id,
-    })
-    .returning({ id: projects.id });
+  const role = await findMembershipRole({
+    organisationId: organisation.id,
+    userId: session.user.id,
+  });
+
+  if (role === null) {
+    return { ok: false, error: "You do not have access to that organisation." };
+  }
+
+  const created = await insertProject({
+    organisationId: organisation.id,
+    name: parsed.data.name,
+    description: parsed.data.description ?? null,
+    status: parsed.data.status,
+    createdBy: session.user.id,
+  });
 
   if (!created) {
     return { ok: false, error: "The project could not be created. Please try again." };
@@ -133,8 +98,8 @@ export async function createProject(formData: FormData): Promise<ActionResult<{ 
 
   // The list is server-rendered and cached per request: without this the user
   // would land on the project page and see a stale list on the way back.
-  revalidatePath(`/${access.organisation.slug}/projects`);
+  revalidatePath(`/${organisation.slug}/projects`);
 
   // `redirect` throws, so it must stay outside any try/catch that swallows.
-  redirect(`/${access.organisation.slug}/projects/${created.id}`);
+  redirect(`/${organisation.slug}/projects/${created.id}`);
 }

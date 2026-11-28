@@ -2,23 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FolderKanban, Plus } from "lucide-react";
-import { and, count, desc, eq } from "drizzle-orm";
 
 import { PageHeader } from "@/components/layout/page-header";
-import { ProjectCard } from "@/components/projects/project-card";
+import { ProjectsBoard, type ProjectDto } from "@/components/projects/projects-board";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { db } from "@/db";
-import { organisations, projects, ProjectStatus } from "@/db/schema";
+import { projectPageSchema, projectStatusSchema } from "@/lib/schemas/project";
+import { findOrganisationBySlug } from "@/server/services/organisations";
+import { listProjects } from "@/server/services/projects";
+import { ProjectStatus } from "@/db/schema";
 
 export const metadata: Metadata = {
   title: "Projects",
 };
-
-const PAGE_SIZE = 9;
-
-/** The union of the values the `project_status` enum actually allows. */
-type ProjectStatusValue = (typeof ProjectStatus)[keyof typeof ProjectStatus];
 
 type ProjectsPageProps = {
   params: Promise<{ orgSlug: string }>;
@@ -26,60 +22,58 @@ type ProjectsPageProps = {
   searchParams: Promise<{ status?: string; page?: string }>;
 };
 
+/** ISO strings, because this is the shape the REST endpoint returns as well. */
+function toDto(project: {
+  id: string;
+  name: string;
+  description: string | null;
+  status: string;
+  createdAt: Date;
+  updatedAt: Date;
+}): ProjectDto {
+  return {
+    id: project.id,
+    name: project.name,
+    description: project.description,
+    status: project.status,
+    createdAt: project.createdAt.toISOString(),
+    updatedAt: project.updatedAt.toISOString(),
+  };
+}
+
 /**
  * Tenant-scoped project list.
  *
- * Filters come from the URL but are validated against the enum before they reach
- * the query, so an arbitrary `?status=` value can never widen the result set or
- * produce a database error.
+ * The page owns three jobs and delegates the rest: resolve the slug to a tenant
+ * (404 for unknown *and* soft-deleted), validate the URL filters, and hand the
+ * first page to `ProjectsBoard`. The board then keeps the list fresh through the
+ * REST endpoint and applies status changes optimistically.
+ *
+ * WHY the filters are validated against the enum rather than passed through: an
+ * arbitrary `?status=` value would either widen the result set or reach Postgres
+ * as an invalid enum, and neither should be possible from a URL.
  */
 export default async function ProjectsPage({ params, searchParams }: ProjectsPageProps) {
   const [{ orgSlug }, query] = await Promise.all([params, searchParams]);
 
-  const organisationRows = await db
-    .select({ id: organisations.id, slug: organisations.slug })
-    .from(organisations)
-    .where(eq(organisations.slug, orgSlug))
-    .limit(1);
-
-  const organisation = organisationRows[0];
+  const organisation = await findOrganisationBySlug(orgSlug);
   if (!organisation) {
     notFound();
   }
 
-  const allowedStatuses = Object.values(ProjectStatus) as ProjectStatusValue[];
-  const requestedStatus = typeof query.status === "string" ? query.status : undefined;
-  const status =
-    requestedStatus && allowedStatuses.includes(requestedStatus as ProjectStatusValue)
-      ? (requestedStatus as ProjectStatusValue)
-      : undefined;
+  const parsedStatus = projectStatusSchema.safeParse(query.status);
+  const status = parsedStatus.success ? parsedStatus.data : undefined;
 
-  const requestedPage = Number.parseInt(query.page ?? "1", 10);
-  const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const parsedPage = projectPageSchema.safeParse(query.page ?? 1);
+  const page = parsedPage.success ? parsedPage.data : 1;
 
-  const scoped = eq(projects.organisationId, organisation.id);
-  const filter = status ? and(scoped, eq(projects.status, status)) : scoped;
+  const result = await listProjects({
+    organisationId: organisation.id,
+    status,
+    page,
+  });
 
-  const [rows, totalRows] = await Promise.all([
-    db
-      .select({
-        id: projects.id,
-        name: projects.name,
-        description: projects.description,
-        status: projects.status,
-        createdAt: projects.createdAt,
-        updatedAt: projects.updatedAt,
-      })
-      .from(projects)
-      .where(filter)
-      .orderBy(desc(projects.updatedAt))
-      .limit(PAGE_SIZE)
-      .offset((page - 1) * PAGE_SIZE),
-    db.select({ value: count() }).from(projects).where(filter),
-  ]);
-
-  const total = totalRows[0]?.value ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const allowedStatuses = Object.values(ProjectStatus);
   const base = `/${organisation.slug}/projects`;
 
   const filterHref = (value?: string) => (value ? `${base}?status=${value}` : base);
@@ -124,7 +118,7 @@ export default async function ProjectsPage({ params, searchParams }: ProjectsPag
         ))}
       </nav>
 
-      {rows.length === 0 ? (
+      {result.items.length === 0 ? (
         <EmptyState
           icon={<FolderKanban className="size-6" aria-hidden="true" />}
           title={status ? `No ${status} projects` : "No projects yet"}
@@ -143,31 +137,36 @@ export default async function ProjectsPage({ params, searchParams }: ProjectsPag
           }
         />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {rows.map((project) => (
-            <li key={project.id}>
-              <ProjectCard project={project} />
-            </li>
-          ))}
-        </ul>
+        <ProjectsBoard
+          orgSlug={organisation.slug}
+          filters={{ status, page: result.page }}
+          initialPage={{
+            items: result.items.map(toDto),
+            page: result.page,
+            pageSize: result.pageSize,
+            total: result.total,
+            totalPages: result.totalPages,
+          }}
+        />
       )}
 
-      {totalPages > 1 ? (
+      {result.totalPages > 1 ? (
         <nav aria-label="Pagination" className="flex items-center justify-between gap-3 pt-2">
           <p className="text-sm text-muted-foreground">
-            Page {page} of {totalPages} · {total} project{total === 1 ? "" : "s"}
+            Page {result.page} of {result.totalPages} · {result.total} project
+            {result.total === 1 ? "" : "s"}
           </p>
           <div className="flex items-center gap-2">
-            {page > 1 ? (
+            {result.page > 1 ? (
               <Button asChild variant="outline" size="sm">
-                <Link href={pageHref(page - 1)} rel="prev">
+                <Link href={pageHref(result.page - 1)} rel="prev">
                   Previous
                 </Link>
               </Button>
             ) : null}
-            {page < totalPages ? (
+            {result.page < result.totalPages ? (
               <Button asChild variant="outline" size="sm">
-                <Link href={pageHref(page + 1)} rel="next">
+                <Link href={pageHref(result.page + 1)} rel="next">
                   Next
                 </Link>
               </Button>

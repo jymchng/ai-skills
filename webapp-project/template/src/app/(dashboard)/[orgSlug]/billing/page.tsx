@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CreditCard, Info, Sparkles } from "lucide-react";
-import { and, eq } from "drizzle-orm";
+import { Info, Sparkles } from "lucide-react";
 
+import { CheckoutButton, PortalButton } from "@/components/billing/plan-actions";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { db } from "@/db";
-import { MemberRole, memberships, organisations } from "@/db/schema";
-import { isBillingConfigured, openBillingPortal, PLANS, startCheckout } from "@/server/billing";
+import { MemberRole } from "@/db/schema";
+import { findMembershipRole, findOrganisationBySlug } from "@/server/services/organisations";
+import { isBillingConfigured, PLANS } from "@/server/billing";
 import { requireSession } from "@/server/auth/session";
 
 export const metadata: Metadata = {
@@ -31,27 +30,17 @@ export default async function BillingPage({ params }: { params: Promise<{ orgSlu
   const { orgSlug } = await params;
   const session = await requireSession();
 
-  const organisationRows = await db
-    .select({ id: organisations.id, name: organisations.name, slug: organisations.slug })
-    .from(organisations)
-    .where(eq(organisations.slug, orgSlug))
-    .limit(1);
-
-  const organisation = organisationRows[0];
+  const organisation = await findOrganisationBySlug(orgSlug);
   if (!organisation) {
     notFound();
   }
 
-  const roleRows = await db
-    .select({ role: memberships.role })
-    .from(memberships)
-    .where(
-      and(eq(memberships.organisationId, organisation.id), eq(memberships.userId, session.user.id)),
-    )
-    .limit(1);
+  const role = await findMembershipRole({
+    organisationId: organisation.id,
+    userId: session.user.id,
+  });
 
-  const role = roleRows[0]?.role;
-  const canManageBilling = role !== undefined && BILLING_ROLES.includes(role);
+  const canManageBilling = role !== null && BILLING_ROLES.includes(role);
   const billingReady = isBillingConfigured();
 
   return (
@@ -107,21 +96,12 @@ export default async function BillingPage({ params }: { params: Promise<{ orgSlu
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="mt-auto">
-                  <form
-                    action={async () => {
-                      "use server";
-                      await startCheckout({ orgSlug: organisation.slug, planId: plan.id });
-                    }}
-                  >
-                    <Button
-                      type="submit"
-                      className="w-full"
-                      disabled={!billingReady || !canManageBilling}
-                    >
-                      <CreditCard className="size-4" aria-hidden="true" />
-                      Upgrade to {plan.name}
-                    </Button>
-                  </form>
+                  <CheckoutButton
+                    orgSlug={organisation.slug}
+                    planId={plan.id}
+                    planName={plan.name}
+                    disabled={!billingReady || !canManageBilling}
+                  />
                 </CardContent>
               </Card>
             </li>
@@ -137,16 +117,7 @@ export default async function BillingPage({ params }: { params: Promise<{ orgSlu
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form
-            action={async () => {
-              "use server";
-              await openBillingPortal({ orgSlug: organisation.slug });
-            }}
-          >
-            <Button type="submit" variant="outline" disabled={!billingReady || !canManageBilling}>
-              Open billing portal
-            </Button>
-          </form>
+          <PortalButton orgSlug={organisation.slug} disabled={!billingReady || !canManageBilling} />
         </CardContent>
       </Card>
     </div>

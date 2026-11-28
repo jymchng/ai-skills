@@ -15,8 +15,10 @@ export const queryKeys = {
     all: ["projects"] as const,
     lists: () => [...queryKeys.projects.all, "list"] as const,
     /** Tenant is part of the key: two orgs never share a cache entry. */
-    list: (orgSlug: string, filters: { status?: string; page?: number } = {}) =>
-      [...queryKeys.projects.lists(), orgSlug, filters] as const,
+    list: (
+      orgSlug: string,
+      filters: { status?: string | undefined; page?: number | undefined } = {},
+    ) => [...queryKeys.projects.lists(), orgSlug, filters] as const,
     details: () => [...queryKeys.projects.all, "detail"] as const,
     detail: (orgSlug: string, projectId: string) =>
       [...queryKeys.projects.details(), orgSlug, projectId] as const,

@@ -67,4 +67,47 @@ export const handlers = [
       { status: 501 },
     ),
   ),
+
+  /**
+   * The template's own REST endpoint for projects, which the dashboard's
+   * TanStack Query list reads and mutates. The wildcard prefix lets the same
+   * handler answer the browser's relative URL and an absolute one a test builds
+   * by hand.
+   */
+  http.get("*/api/organisations/:orgSlug/projects", ({ params }) =>
+    HttpResponse.json({
+      items: [
+        {
+          id: "8f1d0d4e-8d3f-4b1a-9d1f-3b2c4d5e6f70",
+          name: "Website redesign",
+          description: "Stubbed by the shared MSW handlers.",
+          status: "active",
+          createdAt: "2024-01-01T00:00:00.000Z",
+          updatedAt: "2024-01-02T00:00:00.000Z",
+        },
+      ],
+      page: 1,
+      pageSize: 9,
+      total: 1,
+      totalPages: 1,
+      organisation: params["orgSlug"],
+    }),
+  ),
+
+  http.patch("*/api/organisations/:orgSlug/projects", async ({ request }) => {
+    const body = (await request.json()) as { projectId?: string; status?: string };
+
+    if (typeof body.projectId !== "string" || typeof body.status !== "string") {
+      return HttpResponse.json({ error: "A project id and status are required." }, { status: 400 });
+    }
+
+    return HttpResponse.json({
+      id: body.projectId,
+      name: "Website redesign",
+      description: "Stubbed by the shared MSW handlers.",
+      status: body.status,
+      createdAt: "2024-01-01T00:00:00.000Z",
+      updatedAt: "2024-01-02T00:00:00.000Z",
+    });
+  }),
 ] as const;
