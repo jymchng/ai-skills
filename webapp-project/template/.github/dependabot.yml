@@ -1,0 +1,141 @@
+# Automated dependency updates.
+#
+# Grouping is the whole point of this file: one PR per ecosystem per week that
+# a reviewer can merge in a minute, instead of twenty that each need a full
+# CI run and a context switch. Major versions are deliberately ungrouped so
+# they cannot ride along with a safe patch bump.
+#
+# GitHub Actions are updated here too: every SHA pin in .github/workflows is
+# paired with a version comment, which is exactly the form Dependabot rewrites.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 10
+    versioning-strategy: increase
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      # The framework and its build-time companions move together or not at
+      # all: bumping next without eslint-config-next produces lint failures.
+      next:
+        patterns:
+          - next
+          - eslint-config-next
+          - "@next/*"
+          - "@next/bundle-analyzer"
+      react:
+        patterns:
+          - react
+          - react-dom
+          - "@types/react"
+          - "@types/react-dom"
+      database:
+        patterns:
+          - drizzle-orm
+          - drizzle-kit
+          - pg
+          - "@types/pg"
+          - "@auth/drizzle-adapter"
+      testing:
+        patterns:
+          - vitest
+          - "@vitest/*"
+          - "@testing-library/*"
+          - "@playwright/test"
+          - msw
+          - jsdom
+          - happy-dom
+      lint-and-format:
+        patterns:
+          - eslint
+          - eslint-*
+          - "@eslint/*"
+          - typescript-eslint
+          - prettier
+          - prettier-plugin-tailwindcss
+          - lint-staged
+          - knip
+          - "@commitlint/*"
+      storybook:
+        patterns:
+          - storybook
+          - "@storybook/*"
+      ui:
+        patterns:
+          - tailwindcss
+          - tailwindcss-animate
+          - "@radix-ui/*"
+          - "class-variance-authority"
+          - clsx
+          - tailwind-merge
+      # Everything else: safe to take as a single weekly patch/minor PR.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # These define the shape of the template (App Router, the React canary
+      # features it uses, and the type system). Majors need a human migration
+      # branch, not a Monday morning PR.
+      - dependency-name: next
+        update-types: [version-update:semver-major]
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/node"
+        versions: [">=23"]
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      # A Vitest major renames config options and coverage thresholds; take it
+      # on purpose, with vitest.config.ts open.
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci(deps)"
+    labels:
+      - dependencies
+      - github-actions
+
+  # Keeps the postgres:16-alpine image in docker-compose.yml patched without
+  # pulling in a major that the migration story cannot support yet.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "chore(docker)"
+    labels:
+      - dependencies
+      - docker
+    ignore:
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
