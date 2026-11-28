@@ -4,9 +4,15 @@
 name = "{{project_name}}"
 version = "0.1.0"
 edition = "2024"
-# The floor is enforced, not aspirational: every dependency below is pinned to a major
-# version whose own declared `rust_version` is <= 1.85. Raising this value is a deliberate
-# decision that needs a changelog entry, because it silently drops older toolchains.
+# Edition 2024 already selects resolver 3; stating it makes the MSRV-aware resolution
+# explicit. Resolver 3 prefers dependency versions whose `rust_version` is <= the value
+# below, which is what keeps `time` on 0.3.45 and `uuid` on 1.26.1 instead of their newer,
+# 1.88/1.89-era releases. `Cargo.lock` in a rendered project is the durable guarantee;
+# `cargo update` is what can raise a version past the floor, so CI has an MSRV job.
+resolver = "3"
+# The floor is enforced, not aspirational: every dependency resolves to a version whose own
+# declared `rust_version` is <= 1.85. Raising this value is a deliberate decision that needs
+# a changelog entry, because it silently drops older toolchains.
 rust-version = "1.85"
 description = "{{description}}"
 authors = ["{{author_name}}"]
