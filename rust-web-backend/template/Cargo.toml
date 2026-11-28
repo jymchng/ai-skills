@@ -49,10 +49,27 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 
 # --- Persistence ------------------------------------------------------------
-# `default-features = false` matters: sqlx's default set drags in every driver and the
-# `macros` feature, which compiles queries by connecting to a database at build time.
-# This template deliberately uses runtime queries (`sqlx::query_as`), so a build never
-# needs `DATABASE_URL`.
+# `default-features = false` matters: sqlx's default set drags in every driver (MySQL,
+# SQLite, Any) that this service will never open a socket to.
+#
+# Each feature below earns its place:
+#
+#   runtime-tokio-rustls  the driver runs inside the Tokio runtime; TLS comes from rustls,
+#                         so the final image needs no OpenSSL headers.
+#   postgres              the one driver compiled in.
+#   uuid, time            the Rust types the schema's UUID and TIMESTAMPTZ columns map to.
+#   migrate               sqlx::migrate::Migrator, the machinery behind the run below.
+#   derive                #[derive(sqlx::FromRow)] on the row structs in `auth/store.rs`,
+#                         `users/models.rs` and `users/repository.rs`.
+#   macros                NOT for compile-time-checked queries. `sqlx::migrate!` is a
+#                         `macro_rules!` wrapper that lives in sqlx's `macros` module
+#                         (`sqlx/src/macros/mod.rs`, gated on this feature), so without it
+#                         the call in `src/database/pool.rs` does not resolve. Enabling the
+#                         feature makes the macro *available*; it does not check a query,
+#                         and it reads no `DATABASE_URL` at build time. A query is only
+#                         checked when it is written as `query!`/`query_as!`/`query_scalar!`,
+#                         and there are none here — every statement in this template is a
+#                         runtime `sqlx::query`/`query_as`/`query_scalar` call.
 sqlx = { version = "0.8", default-features = false, features = [
   "runtime-tokio-rustls",
   "postgres",
@@ -60,6 +77,7 @@ sqlx = { version = "0.8", default-features = false, features = [
   "time",
   "migrate",
   "derive",
+  "macros",
 ] }
 
 # --- Configuration ----------------------------------------------------------
