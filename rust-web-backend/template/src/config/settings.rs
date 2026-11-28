@@ -389,15 +389,12 @@ impl Settings {
 
         let database_url = self.database.url.expose().trim();
         if database_url.is_empty() {
-            problems.push(
-                "database.url is empty; set DATABASE_URL or APP__DATABASE__URL".to_owned(),
-            );
+            problems
+                .push("database.url is empty; set DATABASE_URL or APP__DATABASE__URL".to_owned());
         } else if !(database_url.starts_with("postgres://")
             || database_url.starts_with("postgresql://"))
         {
-            problems.push(
-                "database.url must start with postgres:// or postgresql://".to_owned(),
-            );
+            problems.push("database.url must start with postgres:// or postgresql://".to_owned());
         } else if self.environment.is_production() && database_url.contains("sslmode=disable") {
             problems.push(
                 "database.url disables TLS (sslmode=disable), which is not allowed in production"
@@ -429,9 +426,8 @@ impl Settings {
             problems.push("http.request_timeout_s must be between 1 and 120".to_owned());
         }
         if !(1_024..=33_554_432).contains(&self.http.max_body_bytes) {
-            problems.push(
-                "http.max_body_bytes must be between 1024 and 33554432 (32 MiB)".to_owned(),
-            );
+            problems
+                .push("http.max_body_bytes must be between 1024 and 33554432 (32 MiB)".to_owned());
         }
         if self.http.rate_limit_per_minute == 0 {
             problems.push("http.rate_limit_per_minute must be greater than 0".to_owned());
@@ -439,14 +435,15 @@ impl Settings {
 
         let level = self.observability.log_level.trim();
         if level.eq_ignore_ascii_case("off")
-            || level.parse::<tracing_subscriber::filter::LevelFilter>().is_err()
+            || level
+                .parse::<tracing_subscriber::filter::LevelFilter>()
+                .is_err()
         {
             // A level is accepted only if `tracing_subscriber` can parse it on its own, and
             // `off` is refused: a service that logs nothing cannot be operated. Directive
             // syntax (`my_crate=debug`) belongs in `RUST_LOG`, not in the file.
             problems.push(
-                "observability.log_level must be one of trace, debug, info, warn, error"
-                    .to_owned(),
+                "observability.log_level must be one of trace, debug, info, warn, error".to_owned(),
             );
         }
 
@@ -495,9 +492,8 @@ impl Settings {
             problems.push("auth.refresh_token_ttl_s must not exceed 90 days".to_owned());
         }
         if !(8_192..=1_048_576).contains(&self.auth.argon2_memory_kib) {
-            problems.push(
-                "auth.argon2_memory_kib must be between 8192 and 1048576 (KiB)".to_owned(),
-            );
+            problems
+                .push("auth.argon2_memory_kib must be between 8192 and 1048576 (KiB)".to_owned());
         }
         if !(1..=10).contains(&self.auth.argon2_iterations) {
             problems.push("auth.argon2_iterations must be between 1 and 10".to_owned());
@@ -520,6 +516,15 @@ impl Settings {
             if !(origin.starts_with("http://") || origin.starts_with("https://")) {
                 problems.push(format!(
                     "cors.allowed_origins entry {origin:?} must start with http:// or https://"
+                ));
+            }
+            // An origin is copied into a response header verbatim. A control character here
+            // would either be rejected at response time (a 500 the operator cannot reproduce) or,
+            // worse, split the header. The CORS layer therefore relies on this check and can
+            // treat every configured origin as encodable.
+            if !origin.chars().all(|character| character.is_ascii_graphic()) {
+                problems.push(format!(
+                    "cors.allowed_origins entry {origin:?} must contain only visible ASCII characters"
                 ));
             }
         }
@@ -602,8 +607,7 @@ mod tests {
     fn production_refuses_plaintext_database_connections() {
         let mut settings = valid_settings();
         settings.environment = Environment::Production;
-        settings.database.url =
-            Secret::new("postgres://app:app@db:5432/app?sslmode=disable");
+        settings.database.url = Secret::new("postgres://app:app@db:5432/app?sslmode=disable");
         let error = settings.validate().expect_err("must fail");
         assert!(error.to_string().contains("sslmode=disable"));
     }
@@ -621,7 +625,9 @@ mod tests {
     fn development_tolerates_wildcard_cors() {
         let mut settings = valid_settings();
         settings.cors.allowed_origins = vec!["*".to_owned()];
-        settings.validate().expect("wildcard is allowed in development");
+        settings
+            .validate()
+            .expect("wildcard is allowed in development");
     }
 
     #[test]

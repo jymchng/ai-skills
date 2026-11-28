@@ -96,11 +96,11 @@ pub async fn shutdown_signal() {
         match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
             Ok(mut signal) => {
                 signal.recv().await;
-            }
+            },
             Err(error) => {
                 tracing::error!(%error, "failed to listen for SIGTERM; shutdown will not be graceful");
                 std::future::pending::<()>().await;
-            }
+            },
         }
     };
 

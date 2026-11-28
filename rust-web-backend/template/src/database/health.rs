@@ -36,20 +36,23 @@ pub async fn probe(pool: &PgPool, timeout: Duration) -> HealthStatus {
     match tokio::time::timeout(timeout, query).await {
         Ok(Ok(1)) => HealthStatus::Up,
         Ok(Ok(unexpected)) => {
-            tracing::warn!(value = unexpected, "database health probe returned an unexpected value");
+            tracing::warn!(
+                value = unexpected,
+                "database health probe returned an unexpected value"
+            );
             HealthStatus::Down
-        }
+        },
         Ok(Err(error)) => {
             tracing::warn!(error = %error, "database health probe failed");
             HealthStatus::Down
-        }
+        },
         Err(_) => {
             tracing::warn!(
                 timeout_ms = timeout.as_millis(),
                 "database health probe timed out"
             );
             HealthStatus::Down
-        }
+        },
     }
 }
 

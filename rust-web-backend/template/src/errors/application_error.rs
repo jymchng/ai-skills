@@ -160,6 +160,32 @@ pub enum ApplicationError {
         retry_after_s: u64,
     },
 
+    /// The request did not finish within its time budget.
+    ///
+    /// `504`, not `503`: the request reached a working server, and the operator-visible cause is
+    /// a handler (or a database round trip) that took too long. `503` would suggest the instance
+    /// should be taken out of rotation, which is the wrong response to one slow query.
+    #[error("request timed out")]
+    Timeout {
+        /// The budget that was exceeded, in seconds.
+        budget_s: u64,
+    },
+
+    /// The request body is larger than this service accepts.
+    #[error("payload too large")]
+    PayloadTooLarge {
+        /// Configured limit, when it is known. `None` when the limit was enforced while reading
+        /// a body whose length was never declared, so the number is not available here.
+        max_bytes: Option<usize>,
+    },
+
+    /// The request body is in a format this endpoint does not read.
+    #[error("unsupported media type")]
+    UnsupportedMediaType {
+        /// Media type the endpoint expects, e.g. `"application/json"`.
+        expected: &'static str,
+    },
+
     /// A dependency is temporarily unable to serve traffic.
     #[error("service unavailable")]
     Unavailable {
@@ -200,6 +226,9 @@ impl ApplicationError {
             Self::Forbidden { .. } => StatusCode::FORBIDDEN,
             Self::Conflict { .. } => StatusCode::CONFLICT,
             Self::RateLimited { .. } => StatusCode::TOO_MANY_REQUESTS,
+            Self::Timeout { .. } => StatusCode::GATEWAY_TIMEOUT,
+            Self::PayloadTooLarge { .. } => StatusCode::PAYLOAD_TOO_LARGE,
+            Self::UnsupportedMediaType { .. } => StatusCode::UNSUPPORTED_MEDIA_TYPE,
             Self::Unavailable { .. } => StatusCode::SERVICE_UNAVAILABLE,
             Self::Configuration(_)
             | Self::Database(_)
@@ -222,6 +251,9 @@ impl ApplicationError {
             Self::Forbidden { .. } => "forbidden",
             Self::Conflict { .. } => "conflict",
             Self::RateLimited { .. } => "rate-limited",
+            Self::Timeout { .. } => "timeout",
+            Self::PayloadTooLarge { .. } => "payload-too-large",
+            Self::UnsupportedMediaType { .. } => "unsupported-media-type",
             Self::Unavailable { .. } => "unavailable",
             Self::Internal(_) => "internal",
             Self::Server(_) => "server",
@@ -241,6 +273,9 @@ impl ApplicationError {
             Self::Forbidden { .. } => "Permission denied",
             Self::Conflict { .. } => "Resource conflict",
             Self::RateLimited { .. } => "Too many requests",
+            Self::Timeout { .. } => "Request timed out",
+            Self::PayloadTooLarge { .. } => "Payload too large",
+            Self::UnsupportedMediaType { .. } => "Unsupported media type",
             Self::Unavailable { .. } => "Service unavailable",
             Self::Internal(_) => "Internal error",
             Self::Server(_) => "Server error",
@@ -252,19 +287,18 @@ impl ApplicationError {
     pub fn detail(&self) -> Option<String> {
         match self {
             Self::NotFound { resource } => Some(format!("No {resource} matches this request.")),
-            Self::Validation { errors } => Some(format!(
-                "{} field(s) failed validation.",
-                errors.len()
-            )),
+            Self::Validation { errors } => {
+                Some(format!("{} field(s) failed validation.", errors.len()))
+            },
             Self::Unauthenticated { reason } => Some((*reason).to_owned()),
             Self::Forbidden { reason } => Some((*reason).to_owned()),
             Self::Conflict { detail } => Some(detail.clone()),
             Self::RateLimited { retry_after_s } => {
                 Some(format!("Retry after {retry_after_s} second(s)."))
-            }
+            },
             Self::Unavailable { reason } => {
                 Some(format!("The {reason} dependency is not available."))
-            }
+            },
             // Deliberately silent: these are the variants that could leak internals.
             Self::Configuration(_)
             | Self::Database(_)
@@ -277,12 +311,8 @@ impl ApplicationError {
 
     /// Renders the problem document without an `instance`.
     pub fn problem(&self) -> ProblemDetails {
-        let mut problem = ProblemDetails::new(
-            self.status(),
-            self.slug(),
-            self.title(),
-            self.detail(),
-        );
+        let mut problem =
+            ProblemDetails::new(self.status(), self.slug(), self.title(), self.detail());
         if let Self::Validation { errors } = self {
             problem.errors = Some(errors.clone());
         }
@@ -294,31 +324,34 @@ impl ApplicationError {
         match self {
             Self::Database(source) => {
                 tracing::error!(error = %source, "database operation failed");
-            }
+            },
             Self::Migration(source) => {
                 tracing::error!(error = %source, "database migration failed");
-            }
+            },
             Self::Internal(source) => {
                 tracing::error!(error = %source, "unhandled internal error");
-            }
+            },
             Self::Server(source) => {
                 tracing::error!(error = %source, "http server failure");
-            }
+            },
             Self::Configuration(source) => {
                 tracing::error!(error = %source, "configuration rejected");
-            }
+            },
             Self::Telemetry(source) => {
                 tracing::error!(error = %source, "telemetry initialisation failed");
-            }
+            },
             Self::NotFound { .. }
             | Self::Validation { .. }
             | Self::Unauthenticated { .. }
             | Self::Forbidden { .. }
             | Self::Conflict { .. }
             | Self::RateLimited { .. }
+            | Self::Timeout { .. }
+            | Self::PayloadTooLarge { .. }
+            | Self::UnsupportedMediaType { .. }
             | Self::Unavailable { .. } => {
                 tracing::debug!(status = self.status().as_u16(), "request rejected");
-            }
+            },
         }
     }
 }
@@ -410,8 +443,7 @@ mod tests {
 
     #[test]
     fn internal_errors_never_expose_their_source() {
-        let error =
-            ApplicationError::internal(anyhow::anyhow!("connection string leaked here"));
+        let error = ApplicationError::internal(anyhow::anyhow!("connection string leaked here"));
         let rendered = serde_json::to_string(&error.problem()).expect("serializable");
         assert!(!rendered.contains("connection string"), "{rendered}");
         assert!(error.detail().is_none());
@@ -467,6 +499,50 @@ mod tests {
                 .get(header::RETRY_AFTER)
                 .map(HeaderValue::as_bytes),
             Some(b"7".as_slice())
+        );
+    }
+
+    #[test]
+    fn a_timeout_is_504_and_states_the_budget() {
+        let error = ApplicationError::Timeout { budget_s: 10 };
+        assert_eq!(error.status(), StatusCode::GATEWAY_TIMEOUT);
+        assert_eq!(
+            error.detail().as_deref(),
+            Some("The request did not complete within 10 second(s).")
+        );
+    }
+
+    #[test]
+    fn an_oversized_body_is_413_and_states_the_limit() {
+        let error = ApplicationError::PayloadTooLarge {
+            max_bytes: Some(1_048_576),
+        };
+        assert_eq!(error.status(), StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(error.slug(), "payload-too-large");
+        assert_eq!(
+            error.detail().as_deref(),
+            Some("The request body must be at most 1048576 bytes.")
+        );
+    }
+
+    #[test]
+    fn an_oversized_body_without_a_known_limit_still_explains_itself() {
+        let error = ApplicationError::PayloadTooLarge { max_bytes: None };
+        assert_eq!(
+            error.detail().as_deref(),
+            Some("The request body is too large.")
+        );
+    }
+
+    #[test]
+    fn an_unsupported_media_type_states_what_is_expected() {
+        let error = ApplicationError::UnsupportedMediaType {
+            expected: "application/json",
+        };
+        assert_eq!(error.status(), StatusCode::UNSUPPORTED_MEDIA_TYPE);
+        assert_eq!(
+            error.detail().as_deref(),
+            Some("The request body must be application/json.")
         );
     }
 

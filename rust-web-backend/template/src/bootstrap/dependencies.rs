@@ -1,9 +1,6 @@
 //! Long-lived dependencies, built once at startup.
 
-use std::{
-    sync::Arc,
-    time::Instant,
-};
+use std::{sync::Arc, time::Instant};
 
 use sqlx::PgPool;
 
@@ -49,6 +46,8 @@ impl Dependencies {
 
     /// Whether the database currently answers a trivial query.
     pub async fn database_is_up(&self, timeout: std::time::Duration) -> bool {
-        database::health::probe(&self.database, timeout).await.is_up()
+        database::health::probe(&self.database, timeout)
+            .await
+            .is_up()
     }
 }

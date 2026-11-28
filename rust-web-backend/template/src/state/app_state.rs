@@ -8,9 +8,7 @@ use std::{sync::Arc, time::Duration};
 
 use sqlx::PgPool;
 
-use crate::{
-    bootstrap::Dependencies, config::Settings, observability::metrics::Metrics,
-};
+use crate::{bootstrap::Dependencies, config::Settings, observability::metrics::Metrics};
 
 /// Cloned into every request by the router.
 #[derive(Debug, Clone)]
@@ -50,6 +48,11 @@ impl AppState {
     /// Process metrics.
     pub fn metrics(&self) -> &Metrics {
         &self.metrics
+    }
+
+    /// Shared metrics handle, for middleware that outlives a borrow of the state.
+    pub fn metrics_arc(&self) -> Arc<Metrics> {
+        Arc::clone(&self.metrics)
     }
 
     /// How long this process has been running.

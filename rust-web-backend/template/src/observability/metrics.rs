@@ -156,10 +156,15 @@ mod tests {
         metrics.record_response(StatusCode::OK, Duration::from_micros(1_500));
         let rendered = metrics.render();
         assert!(rendered.starts_with("# HELP http_requests_total"));
-        for line in rendered.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
+        for line in rendered
+            .lines()
+            .filter(|line| !line.starts_with('#') && !line.is_empty())
+        {
             // Every sample line is `name[{labels}] value`.
             assert!(
-                line.rsplit_once(' ').map(|(_, value)| value.trim()).is_some(),
+                line.rsplit_once(' ')
+                    .map(|(_, value)| value.trim())
+                    .is_some(),
                 "malformed sample line: {line}"
             );
         }

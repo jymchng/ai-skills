@@ -25,7 +25,7 @@ async fn main() -> ExitCode {
             // includes a secret.
             eprintln!("fatal: {error}");
             ExitCode::FAILURE
-        }
+        },
     }
 }
 

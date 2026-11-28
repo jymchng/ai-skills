@@ -26,19 +26,13 @@ publish = false
 [dependencies]
 # --- HTTP -------------------------------------------------------------------
 axum = { version = "0.8", features = ["macros", "http2"] }
-tower = { version = "0.5", features = ["util", "timeout", "limit"] }
+tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = [
-  "trace",
-  "request-id",
   "cors",
   "compression-gzip",
-  "timeout",
   "limit",
   "catch-panic",
-  "set-header",
-  "sensitive-headers",
 ] }
-http = "1.5"
 
 # --- Runtime ----------------------------------------------------------------
 tokio = { version = "1.54", features = [

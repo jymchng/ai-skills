@@ -17,9 +17,7 @@ use crate::{config::LogFormat, config::Settings, errors::ApplicationError};
 pub fn init(settings: &Settings) -> Result<(), ApplicationError> {
     let filter = EnvFilter::try_from_default_env()
         .or_else(|_| EnvFilter::try_new(settings.observability.log_level.trim()))
-        .map_err(|error| {
-            ApplicationError::Telemetry(format!("invalid log filter: {error}"))
-        })?;
+        .map_err(|error| ApplicationError::Telemetry(format!("invalid log filter: {error}")))?;
 
     let registry = tracing_subscriber::registry().with(filter);
 
