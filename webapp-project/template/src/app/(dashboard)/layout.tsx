@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 
@@ -7,6 +8,9 @@ import { db } from "@/db";
 import { memberships, organisations } from "@/db/schema";
 import { requireSession } from "@/server/auth/session";
 import type { SessionUser } from "@/types";
+
+/** Authenticated pages are never indexed. */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Chrome for every signed-in route.
