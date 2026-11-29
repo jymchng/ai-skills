@@ -15,7 +15,7 @@ const PROJECT_STATUS_VARIANTS: Record<ProjectStatus, NonNullable<BadgeVariants["
   archived: "outline",
 };
 
-export interface ProjectStatusBadgeProps {
+interface ProjectStatusBadgeProps {
   status: ProjectStatus;
   className?: string;
 }

@@ -6,6 +6,8 @@
  * environment. Client components must talk to `./client` instead.
  */
 
+import "server-only";
+
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAccessControl } from "better-auth/plugins/access";
@@ -38,9 +40,10 @@ import { buildSocialProviders, listEnabledProviders } from "./providers";
  * mapped onto Better Auth's singular model names (`user`, `session`, ...),
  * which is why the mapping has to be explicit rather than inferred.
  *
- * `invitations` is deliberately absent: `@/db/schema` defines no invitations
- * table, so the organisation plugin's invitation model is left unmapped rather
- * than pointing at a table that does not exist.
+ * Every model Better Auth's plugins write is listed. A missing one is not a
+ * silent gap: the adapter diffs the models against the store at request time and
+ * answers 500 SCHEMA_MISMATCH, which is how the missing `invitations` table was
+ * found in the first place.
  */
 const adapterSchema = {
   user: schemaWithRelations.users,
@@ -49,6 +52,7 @@ const adapterSchema = {
   verification: schemaWithRelations.verifications,
   organization: schemaWithRelations.organisations,
   member: schemaWithRelations.memberships,
+  invitation: schemaWithRelations.invitations,
 } as const;
 
 /** The exact set of models handed to the Drizzle adapter. */
@@ -192,6 +196,36 @@ export const auth = betterAuth({
       ac: accessControl,
       roles: organisationRoles,
       creatorRole: "owner",
+      /**
+       * Field mapping, not table mapping: `memberships.organisation_id` is the
+       * column the plugin calls `organizationId`. Declaring it here is the
+       * difference between "the app works" and "every request fails the
+       * schema diff with a column Better Auth never writes" - the plugin would
+       * otherwise insert a camelCase column that does not exist.
+       */
+      schema: {
+        member: {
+          fields: {
+            organizationId: "organisationId",
+            userId: "userId",
+            role: "role",
+            createdAt: "createdAt",
+            updatedAt: "updatedAt",
+          },
+        },
+        organization: { fields: { metadata: "metadata" } },
+        invitation: {
+          fields: {
+            organizationId: "organizationId",
+            email: "email",
+            role: "role",
+            status: "status",
+            expiresAt: "expiresAt",
+            createdAt: "createdAt",
+            inviterId: "inviterId",
+          },
+        },
+      },
       allowUserToCreateOrganization: true,
       organizationLimit: 5,
       invitationExpiresIn: 60 * 60 * 48,
@@ -257,7 +291,6 @@ export type { SocialProviderId, SocialProviderStatus, SocialProviderSummary } fr
  * organisation id taken from the URL is never trusted on its own.
  */
 export {
-  getCurrentMembership,
   getOrganisationContext,
   requireOrganisationAccess,
   requireRole,

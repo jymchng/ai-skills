@@ -45,7 +45,7 @@ export const ORG_ACCESS_STATEMENTS = {
   audit: ["read"],
 } as const;
 
-export type AccessStatements = typeof ORG_ACCESS_STATEMENTS;
+type AccessStatements = typeof ORG_ACCESS_STATEMENTS;
 
 export type Resource = keyof AccessStatements;
 

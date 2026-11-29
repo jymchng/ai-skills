@@ -7,6 +7,8 @@
  * and means swapping processors only touches `stripe.ts`.
  */
 
+import "server-only";
+
 /** Subscription states mirrored from the processor, matching our DB enum. */
 export const billingStatuses = [
   "trialing",

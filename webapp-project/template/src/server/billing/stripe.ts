@@ -6,6 +6,8 @@
  * payloads are verified before being normalised into {@link BillingEvent}s.
  */
 
+import "server-only";
+
 import Stripe from "stripe";
 
 import { env } from "@/lib/env";
@@ -144,7 +146,7 @@ function toSubscriptionSnapshot(subscription: Stripe.Subscription): Subscription
 }
 
 /** Maps a verified Stripe event onto our normalised event. */
-export function mapStripeEvent(event: Stripe.Event): BillingEvent {
+function mapStripeEvent(event: Stripe.Event): BillingEvent {
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;

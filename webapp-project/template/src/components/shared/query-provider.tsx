@@ -6,7 +6,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 import { makeQueryClient } from "@/lib/query-client";
 
-export interface QueryProviderProps {
+interface QueryProviderProps {
   children: React.ReactNode;
 }
 

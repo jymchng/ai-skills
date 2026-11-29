@@ -33,5 +33,3 @@ export const queryKeys = {
     current: () => [...queryKeys.session.all, "current"] as const,
   },
 } as const;
-
-export type QueryKeys = typeof queryKeys;

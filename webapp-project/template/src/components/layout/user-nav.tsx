@@ -29,7 +29,7 @@ function initials(user: SessionUser): string {
   return source.slice(0, 2).toUpperCase();
 }
 
-export interface UserNavProps {
+interface UserNavProps {
   user: SessionUser;
   className?: string;
 }

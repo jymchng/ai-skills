@@ -6,6 +6,8 @@
  * repository together, and keeps the DB shape private to the server.
  */
 
+import "server-only";
+
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";

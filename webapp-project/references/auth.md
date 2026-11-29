@@ -171,3 +171,7 @@ The helper shape survives a provider swap better than the provider does: keep ev
 | Session lost on deploy | Secret changed | Rotate deliberately and accept re-login. |
 | `Untrusted origin` | Missing entry in `trustedOrigins` | Add the exact origin. |
 | Header shows stale user | Session query not invalidated | Invalidate `queryKeys.session.current()` on sign-in/out. |
+
+## Related references
+
+- `subscriptions-and-tagging.md` — extends this document's role/permission pattern with entitlements: a role answers "may this user act on this resource," an entitlement answers "does this user's plan include this capability," and the two checks compose rather than one standing in for the other.

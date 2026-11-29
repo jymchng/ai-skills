@@ -1,5 +1,12 @@
 import type { NextConfig } from "next";
 
+// Static import, not a dynamic one: `next build` transpiles this file to CommonJS
+// and `require()`s it, so a top-level `await` fails there with
+// ERR_REQUIRE_ASYNC_MODULE before a single page compiles. The analyzer stays
+// inert unless ANALYZE=true because `enabled` gates the plugin itself, so this
+// costs a conditional and nothing else.
+import bundleAnalyzer from "@next/bundle-analyzer";
+
 /**
  * Security headers are set here rather than only in the proxy so that static
  * assets served by Next also carry them. Keep CSP in one place; the report-only
@@ -56,12 +63,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-let exportedConfig: NextConfig = nextConfig;
+const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === "true" });
 
-// Bundle analysis is opt-in so the analyzer is never part of a production build.
-if (process.env.ANALYZE === "true") {
-  const { default: withBundleAnalyzer } = await import("@next/bundle-analyzer");
-  exportedConfig = withBundleAnalyzer({ enabled: true })(nextConfig);
-}
-
-export default exportedConfig;
+export default withBundleAnalyzer(nextConfig);

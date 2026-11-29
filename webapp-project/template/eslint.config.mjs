@@ -63,6 +63,13 @@ export default tseslint.config(
     rules: {
       "@typescript-eslint/no-non-null-assertion": "off",
       "no-console": "off",
+      // Test doubles for async interfaces (`vi.fn(async () => ...)`) are
+      // written `async` to match the mocked method's `Promise<T>` return type,
+      // not because the body awaits anything.
+      "@typescript-eslint/require-await": "off",
+      // `asChild` composition tests render a raw `<a>` as the child being
+      // slotted; it is a DOM-composition fixture, not real page navigation.
+      "@next/next/no-html-link-for-pages": "off",
     },
   },
   {

@@ -73,10 +73,10 @@ export default async function LandingPage() {
             ) : (
               <>
                 <Button asChild variant="ghost">
-                  <Link href="/login">Sign in</Link>
+                  <Link href="/sign-in">Sign in</Link>
                 </Button>
                 <Button asChild>
-                  <Link href="/register">Get started</Link>
+                  <Link href="/sign-up">Get started</Link>
                 </Button>
               </>
             )}
@@ -100,13 +100,13 @@ export default async function LandingPage() {
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <Button asChild size="lg">
-                <Link href={signedIn ? "/dashboard" : "/register"}>
+                <Link href={signedIn ? "/dashboard" : "/sign-up"}>
                   {signedIn ? "Go to your workspace" : "Create an account"}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href={signedIn ? "/dashboard" : "/login"}>
+                <Link href={signedIn ? "/dashboard" : "/sign-in"}>
                   {signedIn ? "Switch organisation" : "Sign in instead"}
                 </Link>
               </Button>
@@ -159,10 +159,10 @@ export default async function LandingPage() {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} Acme. Built as a reference implementation.</p>
           <nav aria-label="Footer" className="flex items-center gap-4">
-            <Link href="/login" className="hover:text-foreground">
+            <Link href="/sign-in" className="hover:text-foreground">
               Sign in
             </Link>
-            <Link href="/register" className="hover:text-foreground">
+            <Link href="/sign-up" className="hover:text-foreground">
               Create account
             </Link>
             <Link href="/dashboard" className="hover:text-foreground">

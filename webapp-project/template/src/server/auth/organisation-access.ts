@@ -10,6 +10,8 @@
  * `@/server/auth/permissions` instead.
  */
 
+import "server-only";
+
 import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -192,9 +194,6 @@ export async function getOrganisationContext(
     role: membership.role,
   };
 }
-
-/** Alias for {@link getOrganisationContext}, named for symmetry with it. */
-export const getCurrentMembership = getOrganisationContext;
 
 /**
  * Require a signed-in member of `organisationId` (or of the active one).

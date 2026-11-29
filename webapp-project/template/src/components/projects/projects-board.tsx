@@ -34,12 +34,12 @@ export interface ProjectDto {
   updatedAt: string;
 }
 
-export interface ProjectsBoardFilters {
+interface ProjectsBoardFilters {
   status?: string | undefined;
   page: number;
 }
 
-export interface ProjectsBoardProps {
+interface ProjectsBoardProps {
   orgSlug: string;
   filters: ProjectsBoardFilters;
   initialPage: Paginated<ProjectDto>;

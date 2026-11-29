@@ -15,13 +15,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export interface OrganisationOption {
+interface OrganisationOption {
   id: string;
   name: string;
   slug: string;
 }
 
-export interface OrgSwitcherProps {
+interface OrgSwitcherProps {
   organisations: OrganisationOption[];
 }
 

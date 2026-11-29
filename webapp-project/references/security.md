@@ -138,3 +138,8 @@ Render user content as text by default. `dangerouslySetInnerHTML` requires sanit
 - [ ] Errors shown to users are generic; details go to logs/Sentry.
 - [ ] Rate limiting considered for auth, invite and write endpoints.
 - [ ] `pnpm check` green, dependencies reviewed, `.env.example` updated for any new variable.
+
+## Related references
+
+- `subscriptions-and-tagging.md` — a user must never set their own subscription level, tag or entitlement; every mutation is an authorised, audited admin or system action, following the same role/session checks as the rest of this document.
+- `invoicing.md` — invoice and credit-note PDFs are authenticated downloads, never public storage URLs; ownership is checked the same way as any other tenant-scoped resource.

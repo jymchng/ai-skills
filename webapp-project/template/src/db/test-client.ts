@@ -14,7 +14,7 @@ import postgres from "postgres";
  * hangs on open handles and the exit code becomes meaningless.
  */
 
-export function getTestDatabaseUrl(): string {
+function getTestDatabaseUrl(): string {
   const url = process.env["TEST_DATABASE_URL"];
 
   if (!url) {

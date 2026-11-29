@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   absoluteUrl,
   cn,
@@ -117,5 +117,22 @@ describe("absoluteUrl", () => {
 
   it("falls back to localhost when no base is given", () => {
     expect(absoluteUrl("/login")).toBe("http://localhost:3000/login");
+  });
+});
+
+/**
+ * `absoluteUrl` keeps a `?? "http://localhost:3000"` fallback for the case where
+ * the public base URL is genuinely absent at runtime. `tests/setup.ts` stubs the
+ * variable for every test, so this block drops the stub for the duration of one
+ * assertion and puts the shared value back afterwards.
+ */
+describe("absoluteUrl without a configured base", () => {
+  it("falls back to localhost when NEXT_PUBLIC_APP_URL is unset", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
+    try {
+      expect(absoluteUrl("/login")).toBe("http://localhost:3000/login");
+    } finally {
+      vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3000");
+    }
   });
 });

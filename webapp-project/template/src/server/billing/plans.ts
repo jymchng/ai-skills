@@ -7,6 +7,8 @@
  * plans map to, supplied by the caller so the mapping stays testable.
  */
 
+import "server-only";
+
 /** Every plan a customer can be on, cheapest first. */
 export const planIds = ["free", "pro", "enterprise"] as const;
 

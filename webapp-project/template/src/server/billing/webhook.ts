@@ -7,6 +7,8 @@
  * types we do not care about — be tested without either.
  */
 
+import "server-only";
+
 import type { BillingEvent, BillingProvider, SubscriptionSnapshot } from "./provider";
 
 /** The slice of an organisation billing needs. */

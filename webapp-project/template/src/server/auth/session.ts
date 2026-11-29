@@ -8,6 +8,8 @@
  * trusted from a request body, a query string or an action argument.
  */
 
+import "server-only";
+
 import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";

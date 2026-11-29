@@ -181,3 +181,7 @@ Two limits are worth knowing before you commit:
 | Snapshot drift after rename | `db:push` used | Reset the local DB with `db:drop` + migrate + seed. |
 | Query returns other tenants' rows | Missing tenant filter | Fix the repository signature; add a regression test. |
 | Timeouts on list pages | Unindexed tenant + sort | Add a composite `(organisation_id, created_at)` index. |
+
+## Related references
+
+- `subscriptions-and-tagging.md` and `invoicing.md` — apply these same conventions (stable ids separate from display names, soft-delete over hard-delete where history must survive, no enum for an admin-managed catalogue) to the subscription, tag, entitlement and invoice tables they describe.

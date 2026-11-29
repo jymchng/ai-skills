@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export interface ThemeToggleProps {
+interface ThemeToggleProps {
   className?: string;
 }
 

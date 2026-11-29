@@ -32,6 +32,10 @@ export const organisations = pgTable(
     // Set once the org starts a Stripe checkout; unique so one Stripe customer
     // cannot be claimed by two tenants.
     stripeCustomerId: text(),
+    // Opaque JSON blob Better Auth's organisation plugin writes. It is a column
+    // rather than a table because the plugin only ever reads and replaces it
+    // wholesale, and every read that matters goes through the typed columns.
+    metadata: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     // Soft delete: billing history and audit trails must survive a "deleted" org.
@@ -67,10 +71,49 @@ export const memberships = pgTable(
   ],
 );
 
+/**
+ * Pending invitations.
+ *
+ * Better Auth's organisation plugin writes this table when an owner invites a
+ * colleague, and it validates the schema at request time: a deployment without
+ * it fails every organisation endpoint with SCHEMA_MISMATCH. Column names are
+ * the plugin's own (`organizationId`, `inviterId`) rather than this app's
+ * British spelling, because a rename here would only be undone by a `fields`
+ * mapping in `src/server/auth/index.ts`, and there is nothing to gain from
+ * keeping two names for one column.
+ */
+export const invitations = pgTable(
+  "invitations",
+  {
+    id: text().primaryKey(),
+    organizationId: uuid()
+      .notNull()
+      .references(() => organisations.id, { onDelete: "cascade" }),
+    email: text().notNull(),
+    role: organisationRole().notNull().default("member"),
+    // The plugin's own vocabulary: pending | accepted | rejected | canceled.
+    status: text().notNull().default("pending"),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    inviterId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    // "Which invitations are outstanding for this address?" - the question the
+    // accept-invitation flow asks on every page load.
+    index("invitations_email_idx").on(table.email),
+    // The plugin lists invitations per organisation, newest first.
+    index("invitations_organization_id_idx").on(table.organizationId),
+  ],
+);
+
 export type Organisation = typeof organisations.$inferSelect;
 export type NewOrganisation = typeof organisations.$inferInsert;
 export type Membership = typeof memberships.$inferSelect;
 export type NewMembership = typeof memberships.$inferInsert;
+export type Invitation = typeof invitations.$inferSelect;
+export type NewInvitation = typeof invitations.$inferInsert;
 /**
  * Roles as a value, not only a type.
  *

@@ -43,6 +43,10 @@ export const sessions = pgTable(
     ipAddress: text(),
     userAgent: text(),
     userId: text().notNull(),
+    // Written by Better Auth's organisation plugin when the user switches
+    // workspace. Nullable because most sessions never pick one, and the app
+    // resolves the tenant from the URL instead of trusting this column.
+    activeOrganizationId: text(),
   },
   (table) => [
     unique("sessions_token_unique").on(table.token),

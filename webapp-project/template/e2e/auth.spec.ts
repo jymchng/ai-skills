@@ -1,53 +1,58 @@
 import { expect, test } from "@playwright/test";
 
+import { loadState } from "./helpers";
+
 /**
  * These journeys use accessible roles and labels only. A selector that depends
  * on styling breaks on every redesign and proves nothing about what a user can
  * actually do.
  */
-const uniqueEmail = (): string =>
-  `e2e-${Date.now()}-${Math.floor(Math.random() * 1000)}@example.com`;
 
 test.describe("authentication", () => {
-  test("a new user can register and reach the dashboard", async ({ page }) => {
-    await page.goto("/register");
+  test("a new visitor can register and lands in the app", async ({ page }, testInfo) => {
+    // One registration per run: Better Auth rate-limits `/sign-up/email` to three
+    // per minute per IP (`src/server/auth/index.ts`), and every Playwright project
+    // would otherwise spend one of them on an identical journey.
+    test.skip(testInfo.project.name !== "chromium", "Registration runs once per run.");
 
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const email = `e2e-signup-${Date.now()}@example.test`;
 
-    await page.getByLabel(/name/i).fill("E2E Tester");
-    await page.getByLabel(/email/i).fill(uniqueEmail());
-    await page.getByLabel(/^password$/i).fill("correct-horse-battery-staple");
-    await page.getByRole("button", { name: /create account|sign up|register/i }).click();
+    await page.goto("/sign-up");
 
-    await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  });
+    await expect(page.getByRole("heading", { name: /create account/i })).toBeVisible();
 
-  test("an existing user can sign in", async ({ page }) => {
-    await page.goto("/login");
+    await page.getByLabel("Name").fill("New E2E User");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill(loadState().password);
+    await page.getByRole("button", { name: /create account/i }).click();
 
-    await page.getByLabel(/email/i).fill("owner@acme.test");
-    await page.getByLabel(/^password$/i).fill("password1234");
-    await page.getByRole("button", { name: /sign in|log in/i }).click();
-
-    await expect(page).toHaveURL(/\/dashboard/);
+    // The dashboard redirects a single-workspace user straight into that
+    // workspace, so "signed in" means "no longer on the sign-up page".
+    await expect(page).not.toHaveURL(/\/sign-up/);
+    await expect(page.getByText(/not a member of any organisation yet/i)).toBeVisible();
   });
 
   test("a wrong password is rejected without revealing whether the account exists", async ({
     page,
   }) => {
-    await page.goto("/login");
+    const { ownerEmail } = loadState();
 
-    await page.getByLabel(/email/i).fill("owner@acme.test");
-    await page.getByLabel(/^password$/i).fill("definitely-not-the-password");
-    await page.getByRole("button", { name: /sign in|log in/i }).click();
+    await page.goto("/sign-in");
+
+    await page.getByLabel("Email").fill(ownerEmail);
+    await page.getByLabel("Password").fill("definitely-not-the-password");
+    await page.getByRole("button", { name: /^sign in$/i }).click();
 
     await expect(page.getByRole("alert")).toBeVisible();
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/sign-in/);
   });
 
   test("a signed-out visitor is redirected away from the dashboard", async ({ page }) => {
+    // No stored session: this test runs against an empty context on purpose.
+    await page.context().clearCookies();
+
     await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\/login/);
+
+    await expect(page).toHaveURL(/\/sign-in/);
   });
 });

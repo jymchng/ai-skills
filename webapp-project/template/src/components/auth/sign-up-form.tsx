@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/server/auth/client";
 
-export interface SignUpFormProps {
+interface SignUpFormProps {
   /** Where to send the user once the account is created. */
   redirectTo?: string;
 }

@@ -61,8 +61,14 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
-      {isLoading && !asChild ? <Spinner aria-hidden="true" className="size-4" /> : null}
-      {children}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {isLoading ? <Spinner aria-hidden="true" className="size-4" /> : null}
+          {children}
+        </>
+      )}
     </Comp>
   );
 }

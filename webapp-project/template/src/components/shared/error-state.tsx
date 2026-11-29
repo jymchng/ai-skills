@@ -6,7 +6,7 @@ import { AlertCircle, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-export interface ErrorStateProps extends Omit<React.ComponentProps<"div">, "title"> {
+interface ErrorStateProps extends Omit<React.ComponentProps<"div">, "title"> {
   title?: React.ReactNode;
   description?: React.ReactNode;
   onRetry?: () => void;

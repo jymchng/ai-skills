@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export interface LoadingStateProps {
+interface LoadingStateProps {
   rows?: number;
   label?: string;
   className?: string;

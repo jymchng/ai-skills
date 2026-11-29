@@ -49,7 +49,7 @@ function isActive(pathname: string, item: NavItem): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export interface AppSidebarProps {
+interface AppSidebarProps {
   items: NavItem[];
 }
 

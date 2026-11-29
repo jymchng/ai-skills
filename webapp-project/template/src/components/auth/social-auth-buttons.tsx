@@ -11,7 +11,7 @@ export interface SocialProviderOption {
   label: string;
 }
 
-export interface SocialAuthButtonsProps {
+interface SocialAuthButtonsProps {
   providers: readonly SocialProviderOption[];
   /** Where Better Auth should send the user after the OAuth callback. */
   redirectTo?: string;

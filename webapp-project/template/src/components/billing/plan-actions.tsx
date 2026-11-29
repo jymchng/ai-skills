@@ -17,7 +17,7 @@ import type { BillingFormState } from "@/server/actions/billing";
  * server and still performs the authorisation check.
  */
 
-export interface CheckoutButtonProps {
+interface CheckoutButtonProps {
   orgSlug: string;
   planId: string;
   planName: string;
@@ -51,7 +51,7 @@ function CheckoutButton({ orgSlug, planId, planName, disabled = false }: Checkou
   );
 }
 
-export interface PortalButtonProps {
+interface PortalButtonProps {
   orgSlug: string;
   disabled?: boolean;
 }

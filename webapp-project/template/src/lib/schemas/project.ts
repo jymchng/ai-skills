@@ -26,19 +26,19 @@ const statusValues = [
 
 export const projectStatusSchema = z.enum(statusValues);
 
-export const orgSlugSchema = z
+const orgSlugSchema = z
   .string()
   .min(1, "The organisation is required.")
   .max(120, "That organisation slug is too long.")
   .regex(/^[a-z0-9][a-z0-9-]*$/i, "That organisation slug is not valid.");
 
-export const projectNameSchema = z
+const projectNameSchema = z
   .string()
   .trim()
   .min(1, "Give the project a name.")
   .max(120, "Project names are limited to 120 characters.");
 
-export const projectDescriptionSchema = z
+const projectDescriptionSchema = z
   .string()
   .trim()
   .max(1000, "Descriptions are limited to 1000 characters.")

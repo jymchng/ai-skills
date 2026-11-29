@@ -15,8 +15,6 @@ export type Paginated<T> = {
   totalPages: number;
 };
 
-export type SortDirection = "asc" | "desc";
-
 export type SessionUser = {
   id: string;
   name: string;

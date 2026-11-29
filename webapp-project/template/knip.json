@@ -4,23 +4,15 @@
     "src/app/**/{page,layout,loading,error,not-found,route,template,default}.{ts,tsx}",
     "src/instrumentation*.ts",
     "e2e/**/*.spec.ts",
-    "src/db/seed.ts",
     "src/db/migrations/**/*.sql",
-    ".storybook/main.ts",
-    "src/**/*.stories.{ts,tsx}"
+    "src/**/*.stories.{ts,tsx}",
+    "src/server/auth/index.ts",
+    "src/server/auth/client.ts",
+    "src/server/billing/index.ts"
   ],
   "project": ["src/**/*.{ts,tsx}", "e2e/**/*.ts", "tests/**/*.ts"],
-  "ignore": ["src/components/ui/**", "src/db/migrations/**"],
-  "ignoreDependencies": [
-    "tailwindcss-animate",
-    "autoprefixer",
-    "postcss",
-    "@commitlint/config-conventional",
-    "@next/bundle-analyzer",
-    "@testing-library/dom",
-    "pino-pretty"
-  ],
-  "ignoreBinaries": ["docker", "psql"],
+  "ignore": ["src/components/ui/**"],
+  "ignoreDependencies": ["eslint-config-next"],
   "rules": {
     "files": "error",
     "dependencies": "error",

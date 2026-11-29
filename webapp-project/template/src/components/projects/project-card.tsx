@@ -9,7 +9,7 @@ import {
   type ProjectStatus,
 } from "@/components/projects/project-status-badge";
 
-export interface ProjectCardProject {
+interface ProjectCardProject {
   id: string;
   name: string;
   description: string | null;
@@ -18,7 +18,7 @@ export interface ProjectCardProject {
   updatedAt: Date;
 }
 
-export interface ProjectCardProps {
+interface ProjectCardProps {
   project: ProjectCardProject;
   /** When omitted the card renders as static content rather than a link. */
   href?: string;

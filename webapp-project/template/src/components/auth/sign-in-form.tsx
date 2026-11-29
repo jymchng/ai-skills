@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/server/auth/client";
 
-export interface SignInFormProps {
+interface SignInFormProps {
   /** Where to send the user once the session is established. */
   redirectTo?: string;
 }
