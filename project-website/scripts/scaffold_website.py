@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import os
 import pathlib
 import re
 import sys
@@ -38,6 +39,9 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 SKILL = HERE.parent
 TEMPLATE = SKILL / "template"
+CHAT_OVERLAY = SKILL / "template-chat"
+CHAT_ENV = "OPENROUTER_FREE_API_KEY"
+LAYOUT = pathlib.PurePosixPath("website/src/app/layout.tsx")
 
 TOKEN_RE = re.compile(r"\{\{(\w+)\}\}")
 TEXT_SUFFIXES = {
@@ -45,7 +49,7 @@ TEXT_SUFFIXES = {
     ".yaml", ".txt", ".py", ".html", ".svg",
 }
 TEXT_NAMES = {"Dockerfile", "Caddyfile", "Staticfile", ".gitignore", ".dockerignore",
-              ".prettierrc", ".prettierignore"}
+              ".prettierrc", ".prettierignore", ".env.example"}
 SKIP_PARTS = {"node_modules", ".next", "out", "__pycache__", ".netlify", "repo-docs"}
 
 
@@ -65,12 +69,32 @@ def render(text: str, values: dict[str, str]) -> str:
     return TOKEN_RE.sub(sub, text)
 
 
-def template_files() -> list[pathlib.Path]:
+def template_files(root: pathlib.Path = TEMPLATE) -> list[pathlib.Path]:
     return sorted(
         p
-        for p in TEMPLATE.rglob("*")
-        if p.is_file() and not (set(p.relative_to(TEMPLATE).parts) & SKIP_PARTS)
+        for p in root.rglob("*")
+        if p.is_file() and not (set(p.relative_to(root).parts) & SKIP_PARTS)
     )
+
+
+def chat_wanted(mode: str) -> bool:
+    """`yes`/`no` are explicit; `auto` enables the chat only if the key is in the environment."""
+    if mode == "auto":
+        return bool(os.environ.get(CHAT_ENV, "").strip())
+    return mode == "yes"
+
+
+def mount_chat(layout: str) -> str:
+    """Insert the chat widget into the root layout (import + element), exactly once."""
+    anchor_import = 'import { SiteHeader } from "@/components/site/site-header";'
+    if anchor_import not in layout or "</Providers>" not in layout:
+        raise SystemExit("template bug: layout.tsx lost the anchors the chat overlay patches")
+    layout = layout.replace(
+        anchor_import,
+        anchor_import + '\nimport { ChatWidget } from "@/components/site/chat-widget";',
+        1,
+    )
+    return layout.replace("</Providers>", "  <ChatWidget />\n        </Providers>", 1)
 
 
 def build_values(args: argparse.Namespace) -> dict[str, str]:
@@ -112,6 +136,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--install-command", default="")
     parser.add_argument("--language", default="sh", help="code-fence language for samples")
     parser.add_argument("--runtime-support", default="", help='badge text, e.g. "Python 3.11+"')
+    parser.add_argument(
+        "--with-chat", choices=["auto", "yes", "no"], default="auto",
+        help=f"add the AI docs chat. auto (default): only if {CHAT_ENV} is set in the environment",
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
@@ -126,10 +154,14 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("--release-date must be YYYY-MM-DD")
 
     values = js_escape(build_values(args))
+    src_of: dict[pathlib.Path, pathlib.Path] = {}
     plan: list[tuple[pathlib.Path, pathlib.Path, str | None]] = []  # (rel, dest, rendered text)
     skipped: list[str] = []
-    for src in template_files():
-        rel = src.relative_to(TEMPLATE)
+    with_chat = chat_wanted(args.with_chat)
+    sources = [(src, src.relative_to(TEMPLATE)) for src in template_files()]
+    if with_chat:
+        sources += [(src, src.relative_to(CHAT_OVERLAY)) for src in template_files(CHAT_OVERLAY)]
+    for src, rel in sources:
         dest = target / rel
         if dest.exists():
             skipped.append(str(rel))
@@ -140,9 +172,12 @@ def main(argv: list[str] | None = None) -> int:
                 body = render(src.read_text(encoding="utf-8"), values)
             except KeyError as exc:
                 raise SystemExit(f"template bug: unknown token {{{{{exc.args[0]}}}}} in {rel}")
+            if with_chat and pathlib.PurePosixPath(*rel.parts) == LAYOUT:
+                body = mount_chat(body)
             leftover = TOKEN_RE.search(body)
             if leftover:
                 raise SystemExit(f"unresolved token {leftover.group(0)} in {rel}")
+        src_of[rel] = src
         plan.append((rel, dest, body))
 
     # Everything rendered cleanly in memory; only now touch the disk.
@@ -150,13 +185,23 @@ def main(argv: list[str] | None = None) -> int:
         for rel, dest, body in plan:
             dest.parent.mkdir(parents=True, exist_ok=True)
             if body is None:
-                dest.write_bytes((TEMPLATE / rel).read_bytes())
+                dest.write_bytes(src_of[rel].read_bytes())
             else:
                 dest.write_text(body, encoding="utf-8")
     written = [str(rel) for rel, _, _ in plan]
+    chat_note = (
+        "docs chat: INCLUDED (disabled at runtime until " + CHAT_ENV + " is set on the server)"
+        if with_chat and not os.environ.get(CHAT_ENV, "").strip()
+        else "docs chat: INCLUDED"
+        if with_chat
+        else f"docs chat: not included ({CHAT_ENV} is not set; re-run with --with-chat yes to add it)"
+        if args.with_chat == "auto"
+        else "docs chat: not included"
+    )
 
     verb = "would write" if args.dry_run else "wrote"
     print(f"{verb} {len(written)} files into {target}")
+    print(chat_note)
     for rel in skipped:
         print(f"skipped (already exists, merge by hand): {rel}")
     if not args.dry_run:

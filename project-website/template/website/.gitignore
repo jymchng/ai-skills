@@ -7,3 +7,6 @@ public/api-data/
 .netlify/
 .wrangler/
 *.log
+.env
+.env.local
+.env.*.local

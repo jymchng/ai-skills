@@ -19,6 +19,8 @@
  *      inside the viewport (a long JSON response must scroll inside its box,
  *      not widen the layout).
  *   5. Every doc page shows its version tag and a "Copy page" control.
+ *   6. If the docs chat is installed, its panel (driven against a mocked /api/chat, so no
+ *      API key or network is needed) stays inside the viewport with a long answer and question.
  */
 import { chromium } from "playwright";
 
@@ -55,6 +57,12 @@ async function docPaths() {
 const browser = await chromium.launch();
 try {
   const docs = await docPaths();
+  if (docs.length === 0) {
+    console.error(
+      `FAIL ${base}/api/docs lists no pages: the server cannot find the docs (copy docs/ to website/repo-docs before building) or is not the full-server build`
+    );
+    process.exit(1);
+  }
   for (const width of WIDTHS) {
     const ctx = await browser.newContext({
       viewport: { width, height: 800 },
@@ -116,6 +124,44 @@ try {
         fail(`MCP preset #${i} ${tag}: page widened to ${o.sw}px (> ${o.w})`);
       }
     }
+    // Docs chat (only when installed): drive the real widget against a mocked
+    // /api/chat so no key or network is needed. A long unbreakable answer and a
+    // long unbreakable question must not widen the page.
+    const chat = await ctx.newPage();
+    const long = "x".repeat(400);
+    await chat.route("**/api/chat", async (route) => {
+      if (route.request().method() === "GET") {
+        return route.fulfill({ json: { enabled: true, model: "openrouter/free" } });
+      }
+      const delta = `Answer with a long token ${long} and code:\n\n\`\`\`\n${long}${long}\n\`\`\`\n`;
+      return route.fulfill({
+        status: 200,
+        headers: {
+          "content-type": "text/event-stream",
+          "x-chat-sources": encodeURIComponent(JSON.stringify([{ slug: "index", title: "Overview" }])),
+        },
+        body: `data: ${JSON.stringify({ choices: [{ delta: { content: delta } }] })}\n\ndata: [DONE]\n\n`,
+      });
+    });
+    await chat.goto(base + "/", { waitUntil: "networkidle" });
+    const ask = chat.getByRole("button", { name: /ask the docs/i });
+    // The widget probes /api/chat after hydration; give it a moment to appear.
+    await ask.first().waitFor({ timeout: 4000 }).catch(() => {});
+    if ((await ask.count()) === 0) {
+      if (width === WIDTHS[0]) console.log("chat gate: skipped (chat widget not installed)");
+    } else {
+      await ask.click();
+      const box = chat.getByLabel("Your question");
+      await box.fill(long + long);
+      await chat.getByRole("button", { name: /send question/i }).click();
+      await chat.getByText(/Answer with a long token/).waitFor({ timeout: 5000 }).catch(() => {
+        fail(`chat answer never rendered ${tag}`);
+      });
+      const o = await chat.evaluate(overflow);
+      if (o.sw > o.w || o.bad.length) fail(`chat panel ${tag}: overflow scrollWidth=${o.sw} > ${o.w} ${o.bad.join("; ")}`);
+      if (!(await box.isVisible())) fail(`chat input not visible ${tag}`);
+    }
+    await chat.close();
     await ctx.close();
   }
 } finally {

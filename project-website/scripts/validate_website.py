@@ -115,6 +115,74 @@ def text_files(root: pathlib.Path) -> list[pathlib.Path]:
     return out
 
 
+CHAT_FILES = [
+    "website/src/app/api/chat/route.ts",
+    "website/src/lib/chat.ts",
+    "website/src/components/site/chat-widget.tsx",
+    "website/.env.example",
+]
+CHAT_ENV = "OPENROUTER_FREE_API_KEY"
+CHAT_MODEL = "openrouter/free"
+
+
+def code_only(src: str) -> str:
+    """Drop comments so a rule is judged on code, not on prose that mentions the key or model."""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    return re.sub(r"(?m)(?<![:\"'\w])//.*$", "", src)
+
+
+def validate_chat(root: pathlib.Path, template: bool, r: Report) -> None:
+    """The optional docs chat. Absent is fine; present means every guard must hold.
+
+    In template mode the files live in the skill's `template-chat/` overlay (the layout is
+    patched in only at scaffold time), so the mount check is skipped there.
+    """
+    base = (SKILL / "template-chat") if template else root
+    present = (base / CHAT_FILES[0]).is_file()
+    layout = read(root, "website/src/app/layout.tsx")
+    mounted = "ChatWidget" in layout
+    if not present and not mounted:
+        r.skip("chat", f"not present (optional; only added when {CHAT_ENV} is set)")
+        return
+    missing = [f for f in CHAT_FILES if not (base / f).is_file()]
+    if not r.check("chat-files-complete", not missing, f"chat is partly installed; missing: {missing}"):
+        return
+    route, lib, widget = (code_only(read(base, f)) for f in CHAT_FILES[:3])
+    env_example = read(base, "website/.env.example")
+    if not template:
+        r.check("chat-mounted", mounted and "<ChatWidget />" in layout,
+                "chat files exist but the layout does not mount <ChatWidget />")
+    model_values = re.findall(r"\bmodel\s*:\s*([^,\n]+)", route)
+    r.check("chat-model-pinned",
+            f'export const CHAT_MODEL = "{CHAT_MODEL}";' in lib and all("CHAT_MODEL" in v for v in model_values),
+            f'the model must be the constant "{CHAT_MODEL}" and every `model:` in the route must use it')
+    stringified = " ".join(re.findall(r"JSON\.stringify\(([^)]*)\)", widget))
+    r.check("chat-model-not-client-controlled",
+            not re.search(r"\bmodel\s*:\s*z\.", route) and "model" not in stringified,
+            "the request schema and the widget must not carry a model field")
+    r.check("chat-key-server-only",
+            f"process.env.{CHAT_ENV}" in lib
+            and "NEXT_PUBLIC_OPENROUTER" not in lib + route + widget
+            and CHAT_ENV not in widget and "process.env" not in widget,
+            f"{CHAT_ENV} must be read only on the server and never exposed to the client bundle")
+    r.check("chat-disabled-without-key",
+            "if (!chatEnabled())" in route and "503" in route and "chatEnabled" in lib,
+            "the route must answer 503 when the key is unset")
+    r.check("chat-widget-hidden-when-disabled", "if (!enabled) return null" in widget,
+            "the widget must render nothing unless the server reports enabled: true")
+    r.check("chat-limits",
+            all(k in lib for k in ("MAX_MESSAGES", "MAX_MESSAGE_CHARS", "RATE_LIMIT_REQUESTS"))
+            and "rateLimited(" in route and "max_tokens" in route,
+            "message count/length, per-client rate limit and max_tokens must be enforced")
+    r.check("chat-grounded", "<documentation>" in lib and "Answer ONLY" in lib and "untrusted" in lib,
+            "the system prompt must ground answers in the docs and treat user input as untrusted")
+    r.check("chat-env-example", re.search(rf"^{CHAT_ENV}=\s*$", env_example, re.M) is not None,
+            f".env.example must list {CHAT_ENV}= with an EMPTY value")
+    ignore = read(root, "website/." + "git" + "ignore")
+    r.check("chat-env-ignored", template or ".env.local" in ignore,
+            "the website ignore file must list .env.local")
+
+
 def validate(root: pathlib.Path, template: bool) -> Report:
     r = Report()
 
@@ -255,9 +323,10 @@ def validate(root: pathlib.Path, template: bool) -> Report:
     deploy = read(root, "website/scripts/deploy.mjs")
     r.check("deploy-script", all(k in deploy for k in ("netlify", "wrangler", "wasmer", "--dry-run")),
             "deploy.mjs must drive netlify, wrangler and wasmer and support --dry-run")
+    validate_chat(root, template, r)
     secrets = [
         str(p.relative_to(root)) for p in files
-        if re.search(r"(gho_|ghp_|nfp_|CLOUDFLARE_API_TOKEN\s*[=:]\s*[\"']?[A-Za-z0-9_-]{20,})",
+        if re.search(r"(gho_|ghp_|nfp_|sk-or-v1-[A-Za-z0-9]{16,}|OPENROUTER_FREE_API_KEY\s*=\s*[^\s#]|CLOUDFLARE_API_TOKEN\s*[=:]\s*[\"']?[A-Za-z0-9_-]{20,})",
                      p.read_text(encoding="utf-8", errors="ignore"))
     ]
     r.check("no-secrets", not secrets, f"credential-looking strings in: {secrets}")

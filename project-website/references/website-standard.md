@@ -35,6 +35,7 @@ netlify.toml  wrangler.jsonc  deploy/wasmer/   one config per host
 | `/api/docs/<version>/bundle.md` | Every page of a version concatenated, for LLM context |
 | `/api/mcp` | MCP server (Streamable HTTP, JSON-RPC 2.0, stateless, CORS) |
 | `/llms.txt` | Machine-readable index pointing at the above |
+| `/api/chat` | *Optional.* Docs-grounded assistant proxy to `openrouter/free`; see `chat.md` |
 
 ## Docs model
 

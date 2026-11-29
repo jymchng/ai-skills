@@ -11,7 +11,10 @@ Rules for changing this skill (not for using it — that is `SKILL.md`).
 3. No other project's name may appear in `template/` (the validator blocks it). Tokens are
    `{{snake_case}}`; do not write `{{` for any other reason in template files.
 4. Deployment claims must say what was actually run. Mark untested paths as untested.
-5. Verify layout fixes against a production build, not `next dev` (stale CSS).
+5. The chat overlay (`template-chat/`) is optional and must stay pinned to `openrouter/free`,
+   server-keyed (`OPENROUTER_FREE_API_KEY`) and hidden when disabled; its `chat-*` validator rules are
+   part of the contract. Overlay changes are built and gated like template changes.
+6. Verify layout fixes against a production build, not `next dev` (stale CSS).
 
 ```bash
 python3 scripts/validate_website.py --template --verbose
