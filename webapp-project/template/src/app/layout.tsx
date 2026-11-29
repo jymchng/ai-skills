@@ -3,6 +3,7 @@ import { Toaster } from "sonner";
 
 import { QueryProvider } from "@/components/shared/query-provider";
 import { env } from "@/lib/env";
+import { siteConfig } from "@/lib/site-config";
 
 import "@/styles/globals.css";
 
@@ -11,9 +12,8 @@ import "@/styles/globals.css";
  * owns everything the whole document needs: metadata, the query provider and the
  * toast portal. Everything tenant-aware lives inside the `(dashboard)` group.
  */
-const APP_NAME = "Acme";
-const APP_DESCRIPTION =
-  "A production-shaped Next.js template with multi-tenant organisations, projects and billing built in.";
+const APP_NAME = siteConfig.appName;
+const APP_DESCRIPTION = siteConfig.description;
 
 export const metadata: Metadata = {
   // `metadataBase` makes every relative canonical/OG URL absolute.
@@ -31,11 +31,14 @@ export const metadata: Metadata = {
     title: `${APP_NAME} — multi-tenant workspaces`,
     description: APP_DESCRIPTION,
     url: env.NEXT_PUBLIC_APP_URL,
+    locale: siteConfig.locale,
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${APP_NAME} — multi-tenant workspaces`,
     description: APP_DESCRIPTION,
+    images: ["/opengraph-image"],
   },
   robots: { index: true, follow: true },
 };

@@ -1,6 +1,6 @@
 ---
 name: webapp-project
-description: "Production-shaped Next.js App Router web application delivery: scaffold from the bundled template, model PostgreSQL with Drizzle ORM, add Better Auth sign-in with 16 OAuth providers and multi-tenant authorisation, build the screens with Server Components plus server actions and route handlers, then prove the result with Vitest and Playwright before shipping through GitHub Actions. Includes a dedicated, data-driven architecture for configurable subscription tiers and billing durations, first-class user tagging, plan entitlements, and server-generated invoice/credit-note PDFs. Use when asked to build a web app, SaaS product or internal dashboard; to start a new Next.js 15 project instead of patching an existing one; to add sign-in, sign-up, sessions, MFA, roles, permissions, organisations or tenant isolation; to design or change a database schema, migration or seed; to add a protected API route, server action, form or admin page; to add or change subscription plans/tiers, billing periods, user tags, feature entitlements, or downloadable invoices; to set up ESLint, Prettier, Husky, commitlint, knip or CI for a TypeScript web app; or to deploy a Next.js app to Vercel, Docker or a VPS."
+description: "Production-shaped Next.js App Router web app delivery: scaffold from the bundled template, model PostgreSQL with Drizzle ORM, add Better Auth sign-in (16 OAuth providers) with multi-tenant authorisation, build screens with Server Components, server actions and route handlers, then prove it with Vitest and Playwright and ship via GitHub Actions. Ships a footer with terms/privacy/info/contact pages, a contact form, Open Graph metadata, a placeholder logo, DEPLOYMENT.md and CHANGELOG.md. Also covers configurable subscription tiers, user tags, entitlements and invoice PDFs. Use when asked to build a web app, SaaS product or internal dashboard; start a new Next.js 15 project; add sign-in, sessions, roles or tenant isolation; change a database schema or migration; add a protected API route, server action or admin page; add legal pages, a contact form, social-share metadata or a logo; set up lint, hooks or CI; or deploy a Next.js app."
 ---
 
 # Building a Next.js Web Application
@@ -92,6 +92,17 @@ threat model.
     `references/rate-limiting.md` and `references/audit-logging.md` the moment the task is
     "launch this for real," not "demo the template." Treat their absence as a todo list to
     surface to the user, never as a silently-accepted gap.
+
+13. **Every public site ships the footer, legal pages, contact form, complete Open Graph
+    metadata, a logo, `DEPLOYMENT.md` and `CHANGELOG.md`.** The footer links to
+    `/terms-of-service`, `/privacy-policy`, `/info` and `/contact`; the contact page has a
+    working form; every public page builds its metadata with `buildMetadata` (OG + Twitter +
+    canonical); legal text is a draft that must be tailored to the app's real data practices
+    and reviewed by counsel (`legalReviewed` in `src/lib/site-config.ts`) — never claim legal
+    compliance. The logo is a placeholder until the user supplies one
+    (`siteConfig.logo.isPlaceholder`). Every change you make appends an entry under
+    `Unreleased` in `CHANGELOG.md` (Added/Changed/Fixed/Security); a release moves it into a
+    dated version. Details: `references/legal-and-seo.md`.
 
 ## Workflow
 
@@ -232,6 +243,26 @@ change with no real regression; see the comment beside the thresholds in
 Exit criteria: the deployment workflow is green and a smoke test of the deployed URL
 works. Provider-specific guidance: `references/deployment.md`.
 
+### Stage 8 — Public pages, branding and handover
+
+```bash
+pnpm typecheck && pnpm lint && pnpm test
+pnpm test:e2e -- e2e/legal-pages.spec.ts
+```
+
+1. Tailor `src/lib/site-config.ts` (operator, contact email, effective date, subprocessors,
+   logo) and update the privacy policy for every data practice you added.
+2. Confirm the footer, the four pages, the contact form and `buildMetadata` on every new
+   public page; add new public routes to `src/app/sitemap.ts`.
+3. Replace the placeholder logo or report that it is still a placeholder
+   (`DEPLOYMENT.md` section 8).
+4. Add every new environment variable to `DEPLOYMENT.md`; append the work to `CHANGELOG.md`.
+
+Exit criteria: all four footer routes render with complete OG/Twitter tags, the contact form
+validates and delivers or falls back to `mailto:`, `legalReviewed` is `true` only after
+counsel review, and `DEPLOYMENT.md` lets someone else deploy the app. See
+`references/legal-and-seo.md`.
+
 ## Reference index
 
 | Reference | Read it when |
@@ -254,6 +285,7 @@ works. Provider-specific guidance: `references/deployment.md`.
 | `references/background-jobs.md` | The task needs scheduled sweeps (renewal, trial/subscription expiry, payment retry) or async work a request should not block on. |
 | `references/rate-limiting.md` | The task needs to protect a server action or route handler beyond what Better Auth's own endpoints already have. |
 | `references/audit-logging.md` | The task adds or touches a privileged action (role/subscription/tag override, billing change, data export or deletion) that must be attributable to an actor. |
+| `references/legal-and-seo.md` | Footer, legal/info/contact pages, Open Graph metadata, logo, `DEPLOYMENT.md`, `CHANGELOG.md`. |
 
 ## Quality gates
 
@@ -269,6 +301,7 @@ Do not report work as finished until every line below is true:
 - [ ] Schema changes have a generated migration, and `pnpm db:migrate` runs clean from scratch.
 - [ ] New environment variables exist in `.env.example`, `src/lib/env.ts` and every deployed environment.
 - [ ] Documentation and comments describe the code as committed.
+- [ ] Footer links to the four legal routes, every public page uses `buildMetadata`, `legalReviewed` is accurate, and `CHANGELOG.md` has an entry for this change.
 - [ ] No secret, `.env.local`, coverage report or build artefact is staged.
 - [ ] If subscription levels, durations, tags or entitlements were added: no new `pgEnum`
       or hardcoded union was used for any of them, and an admin can manage them without a

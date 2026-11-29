@@ -1,18 +1,19 @@
-import type { Metadata } from "next";
-
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { PageHeader } from "@/components/layout/page-header";
+import { buildMetadata } from "@/lib/seo";
 import { enabledSocialProviders } from "@/server/auth/providers";
 import { SOCIAL_PROVIDERS } from "@/server/auth/providers.meta";
 
 /** Same reason as `/sign-in`: the provider list is environment-dependent. */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Create account",
   description: "Create your workspace account.",
-};
+  path: "/sign-up",
+  noIndex: true,
+});
 
 export default function SignUpPage() {
   const enabled = enabledSocialProviders();
