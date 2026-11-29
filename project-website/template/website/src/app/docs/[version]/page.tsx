@@ -14,7 +14,8 @@ import {
   rewriteDocLinks,
   versionInfoOf,
 } from "@/lib/docs-server";
-import { DOC_VERSIONS } from "@/lib/docs-versions";
+import { DOC_VERSIONS, LATEST_DOC_VERSION } from "@/lib/docs-versions";
+import { buildMetadata } from "@/lib/seo";
 
 interface OverviewProps {
   params: Promise<{ version: string }>;
@@ -29,12 +30,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: OverviewProps): Promise<Metadata> {
   const { version } = await params;
   const info = versionInfoOf(version);
-  if (!info) return { title: "Not found" };
-  return {
+  if (!info) return { title: "Not found", robots: { index: false } };
+  return buildMetadata({
     title: `Documentation (v${info.version})`,
-    description:
-      `The ${SITE.name} documentation map: every guide and reference page for version ${info.version}.`,
-  };
+    description: `The ${SITE.name} documentation map: every guide and reference page for version ${info.version}.`,
+    path: `/docs/${info.version}`,
+    // An archived overview points search engines at the live docs.
+    canonicalPath: info.status === "latest" ? undefined : `/docs/${LATEST_DOC_VERSION}`,
+  });
 }
 
 /**

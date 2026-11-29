@@ -33,6 +33,7 @@ ARGS = [
     "--install-command", "uv add demo-lib",
     "--language", "python",
     "--runtime-support", "Python 3.11+",
+    "--contact-email", "hello@example.com",
     "--version", "1.0.0",
     "--release-date", "2026-01-02",
 ]
@@ -100,7 +101,7 @@ def test_dry_run_writes_nothing(tmp_path: pathlib.Path) -> None:
 
 def test_bad_project_name_is_rejected(tmp_path: pathlib.Path) -> None:
     with pytest.raises(SystemExit, match="invalid --project-name"):
-        scaffold_website.main([str(tmp_path / "p"), "--project-name", "bad name!"])
+        scaffold_website.main([str(tmp_path / "p"), "--project-name", "bad name!", "--contact-email", "a@b.co"])
 
 
 # --- the validator must actually catch each non-negotiable being removed -----------------

@@ -17,6 +17,23 @@ export const SITE = {
   description: "{{description}}",
   /** GitHub repository URL, no trailing slash. */
   repoUrl: "{{repo_url}}",
+  /** Who operates the site; named in the terms and privacy policy. */
+  operator: "{{operator}}",
+  /** Where people reach a human. Shown on /contact and in the legal pages; the form's mailto fallback. */
+  contactEmail: "{{contact_email}}",
+  /** Date the legal pages took effect (YYYY-MM-DD). Update it when their text changes. */
+  effectiveDate: "{{effective_date}}",
+  /**
+   * Flip to true only after a qualified person has reviewed the legal pages against what the
+   * site really does. While false, the legal pages show a "draft" notice.
+   */
+  legalReviewed: false,
+  /**
+   * Logo shown in the header and footer. The scaffolder ships a PLACEHOLDER monogram; replace
+   * `public/logo.svg` (and `src/app/icon.svg`, the favicon) with the real one and set
+   * `isPlaceholder` to false. See DEPLOYMENT.md, "Adding your logo".
+   */
+  logo: { src: "/logo.svg", alt: "{{project_name}} logo", isPlaceholder: true },
   /** Canonical site URL, no trailing slash (used for llms.txt links). */
   siteUrl: "{{site_url}}",
   /** The one command a first-time visitor types to get the project. */

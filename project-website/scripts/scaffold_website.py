@@ -49,7 +49,7 @@ TEXT_SUFFIXES = {
     ".yaml", ".txt", ".py", ".html", ".svg",
 }
 TEXT_NAMES = {"Dockerfile", "Caddyfile", "Staticfile", ".gitignore", ".dockerignore",
-              ".prettierrc", ".prettierignore", ".env.example"}
+              ".prettierrc", ".prettierignore", ".env.example", ".env.example.chat"}
 SKIP_PARTS = {"node_modules", ".next", "out", "__pycache__", ".netlify", "repo-docs"}
 
 
@@ -113,14 +113,43 @@ def build_values(args: argparse.Namespace) -> dict[str, str]:
         "version": args.version,
         "release_date": args.release_date,
         "install_command": args.install_command or f"# install {name}",
+        "initial": name[0].upper(),
+        "operator": args.operator or f"the {name} maintainers",
+        "contact_email": args.contact_email.strip(),
+        "effective_date": args.effective_date or args.release_date,
+        "chat_privacy": "",
+        "chat_env_row": "",
+        "chat_target_row": "",
+        "chat_legal_note": "",
+        "site_url_display": args.site_url.rstrip("/") or "(not set yet: set it before launch)",
+        "changelog_links": (
+            f"[Unreleased]: {args.repo_url.rstrip('/')}/compare/v{args.version}...HEAD\n"
+            f"[{args.version}]: {args.repo_url.rstrip('/')}/releases/tag/v{args.version}"
+            if args.repo_url
+            else ""
+        ),
         "language": args.language,
         "runtime_support": args.runtime_support,
     }
 
 
+CODE_SUFFIXES = {".ts", ".tsx", ".js", ".mjs", ".json", ".jsonc"}
+
+CHAT_PRIVACY = (
+    "- **Docs chat.** If you use the \"Ask the docs\" assistant, your question and the documentation "
+    "passages relevant to it are sent to OpenRouter, a third-party model provider, to generate an answer. "
+    "Please do not enter personal data. The Site does not store conversations."
+)
+
+
 def js_escape(values: dict[str, str]) -> dict[str, str]:
-    """Tokens land inside double-quoted TS/JSON strings; neutralise quotes and backslashes."""
+    """Tokens in code land inside quoted TS/JSON strings; neutralise quotes and backslashes."""
     return {k: v.replace("\\", "\\\\").replace('"', '\\"') for k, v in values.items()}
+
+
+def values_for(rel: pathlib.Path, raw: dict[str, str], escaped: dict[str, str]) -> dict[str, str]:
+    """Code files get string-escaped values; markdown, SVG, YAML and TOML get the raw text."""
+    return escaped if rel.suffix in CODE_SUFFIXES else raw
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -133,6 +162,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--site-url", default="", help="canonical URL, e.g. https://docs.example.com")
     parser.add_argument("--version", default="0.1.0", help="the project's current version")
     parser.add_argument("--release-date", default=dt.date.today().isoformat())
+    parser.add_argument("--contact-email", required=True,
+                        help="where people reach a human; shown on /contact and in the legal pages")
+    parser.add_argument("--operator", default="", help='legal entity or team named in the terms, default "the <name> maintainers"')
+    parser.add_argument("--effective-date", default="", help="date the legal pages take effect (default: release date)")
     parser.add_argument("--install-command", default="")
     parser.add_argument("--language", default="sh", help="code-fence language for samples")
     parser.add_argument("--runtime-support", default="", help='badge text, e.g. "Python 3.11+"')
@@ -150,14 +183,28 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"{target / 'website'} already exists; this script never merges into a site")
     if not TEMPLATE.is_dir():
         raise SystemExit(f"template missing at {TEMPLATE}")
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", args.contact_email.strip()):
+        raise SystemExit(f"--contact-email {args.contact_email!r} is not an email address")
+    if args.effective_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.effective_date):
+        raise SystemExit("--effective-date must be YYYY-MM-DD")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.release_date):
         raise SystemExit("--release-date must be YYYY-MM-DD")
 
-    values = js_escape(build_values(args))
+    with_chat = chat_wanted(args.with_chat)
+    raw_values = build_values(args)
+    if with_chat:
+        raw_values["chat_privacy"] = CHAT_PRIVACY + "\n"
+        raw_values["chat_env_row"] = (
+            "| `OPENROUTER_FREE_API_KEY` | yes | Enables the \"Ask the docs\" chat (always the `openrouter/free` model). "
+            "Unset = the chat is hidden. Full-server targets only. |\n"
+        )
+        raw_values["chat_target_row"] = "| Docs chat | works if the key is set | hidden | hidden | works if the key is set |\n"
+        raw_values["chat_legal_note"] = ", the docs chat"
+    escaped_values = js_escape(raw_values)
+    chat_env = ""
     src_of: dict[pathlib.Path, pathlib.Path] = {}
     plan: list[tuple[pathlib.Path, pathlib.Path, str | None]] = []  # (rel, dest, rendered text)
     skipped: list[str] = []
-    with_chat = chat_wanted(args.with_chat)
     sources = [(src, src.relative_to(TEMPLATE)) for src in template_files()]
     if with_chat:
         sources += [(src, src.relative_to(CHAT_OVERLAY)) for src in template_files(CHAT_OVERLAY)]
@@ -169,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         body: str | None = None
         if is_text(src):
             try:
-                body = render(src.read_text(encoding="utf-8"), values)
+                body = render(src.read_text(encoding="utf-8"), values_for(rel, raw_values, escaped_values))
             except KeyError as exc:
                 raise SystemExit(f"template bug: unknown token {{{{{exc.args[0]}}}}} in {rel}")
             if with_chat and pathlib.PurePosixPath(*rel.parts) == LAYOUT:
@@ -177,8 +224,17 @@ def main(argv: list[str] | None = None) -> int:
             leftover = TOKEN_RE.search(body)
             if leftover:
                 raise SystemExit(f"unresolved token {leftover.group(0)} in {rel}")
+        if rel.name == ".env.example.chat":
+            chat_env = body or ""
+            continue
         src_of[rel] = src
         plan.append((rel, dest, body))
+
+    if chat_env:
+        plan = [
+            (rel, dest, (body or "").rstrip("\n") + "\n\n" + chat_env if rel.as_posix() == "website/.env.example" else body)
+            for rel, dest, body in plan
+        ]
 
     # Everything rendered cleanly in memory; only now touch the disk.
     if not args.dry_run:

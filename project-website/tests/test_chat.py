@@ -18,7 +18,7 @@ sys.path.insert(0, str(SKILL / "scripts"))
 import scaffold_website  # noqa: E402
 import validate_website  # noqa: E402
 
-ARGS = ["--project-name", "demo-lib", "--version", "1.0.0", "--release-date", "2026-01-02"]
+ARGS = ["--project-name", "demo-lib", "--contact-email", "hello@example.com", "--version", "1.0.0", "--release-date", "2026-01-02"]
 CHAT_ROUTE = "website/src/app/api/chat/route.ts"
 CHAT_LIB = "website/src/lib/chat.ts"
 CHAT_WIDGET = "website/src/components/site/chat-widget.tsx"
