@@ -1,0 +1,23 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/app/**/{page,layout,loading,error,not-found,route,template,default}.{ts,tsx}",
+    "src/instrumentation*.ts",
+    "e2e/**/*.spec.ts",
+    "src/db/migrations/**/*.sql",
+    "src/**/*.stories.{ts,tsx}",
+    "src/server/auth/index.ts",
+    "src/server/auth/client.ts",
+    "src/server/billing/index.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "e2e/**/*.ts", "tests/**/*.ts"],
+  "ignore": ["src/components/ui/**"],
+  "ignoreDependencies": ["eslint-config-next"],
+  "rules": {
+    "files": "error",
+    "dependencies": "error",
+    "unlisted": "error",
+    "exports": "warn",
+    "types": "warn"
+  }
+}

@@ -1,0 +1,218 @@
+# Production deployment.
+#
+# Two rules shape this workflow:
+#   1. Schema changes ship before code, and only once. The `migrate` job holds a
+#      repository-wide lock so two releases can never interleave migrations.
+#   2. Nothing reaches an environment without passing the same checks CI runs,
+#      because `deploy` needs `migrate`, and `migrate` needs `preflight`.
+#
+# Releases are cut from annotated tags (`v1.2.3`) or started by hand from the
+# Actions tab. Both paths land in the protected `production` environment, whose
+# required reviewers are what actually gates the release.
+name: Deploy
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type "deploy" to confirm you are releasing to production.
+        required: true
+        type: string
+
+concurrency:
+  # Deploys queue rather than cancel: an interrupted release leaves the
+  # database migrated but the code old.
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  preflight:
+    name: Preflight checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # The test suite expects the database that .env.example declares.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: webapp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d webapp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Refuse a manual run without confirmation
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm != 'deploy' }}
+        run: |
+          echo "::error::Set the confirm input to \"deploy\" to release."
+          exit 1
+
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@a15d269cd4658e1107c09f1fabf4cbd7bd1f308a # v4.4.0
+        with:
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.x
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Create test database
+        run: psql -h 127.0.0.1 -U postgres -d webapp -v ON_ERROR_STOP=1 -c 'CREATE DATABASE webapp_test'
+        env:
+          PGPASSWORD: postgres
+
+      - name: Apply migrations
+        run: pnpm db:migrate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/webapp
+
+      - name: Apply migrations to the test database
+        run: pnpm db:migrate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/webapp_test
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # Coverage thresholds are enforced here as well as in CI so a tag pushed
+      # straight to the repository cannot bypass the quality gate.
+      - name: Unit tests with coverage
+        run: pnpm test:coverage
+        env:
+          BETTER_AUTH_SECRET: ci-only-placeholder-secret-not-a-production-value
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+          BETTER_AUTH_URL: http://127.0.0.1:3000
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/webapp_test
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/webapp
+
+  migrate:
+    name: Apply database migrations
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ vars.NEXT_PUBLIC_APP_URL }}
+    concurrency:
+      group: production-migrations
+      cancel-in-progress: false
+    steps:
+      # A migration that cannot reach the database should fail here, in one
+      # second, rather than half-way through `drizzle-kit migrate`.
+      - name: Verify database connectivity
+        run: pg_isready -d "$DATABASE_URL" -t 15
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PGCONNECT_TIMEOUT: 15
+
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@a15d269cd4658e1107c09f1fabf4cbd7bd1f308a # v4.4.0
+        with:
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.x
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # drizzle-kit migrate is forward-only and applies every pending file in
+      # src/db/migrations. Never edit an applied migration: add a new one.
+      - name: Run migrations
+        run: pnpm db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  deploy:
+    name: Deploy and smoke test
+    needs: migrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: production
+      url: ${{ vars.NEXT_PUBLIC_APP_URL }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@a15d269cd4658e1107c09f1fabf4cbd7bd1f308a # v4.4.0
+        with:
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.x
+          cache: pnpm
+
+      # Vercel builds the commit remotely, so runtime values (DATABASE_URL,
+      # BETTER_AUTH_*, STRIPE_*, SENTRY_*) live in the Vercel project settings,
+      # not in this file. The CLI version is pinned for reproducible output.
+      - name: Deploy to production
+        id: deploy
+        run: |
+          set -euo pipefail
+          url="$(pnpm dlx vercel@68.0.0 deploy --prod --yes --token "$VERCEL_TOKEN")"
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+          echo "Deployed to ${url}"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+      # A deploy is only finished when the site answers. Swap the path for
+      # /api/health if you add a health route.
+      - name: Smoke test the deployment
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            --retry 8 --retry-delay 10 --retry-all-errors \
+            --max-time 30 "${{ steps.deploy.outputs.url }}" > /dev/null
+          echo "Deployment is serving traffic."
+
+      - name: Summarise the release
+        if: ${{ always() }}
+        run: |
+          {
+            echo "### Deployment ${{ job.status }}"
+            echo
+            echo "- ref: \`${{ github.ref_name }}\`"
+            echo "- commit: \`${{ github.sha }}\`"
+            echo "- url: ${{ steps.deploy.outputs.url }}"
+          } >> "$GITHUB_STEP_SUMMARY"

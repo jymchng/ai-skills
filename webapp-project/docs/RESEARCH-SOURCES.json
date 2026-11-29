@@ -1,0 +1,2480 @@
+{
+  "generated": "2026-11-28T16:25:03Z",
+  "subject": "webapp-project/template/package.json",
+  "registry": "https://registry.npmjs.org",
+  "method": [
+    "python3 urllib GET https://registry.npmjs.org/<pkg> (Accept: application/vnd.npm.install-v1+json, application/json)",
+    "resolved = highest published version satisfying the declared range, prereleases excluded unless the range names one for the same X.Y.Z",
+    "locked = version actually chosen by pnpm 11.15.0 in `pnpm install --lockfile-only` (pnpm-lock.yaml, lockfileVersion 9.0)",
+    "every docs URL fetched with curl (follow redirects); httpStatus recorded, non-200 kept out of the file"
+  ],
+  "toolchain": {
+    "node": {
+      "declared": ">=22.12.0",
+      "pnpm": "pnpm@11.15.0",
+      "evidence": ["https://nodejs.org/en/about/previous-releases", "https://pnpm.io/installation"],
+      "note": "Highest engines.node across the 72 resolved packages is jsdom 31.0.1: '^22.22.2 || ^24.15.0 || >=26.0.0'."
+    },
+    "pnpm": {
+      "declared": "pnpm@11.15.0",
+      "resolved": "11.15.0",
+      "docs": ["https://pnpm.io/installation", "https://pnpm.io/workspaces"]
+    },
+    "postgresImage": {
+      "declared": "postgres:16-alpine",
+      "docs": ["https://hub.docker.com/_/postgres"]
+    },
+    "githubActions": {
+      "actions/checkout": "11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+      "pnpm/action-setup": "a15d269cd4658e1107c09f1fabf4cbd7bd1f308a # v4.4.0",
+      "actions/setup-node": "49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0",
+      "actions/upload-artifact": "ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2",
+      "codecov/codecov-action": "5975040f7f7d40edaff8d784b576fd65ae95c073 # v5.5.5",
+      "actions/dependency-review-action": "2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0"
+    }
+  },
+  "counts": {
+    "packages": 72,
+    "dependencies": 27,
+    "devDependencies": 45,
+    "docsUrls": 94,
+    "non200DocsUrls": 0,
+    "atRegistryLatest": 61,
+    "behindLatestMajor": 11
+  },
+  "packages": {
+    "@hookform/resolvers": {
+      "name": "@hookform/resolvers",
+      "section": "dependencies",
+      "declared": "^7.0.9",
+      "resolved": "7.0.9",
+      "locked": "7.0.9",
+      "registryLatest": "7.0.9",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "zodResolver bridge between react-hook-form and Zod schemas.",
+      "docs": [
+        {
+          "url": "https://github.com/react-hook-form/resolvers#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@hookform%2Fresolvers",
+        "versionMetadata": "https://registry.npmjs.org/@hookform%2Fresolvers/7.0.9",
+        "tarball": "https://registry.npmjs.org/@hookform/resolvers/-/resolvers-7.0.9.tgz"
+      },
+      "integrity": "sha512-Ir3c/wEDz3+bryCwavOP4i930LIAqBugJalnipVZnAR5zC2yGieRMHVLs1D5PxzJBwCmQB4WVAvNlo5HJMa2WQ==",
+      "shasum": "e7056f8d55641f79cee5b682c9f77f05fbcc79c0",
+      "published": "2026-11-24T08:45:26.761Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@radix-ui/react-avatar": {
+      "name": "@radix-ui/react-avatar",
+      "section": "dependencies",
+      "declared": "^1.3.1",
+      "resolved": "1.3.1",
+      "locked": "1.3.1",
+      "registryLatest": "1.3.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Avatar primitive behind components/ui/avatar.tsx.",
+      "docs": [
+        {
+          "url": "https://www.radix-ui.com/primitives/docs/components/avatar",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@radix-ui%2Freact-avatar",
+        "versionMetadata": "https://registry.npmjs.org/@radix-ui%2Freact-avatar/1.3.1",
+        "tarball": "https://registry.npmjs.org/@radix-ui/react-avatar/-/react-avatar-1.3.1.tgz"
+      },
+      "integrity": "sha512-ssZOkfQNkFpYVmCPQlr978xSaU7moSrGXdwg4j2Xs2WlGl/1KsSZtfpK+WnLnx0Rwll1BAh6oUrAy/uR31SBvQ==",
+      "shasum": "4059819311d39dfe782abf59e7a0e2e226ab8767",
+      "published": "2026-10-12T21:03:10.963Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@radix-ui/react-dialog": {
+      "name": "@radix-ui/react-dialog",
+      "section": "dependencies",
+      "declared": "^1.3.1",
+      "resolved": "1.3.1",
+      "locked": "1.3.1",
+      "registryLatest": "1.3.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Dialog primitive behind components/ui/dialog.tsx.",
+      "docs": [
+        {
+          "url": "https://www.radix-ui.com/primitives/docs/components/dialog",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@radix-ui%2Freact-dialog",
+        "versionMetadata": "https://registry.npmjs.org/@radix-ui%2Freact-dialog/1.3.1",
+        "tarball": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.1.tgz"
+      },
+      "integrity": "sha512-+0E4qvVTwjAWra9sEhJ+9BTsvHE00zkUuNw1VGh7S+Gc13dfYk+S1PVQdchWDj+XYHhAai7Z7IpzXVDCGsDplg==",
+      "shasum": "954231dfac760f9c2d239aeac7a6e0b2449020b7",
+      "published": "2026-10-12T21:03:50.186Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@radix-ui/react-dropdown-menu": {
+      "name": "@radix-ui/react-dropdown-menu",
+      "section": "dependencies",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "locked": "2.2.1",
+      "registryLatest": "2.2.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Dropdown primitive behind the user menu and row actions.",
+      "docs": [
+        {
+          "url": "https://www.radix-ui.com/primitives/docs/components/dropdown-menu",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@radix-ui%2Freact-dropdown-menu",
+        "versionMetadata": "https://registry.npmjs.org/@radix-ui%2Freact-dropdown-menu/2.2.1",
+        "tarball": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.1.tgz"
+      },
+      "integrity": "sha512-XsHcmYG2AcqnvTqrOXXWcMrhquEIlqucizuDH1MV/qMRW+DndpBCMvNeTRXOxqmG1H5j89M/+I0/34Zdd+zDcQ==",
+      "shasum": "ccccb09c727b7f4b1cfdbc232d45969f9c2407a2",
+      "published": "2026-10-12T21:02:48.671Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@radix-ui/react-label": {
+      "name": "@radix-ui/react-label",
+      "section": "dependencies",
+      "declared": "^2.1.17",
+      "resolved": "2.1.17",
+      "locked": "2.1.17",
+      "registryLatest": "2.1.17",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Accessible label primitive behind components/ui/label.tsx.",
+      "docs": [
+        {
+          "url": "https://www.radix-ui.com/primitives/docs/components/label",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@radix-ui%2Freact-label",
+        "versionMetadata": "https://registry.npmjs.org/@radix-ui%2Freact-label/2.1.17",
+        "tarball": "https://registry.npmjs.org/@radix-ui/react-label/-/react-label-2.1.17.tgz"
+      },
+      "integrity": "sha512-xmj7MN/drx1oUAXkfiFIvyDmGNUIN/omGobvA5oAoNqu9zO2MkISYGZOkBcqSzs/UZXXwV+/3ACRE7q7mGcmkA==",
+      "shasum": "d265df1535cff95b935fd2866aa40445d04d4857",
+      "published": "2026-10-12T00:47:55.314Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@radix-ui/react-select": {
+      "name": "@radix-ui/react-select",
+      "section": "dependencies",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "locked": "2.4.1",
+      "registryLatest": "2.4.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Select primitive behind components/ui/select.tsx.",
+      "docs": [
+        {
+          "url": "https://www.radix-ui.com/primitives/docs/components/select",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@radix-ui%2Freact-select",
+        "versionMetadata": "https://registry.npmjs.org/@radix-ui%2Freact-select/2.4.1",
+        "tarball": "https://registry.npmjs.org/@radix-ui/react-select/-/react-select-2.4.1.tgz"
+      },
+      "integrity": "sha512-888ZwW0Md6GyptuqYABRX9nLKgoYfcooCyBBvVaX5Jp3e+8Jp2i4Zo/Uy50Hm+Ysn2JfloQXstW4U36w8teVtg==",
+      "shasum": "738e6545a3d5eb2ea876cff21a3cf26aaafa4be3",
+      "published": "2026-10-12T21:05:03.852Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@radix-ui/react-separator": {
+      "name": "@radix-ui/react-separator",
+      "section": "dependencies",
+      "declared": "^1.2.0",
+      "resolved": "1.2.0",
+      "locked": "1.2.0",
+      "registryLatest": "1.2.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Separator primitive behind components/ui/separator.tsx.",
+      "docs": [
+        {
+          "url": "https://www.radix-ui.com/primitives/docs/components/separator",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@radix-ui%2Freact-separator",
+        "versionMetadata": "https://registry.npmjs.org/@radix-ui%2Freact-separator/1.2.0",
+        "tarball": "https://registry.npmjs.org/@radix-ui/react-separator/-/react-separator-1.2.0.tgz"
+      },
+      "integrity": "sha512-1jUAap0wZEqVP05Ou7kJgRxe/W+Qftng+rUNWGa0qkKbv9r5pWTG3E7a3ELKo2eJoHKMECnzuYrZpSyO1YgcYQ==",
+      "shasum": "80d3c20ae4913de75764faac461c1049c2c4cf0e",
+      "published": "2026-10-12T00:49:14.484Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@radix-ui/react-slot": {
+      "name": "@radix-ui/react-slot",
+      "section": "dependencies",
+      "declared": "^1.5.0",
+      "resolved": "1.5.0",
+      "locked": "1.5.0",
+      "registryLatest": "1.5.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "asChild slot used by Button and other primitives.",
+      "docs": [
+        {
+          "url": "https://www.radix-ui.com/primitives/docs/utilities/slot",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@radix-ui%2Freact-slot",
+        "versionMetadata": "https://registry.npmjs.org/@radix-ui%2Freact-slot/1.5.0",
+        "tarball": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.0.tgz"
+      },
+      "integrity": "sha512-tyYd9ddPXAysAbdbD9eYxgwpCSv6f3PncqVSNKQFSR5lcJVLz3cb/pANDoYrLiHBpXv7skortyUgGUWsYuPPFQ==",
+      "shasum": "b105cfe8c4635fe8810ac9cb899f737da14a7150",
+      "published": "2026-10-12T00:48:46.238Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@sentry/nextjs": {
+      "name": "@sentry/nextjs",
+      "section": "dependencies",
+      "declared": "^11.20.0",
+      "resolved": "11.20.0",
+      "locked": "11.20.0",
+      "registryLatest": "11.20.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Optional error/performance reporting for server, client and edge runtimes.",
+      "docs": [
+        {
+          "url": "https://docs.sentry.io/platforms/javascript/guides/nextjs/",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@sentry%2Fnextjs",
+        "versionMetadata": "https://registry.npmjs.org/@sentry%2Fnextjs/11.20.0",
+        "tarball": "https://registry.npmjs.org/@sentry/nextjs/-/nextjs-11.20.0.tgz"
+      },
+      "integrity": "sha512-Uq1omKxj9MSdGiJMdRRIEcrhNBgeUuw6O8enCGmgPuzk9V0rPM33AspLHEA3g/y1KoZprtoSB6zp88lUKZZwXQ==",
+      "shasum": "266aa69058943aad7b81a130a3791ba34c7b5ccc",
+      "published": "2026-11-27T17:08:55.409Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@t3-oss/env-nextjs": {
+      "name": "@t3-oss/env-nextjs",
+      "section": "dependencies",
+      "declared": "^0.13.11",
+      "resolved": "0.13.11",
+      "locked": "0.13.11",
+      "registryLatest": "0.13.11",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Typed env contract in src/lib/env.ts (server/client split, fail-fast).",
+      "docs": [
+        {
+          "url": "https://env.t3.gg/docs/nextjs",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@t3-oss%2Fenv-nextjs",
+        "versionMetadata": "https://registry.npmjs.org/@t3-oss%2Fenv-nextjs/0.13.11",
+        "tarball": "https://registry.npmjs.org/@t3-oss/env-nextjs/-/env-nextjs-0.13.11.tgz"
+      },
+      "integrity": "sha512-NC+3j7YWgpzdFu1t5y/8wqibTK0lm5RS4bjXA1n8uwik3wIR4iZM4Fa+U2BaMa5k3Qk8RZiYhoAIX0WogmGkzg==",
+      "shasum": "900ce47a3395118f286b740165a0394965a67ba8",
+      "published": "2026-03-22T19:16:09.026Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@tanstack/react-query": {
+      "name": "@tanstack/react-query",
+      "section": "dependencies",
+      "declared": "^5.108.4",
+      "resolved": "5.108.4",
+      "locked": "5.108.4",
+      "registryLatest": "5.108.4",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Client-side server-state cache; optimised by the query-key factory.",
+      "docs": [
+        {
+          "url": "https://tanstack.com/query/latest/docs/framework/react/overview",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@tanstack%2Freact-query",
+        "versionMetadata": "https://registry.npmjs.org/@tanstack%2Freact-query/5.108.4",
+        "tarball": "https://registry.npmjs.org/@tanstack/react-query/-/react-query-5.108.4.tgz"
+      },
+      "integrity": "sha512-GlTa94kfEKTVsbzXe58rFA3GZ0ZE7N1aFtbZAfOS3XxMv8YNn4C+8rsz40LorHLazdm5PsqCroWaYAR+ZkMXMQ==",
+      "shasum": "345d86ef70f229cd47e725591ad3300dc134b10a",
+      "published": "2026-11-23T13:20:10.775Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "better-auth": {
+      "name": "better-auth",
+      "section": "dependencies",
+      "declared": "^1.7.28",
+      "resolved": "1.7.28",
+      "locked": "1.7.28",
+      "registryLatest": "1.7.28",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Authentication: sessions, credentials, social OAuth, Drizzle adapter.",
+      "docs": [
+        {
+          "url": "https://www.better-auth.com/docs",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://www.better-auth.com/docs/concepts/database",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://www.better-auth.com/docs/integrations/next",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/better-auth",
+        "versionMetadata": "https://registry.npmjs.org/better-auth/1.7.28",
+        "tarball": "https://registry.npmjs.org/better-auth/-/better-auth-1.7.28.tgz"
+      },
+      "integrity": "sha512-Ux3LBegiy6O8txablum7sGB4+6SXefOeEoiiHbs8Aj0bOmW6uPNgzLj8BTNZV1Ov10UmH7CFf0fvgqX9TUeIjQ==",
+      "shasum": "47d6c9d524421044e6e28fa35d6c43d0e13bd5dc",
+      "published": "2026-11-24T15:16:40.837Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "class-variance-authority": {
+      "name": "class-variance-authority",
+      "section": "dependencies",
+      "declared": "^0.7.1",
+      "resolved": "0.7.1",
+      "locked": "0.7.1",
+      "registryLatest": "0.7.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Variant API for shadcn/ui primitives.",
+      "docs": [
+        {
+          "url": "https://cva.style/docs",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/class-variance-authority",
+        "versionMetadata": "https://registry.npmjs.org/class-variance-authority/0.7.1",
+        "tarball": "https://registry.npmjs.org/class-variance-authority/-/class-variance-authority-0.7.1.tgz"
+      },
+      "integrity": "sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg==",
+      "shasum": "4008a798a0e4553a781a57ac5177c9fb5d043787",
+      "published": "2024-11-26T08:20:34.604Z",
+      "license": "Apache-2.0",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "clsx": {
+      "name": "clsx",
+      "section": "dependencies",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "locked": "2.1.1",
+      "registryLatest": "2.1.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Conditional class strings in cn().",
+      "docs": [
+        {
+          "url": "https://github.com/lukeed/clsx#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/clsx",
+        "versionMetadata": "https://registry.npmjs.org/clsx/2.1.1",
+        "tarball": "https://registry.npmjs.org/clsx/-/clsx-2.1.1.tgz"
+      },
+      "integrity": "sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==",
+      "shasum": "eed397c9fd8bd882bfb18deab7102049a2f32999",
+      "published": "2024-04-23T05:26:04.645Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=6"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "drizzle-orm": {
+      "name": "drizzle-orm",
+      "section": "dependencies",
+      "declared": "^0.45.4",
+      "resolved": "0.45.4",
+      "locked": "0.45.4",
+      "registryLatest": "0.45.4",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Type-safe SQL ORM; schema in src/db/schema, queries in repositories/services.",
+      "docs": [
+        {
+          "url": "https://orm.drizzle.team/docs/overview",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://orm.drizzle.team/docs/sql-schema-declaration",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/drizzle-orm",
+        "versionMetadata": "https://registry.npmjs.org/drizzle-orm/0.45.4",
+        "tarball": "https://registry.npmjs.org/drizzle-orm/-/drizzle-orm-0.45.4.tgz"
+      },
+      "integrity": "sha512-NiM1YZpJ2UxyeE67DpDDZ+Tsw4YLX3trSlkNT7Tm9eKoUNb1LvaAaQzXgYQsWs+AQ9TUmmwMmBOCXuqqxUWKKQ==",
+      "shasum": "0533fd69076b366f323f3ac1ffa1e4865ff41d0c",
+      "published": "2026-10-08T10:50:41.953Z",
+      "license": "Apache-2.0",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "lucide-react": {
+      "name": "lucide-react",
+      "section": "dependencies",
+      "declared": "^1.83.0",
+      "resolved": "1.83.0",
+      "locked": "1.83.0",
+      "registryLatest": "1.83.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Icon set used by UI primitives and navigation.",
+      "docs": [
+        {
+          "url": "https://lucide.dev/guide/packages/lucide-react",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/lucide-react",
+        "versionMetadata": "https://registry.npmjs.org/lucide-react/1.83.0",
+        "tarball": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.83.0.tgz"
+      },
+      "integrity": "sha512-bYosQeQphbbNtdWT4DvY1/wlen2CcsZEQI/pMykcQ8twiu+T7m7cY7s8hOTJiMEAs3nUxCkeCxTe4ohczS5jhA==",
+      "shasum": "181478ce33079d44364a4e588e632e1d81ad703c",
+      "published": "2026-11-28T06:13:25.289Z",
+      "license": "ISC",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "next": {
+      "name": "next",
+      "section": "dependencies",
+      "declared": "15.5.29",
+      "resolved": "15.5.29",
+      "locked": "15.5.29",
+      "registryLatest": "16.4.6",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "App Router framework: routing, RSC, Server Actions, route handlers, next.config.ts.",
+      "docs": [
+        {
+          "url": "https://nextjs.org/docs/app",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/next",
+        "versionMetadata": "https://registry.npmjs.org/next/15.5.29",
+        "tarball": "https://registry.npmjs.org/next/-/next-15.5.29.tgz"
+      },
+      "integrity": "sha512-93AMszTCdi9Az7fD5VzcWy46SHCdQF45+i53K0LpDc4dDXCwB9P1SxP1wBYZKW6dF3HJnz41jyEni1vmgCluiw==",
+      "shasum": "31402911d6b70759068731cb9579b55f818a0dcb",
+      "published": "2026-11-03T18:36:52.834Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^18.18.0 || ^19.8.0 || >= 20.0.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "next-themes": {
+      "name": "next-themes",
+      "section": "dependencies",
+      "declared": "^0.4.6",
+      "resolved": "0.4.6",
+      "locked": "0.4.6",
+      "registryLatest": "0.4.6",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Dark/light/system theme provider and toggle.",
+      "docs": [
+        {
+          "url": "https://github.com/pacocoursey/next-themes#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/next-themes",
+        "versionMetadata": "https://registry.npmjs.org/next-themes/0.4.6",
+        "tarball": "https://registry.npmjs.org/next-themes/-/next-themes-0.4.6.tgz"
+      },
+      "integrity": "sha512-pZvgD5L0IEvX5/9GWyHMf3m8BKiVQwsCMHfoFosXtXBMnaS0ZnIJ9ST4b4NqLVKDEm8QBxoNNGNaBv2JNF6XNA==",
+      "shasum": "8d7e92d03b8fea6582892a50a928c9b23502e8b6",
+      "published": "2025-03-11T21:02:05.882Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "postgres": {
+      "name": "postgres",
+      "section": "dependencies",
+      "declared": "^4.1.1",
+      "resolved": "4.1.1",
+      "locked": "4.1.1",
+      "registryLatest": "4.1.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "postgres.js driver used by src/db (drizzle-orm/postgres-js).",
+      "docs": [
+        {
+          "url": "https://github.com/porsager/postgres#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/postgres",
+        "versionMetadata": "https://registry.npmjs.org/postgres/4.1.1",
+        "tarball": "https://registry.npmjs.org/postgres/-/postgres-4.1.1.tgz"
+      },
+      "integrity": "sha512-1kJDojqNZC+iTHHXh6eif0J98LUtyLAePe/qkW1GK35eh2JixlsAiIKq3FGI+xqI+SUGTNodzf7TScVeIIyUug==",
+      "shasum": "19f4b317d6fb7aac1ed4a9f7550957ddadee65da",
+      "published": "2026-11-11T09:58:48.635Z",
+      "license": "Unlicense",
+      "engines": {
+        "node": ">=18"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "react": {
+      "name": "react",
+      "section": "dependencies",
+      "declared": "^19.3.1",
+      "resolved": "19.3.1",
+      "locked": "19.3.1",
+      "registryLatest": "19.3.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "UI runtime; RSC-compatible version pinned to Next 15.5.x's peer range.",
+      "docs": [
+        {
+          "url": "https://react.dev/",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://react.dev/reference/rsc/server-components",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/react",
+        "versionMetadata": "https://registry.npmjs.org/react/19.3.1",
+        "tarball": "https://registry.npmjs.org/react/-/react-19.3.1.tgz"
+      },
+      "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+      "shasum": "26e9523fc36ea06be5050ebb780249a133260ad7",
+      "published": "2026-10-14T16:47:15.290Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=0.10.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "react-dom": {
+      "name": "react-dom",
+      "section": "dependencies",
+      "declared": "^19.3.1",
+      "resolved": "19.3.1",
+      "locked": "19.3.1",
+      "registryLatest": "19.3.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "DOM renderer, must match react exactly.",
+      "docs": [
+        {
+          "url": "https://react.dev/",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/react-dom",
+        "versionMetadata": "https://registry.npmjs.org/react-dom/19.3.1",
+        "tarball": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz"
+      },
+      "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
+      "shasum": "b384c53cfcbe9c2a5d09d863b98455de9d68afe2",
+      "published": "2026-10-14T16:49:10.081Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "react-hook-form": {
+      "name": "react-hook-form",
+      "section": "dependencies",
+      "declared": "^7.92.0",
+      "resolved": "7.92.0",
+      "locked": "7.92.0",
+      "registryLatest": "7.92.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Form state and validation wired to Zod through @hookform/resolvers.",
+      "docs": [
+        {
+          "url": "https://react-hook-form.com/docs/useform",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://react-hook-form.com/docs/useformstate",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/react-hook-form",
+        "versionMetadata": "https://registry.npmjs.org/react-hook-form/7.92.0",
+        "tarball": "https://registry.npmjs.org/react-hook-form/-/react-hook-form-7.92.0.tgz"
+      },
+      "integrity": "sha512-O5ILyY5fYHN7N13Pfxpe55KboyNFsJdM03BHpshQkClJd8raugiAUGY7VjifITrfhVxyx81ko25azXCoayhf1w==",
+      "shasum": "6d4ef30192906d7f2318ff57eef17e83e35b09f1",
+      "published": "2026-11-11T10:45:48.202Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=18.0.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "server-only": {
+      "name": "server-only",
+      "section": "dependencies",
+      "declared": "^0.0.1",
+      "resolved": "0.0.1",
+      "locked": "0.0.1",
+      "registryLatest": "0.0.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Guards server modules so client components cannot import them.",
+      "docs": [
+        {
+          "url": "https://registry.npmjs.org/server-only",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/server-only",
+        "versionMetadata": "https://registry.npmjs.org/server-only/0.0.1",
+        "tarball": "https://registry.npmjs.org/server-only/-/server-only-0.0.1.tgz"
+      },
+      "integrity": "sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA==",
+      "shasum": "0f366bb6afb618c37c9255a314535dc412cd1c9e",
+      "published": "2022-09-03T01:07:26.139Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "sonner": {
+      "name": "sonner",
+      "section": "dependencies",
+      "declared": "^2.0.8",
+      "resolved": "2.0.8",
+      "locked": "2.0.8",
+      "registryLatest": "2.0.8",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Toast notifications (Toaster mounted in the root layout).",
+      "docs": [
+        {
+          "url": "https://sonner.emilkowal.ski/",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/sonner",
+        "versionMetadata": "https://registry.npmjs.org/sonner/2.0.8",
+        "tarball": "https://registry.npmjs.org/sonner/-/sonner-2.0.8.tgz"
+      },
+      "integrity": "sha512-UM/ByIoFra8yzV75n1o0Puu0bw5U/9UNnDacrJNspekBewIfsQ3D6ez1nvlWpt7aTsO6rujQtifBpycwIivqlg==",
+      "shasum": "dbfa02bb4eb0924616800a4594e9a455a9a195ac",
+      "published": "2026-08-09T08:46:10.174Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "stripe": {
+      "name": "stripe",
+      "section": "dependencies",
+      "declared": "^23.2.0",
+      "resolved": "23.2.0",
+      "locked": "23.2.0",
+      "registryLatest": "23.2.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Billing SDK: checkout sessions, customer portal, webhook signature verification.",
+      "docs": [
+        {
+          "url": "https://docs.stripe.com/api",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://docs.stripe.com/webhooks/signature",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://docs.stripe.com/billing/subscriptions/build-subscriptions",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/stripe",
+        "versionMetadata": "https://registry.npmjs.org/stripe/23.2.0",
+        "tarball": "https://registry.npmjs.org/stripe/-/stripe-23.2.0.tgz"
+      },
+      "integrity": "sha512-0W0J4yA9qFO2rnF61v8Y62OiO2SmAR+Cv04VJaFUMpCxiq8lG5bxEYbeSMSpMDR9ofFZGd+Z/iUIgSFbOolmUw==",
+      "shasum": "886c3833d9287940dd7ddb0b2e5c84426c9455e9",
+      "published": "2026-11-19T03:55:06.993Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=20"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "tailwind-merge": {
+      "name": "tailwind-merge",
+      "section": "dependencies",
+      "declared": "^3.7.1",
+      "resolved": "3.7.1",
+      "locked": "3.7.1",
+      "registryLatest": "3.7.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Conflict-free class merging in cn() (src/lib/utils.ts).",
+      "docs": [
+        {
+          "url": "https://github.com/dcastil/tailwind-merge#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/tailwind-merge",
+        "versionMetadata": "https://registry.npmjs.org/tailwind-merge/3.7.1",
+        "tarball": "https://registry.npmjs.org/tailwind-merge/-/tailwind-merge-3.7.1.tgz"
+      },
+      "integrity": "sha512-v7y4BV4FUlO8exj/4M5UXKeoowDiuugVUg3tkMNIyOUCOHy5xp8+5aWQeXCtZ2491sUV1YPsVeM9EveZ6/xuZQ==",
+      "shasum": "9991f80b90d80306ca17ff89eb655b8e773192e2",
+      "published": "2026-11-19T23:08:45.734Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "zod": {
+      "name": "zod",
+      "section": "dependencies",
+      "declared": "^4.6.7",
+      "resolved": "4.6.7",
+      "locked": "4.6.7",
+      "registryLatest": "4.6.7",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Runtime validation for forms, Server Actions, env and route-handler payloads.",
+      "docs": [
+        {
+          "url": "https://zod.dev/",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://zod.dev/api",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/zod",
+        "versionMetadata": "https://registry.npmjs.org/zod/4.6.7",
+        "tarball": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz"
+      },
+      "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==",
+      "shasum": "e806cf64a7f4e37635ce9f2f52c04c3766f75e5b",
+      "published": "2026-10-12T16:29:37.778Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@commitlint/cli": {
+      "name": "@commitlint/cli",
+      "section": "devDependencies",
+      "declared": "^21.3.0",
+      "resolved": "21.3.0",
+      "locked": "21.3.0",
+      "registryLatest": "21.3.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Enforces Conventional Commits in the commit-msg hook.",
+      "docs": [
+        {
+          "url": "https://commitlint.js.org/reference/configuration.html",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://commitlint.js.org/guides/local-setup.html",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@commitlint%2Fcli",
+        "versionMetadata": "https://registry.npmjs.org/@commitlint%2Fcli/21.3.0",
+        "tarball": "https://registry.npmjs.org/@commitlint/cli/-/cli-21.3.0.tgz"
+      },
+      "integrity": "sha512-64hJOwbVJJHG22QtHtJyyvksh9cvNN8fS6LhazEayjaR0vY20uug9RL5wMqyA7FV5sqfXC5PunyPMsxHqATRPA==",
+      "shasum": "4808f4856960c0a3e6d457aafdf3e55404728c45",
+      "published": "2026-11-28T12:19:56.010Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=22.12.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@commitlint/config-conventional": {
+      "name": "@commitlint/config-conventional",
+      "section": "devDependencies",
+      "declared": "^21.3.0",
+      "resolved": "21.3.0",
+      "locked": "21.3.0",
+      "registryLatest": "21.3.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Conventional Commits rule set for commitlint.config.ts.",
+      "docs": [
+        {
+          "url": "https://commitlint.js.org/reference/rules.html",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@commitlint%2Fconfig-conventional",
+        "versionMetadata": "https://registry.npmjs.org/@commitlint%2Fconfig-conventional/21.3.0",
+        "tarball": "https://registry.npmjs.org/@commitlint/config-conventional/-/config-conventional-21.3.0.tgz"
+      },
+      "integrity": "sha512-jWTouDSbhDqlJyJCN3RW0v7nxhU28MsUb5Gsrp8An6W4Xqa3GkrvjMdRbnoVX7S8oVgHy12p8Pmq2r8PCPOQ7w==",
+      "shasum": "7bf2f83c8ddd0b0fbb054c43668d04afea03275a",
+      "published": "2026-11-28T12:20:25.262Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=22.12.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@commitlint/types": {
+      "name": "@commitlint/types",
+      "section": "devDependencies",
+      "declared": "^21.3.0",
+      "resolved": "21.3.0",
+      "locked": "21.3.0",
+      "registryLatest": "21.3.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Types for the commitlint config file (typed commitlint.config.ts).",
+      "docs": [
+        {
+          "url": "https://commitlint.js.org/reference/configuration.html",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@commitlint%2Ftypes",
+        "versionMetadata": "https://registry.npmjs.org/@commitlint%2Ftypes/21.3.0",
+        "tarball": "https://registry.npmjs.org/@commitlint/types/-/types-21.3.0.tgz"
+      },
+      "integrity": "sha512-3tg5Ea8vNvA1a1oBoyTcRXNJwVWZec9LBxud8XYmljNeYtya2ZToaGUyFlAfctiHIHDmf1Ijq5F8zXmnEY9r2w==",
+      "shasum": "185c02af740aa228e9091ff83b4f5100a1d7b42a",
+      "published": "2026-11-28T12:19:48.577Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=22.12.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@eslint/eslintrc": {
+      "name": "@eslint/eslintrc",
+      "section": "devDependencies",
+      "declared": "^3.3.7",
+      "resolved": "3.3.7",
+      "locked": "3.3.7",
+      "registryLatest": "3.3.7",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "FlatCompat bridge so eslint-config-next (eslintrc-era) works under flat config.",
+      "docs": [
+        {
+          "url": "https://eslint.org/docs/latest/use/configure/migration-guide",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@eslint%2Feslintrc",
+        "versionMetadata": "https://registry.npmjs.org/@eslint%2Feslintrc/3.3.7",
+        "tarball": "https://registry.npmjs.org/@eslint/eslintrc/-/eslintrc-3.3.7.tgz"
+      },
+      "integrity": "sha512-F42g89Qd5oAWtp0k0nnSrjziAKza7w8SVT4mStc18LZMaRb4J1HQAHLCalEtDCxrTuksx7NU9qsmeLwpOfPqWw==",
+      "shasum": "76d3dedec4a30ea32df797bf8a0085c1311b7316",
+      "published": "2026-09-01T13:42:47.191Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@eslint/js": {
+      "name": "@eslint/js",
+      "section": "devDependencies",
+      "declared": "^9.39.5",
+      "resolved": "9.39.5",
+      "locked": "9.39.5",
+      "registryLatest": "10.0.1",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "Base recommended rules for the flat config in eslint.config.mjs.",
+      "docs": [
+        {
+          "url": "https://eslint.org/docs/latest/use/configure/configuration-files",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@eslint%2Fjs",
+        "versionMetadata": "https://registry.npmjs.org/@eslint%2Fjs/9.39.5",
+        "tarball": "https://registry.npmjs.org/@eslint/js/-/js-9.39.5.tgz"
+      },
+      "integrity": "sha512-QywQuszQh77pIXCsq998c8hbhSTI/azTty1Z6N53dmAudKHhy573j3yvRLsX2BSp8YpLtoCEG8E9DJe+8zUh4A==",
+      "shasum": "6f2fbcff75500d229d535e0a949ae13472c84787",
+      "published": "2026-07-10T20:16:17.272Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@next/bundle-analyzer": {
+      "name": "@next/bundle-analyzer",
+      "section": "devDependencies",
+      "declared": "^15.5.29",
+      "resolved": "15.5.29",
+      "locked": "15.5.29",
+      "registryLatest": "16.4.6",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "ANALYZE=true next build bundle report.",
+      "docs": [
+        {
+          "url": "https://nextjs.org/docs/app/guides/package-bundling",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@next%2Fbundle-analyzer",
+        "versionMetadata": "https://registry.npmjs.org/@next%2Fbundle-analyzer/15.5.29",
+        "tarball": "https://registry.npmjs.org/@next/bundle-analyzer/-/bundle-analyzer-15.5.29.tgz"
+      },
+      "integrity": "sha512-DeAHGxgoIfNE8B7RcLNQ91ObB+Pzb+ZMmTXzqltzZnjbE1hJ1sSyZWq3zKXQr9sYN72xKU4njGaCKsque8rd5Q==",
+      "shasum": "349d9b4c8933fa4cae17b83a0479dd2f33cbc399",
+      "published": "2026-11-03T18:20:10.387Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@playwright/test": {
+      "name": "@playwright/test",
+      "section": "devDependencies",
+      "declared": "^1.65.1",
+      "resolved": "1.65.1",
+      "locked": "1.65.1",
+      "registryLatest": "1.65.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "End-to-end browser tests and playwright.config.ts.",
+      "docs": [
+        {
+          "url": "https://playwright.dev/docs/test-configuration",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://playwright.dev/docs/intro",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@playwright%2Ftest",
+        "versionMetadata": "https://registry.npmjs.org/@playwright%2Ftest/1.65.1",
+        "tarball": "https://registry.npmjs.org/@playwright/test/-/test-1.65.1.tgz"
+      },
+      "integrity": "sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==",
+      "shasum": "822b1ee23f210bde543297d31993e912be8a3bbc",
+      "published": "2026-11-13T21:12:37.610Z",
+      "license": "Apache-2.0",
+      "engines": {
+        "node": ">=20"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@storybook/addon-a11y": {
+      "name": "@storybook/addon-a11y",
+      "section": "devDependencies",
+      "declared": "^10.6.9",
+      "resolved": "10.6.9",
+      "locked": "10.6.9",
+      "registryLatest": "10.6.9",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Accessibility panel for component stories.",
+      "docs": [
+        {
+          "url": "https://storybook.js.org/addons/@storybook/addon-a11y",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@storybook%2Faddon-a11y",
+        "versionMetadata": "https://registry.npmjs.org/@storybook%2Faddon-a11y/10.6.9",
+        "tarball": "https://registry.npmjs.org/@storybook/addon-a11y/-/addon-a11y-10.6.9.tgz"
+      },
+      "integrity": "sha512-z+nQJ0yCIRovchelyzE5I1ReujJ0FdTcA3eMyzB7zM+zZbUc3OO6NqDMdyYNhybocNbhVH5+wa2Jd470HeOnvQ==",
+      "shasum": "22511406a603ba03959c1286cec3675a19dbc39d",
+      "published": "2026-11-25T07:41:49.988Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@storybook/addon-themes": {
+      "name": "@storybook/addon-themes",
+      "section": "devDependencies",
+      "declared": "^10.6.9",
+      "resolved": "10.6.9",
+      "locked": "10.6.9",
+      "registryLatest": "10.6.9",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Theme switching addon used by the Tailwind/dark-mode stories.",
+      "docs": [
+        {
+          "url": "https://storybook.js.org/addons/@storybook/addon-themes",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@storybook%2Faddon-themes",
+        "versionMetadata": "https://registry.npmjs.org/@storybook%2Faddon-themes/10.6.9",
+        "tarball": "https://registry.npmjs.org/@storybook/addon-themes/-/addon-themes-10.6.9.tgz"
+      },
+      "integrity": "sha512-U0WbLiPFHtPtVxS1vopaDRV8cy3vd/zIeyb46Wgxd8620xV+E8mnIxHkWP4rkl4dCs0qKibV8VaWcfII2dQsmw==",
+      "shasum": "052e1c61562e879200ce1faf3d8295f506c0bac1",
+      "published": "2026-11-25T07:42:46.299Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@storybook/nextjs": {
+      "name": "@storybook/nextjs",
+      "section": "devDependencies",
+      "declared": "^10.6.9",
+      "resolved": "10.6.9",
+      "locked": "10.6.9",
+      "registryLatest": "10.6.9",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Next.js framework integration for Storybook.",
+      "docs": [
+        {
+          "url": "https://storybook.js.org/docs/get-started/frameworks/nextjs",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@storybook%2Fnextjs",
+        "versionMetadata": "https://registry.npmjs.org/@storybook%2Fnextjs/10.6.9",
+        "tarball": "https://registry.npmjs.org/@storybook/nextjs/-/nextjs-10.6.9.tgz"
+      },
+      "integrity": "sha512-1QY04u0st16AB+xSe/zpEyBVqTXVvp6SPVuKAyt61O80azni3jt5dClSWyxP1Dpz9+ig4braULRC3FXSRdBx7w==",
+      "shasum": "622b5c7537a7b3149d14cbb479b44297a0b67662",
+      "published": "2026-11-25T07:42:27.357Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@tanstack/react-query-devtools": {
+      "name": "@tanstack/react-query-devtools",
+      "section": "devDependencies",
+      "declared": "^5.108.4",
+      "resolved": "5.108.4",
+      "locked": "5.108.4",
+      "registryLatest": "5.108.4",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Dev-only Query devtools rendered by the QueryClient provider.",
+      "docs": [
+        {
+          "url": "https://tanstack.com/query/latest/docs/framework/react/devtools",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@tanstack%2Freact-query-devtools",
+        "versionMetadata": "https://registry.npmjs.org/@tanstack%2Freact-query-devtools/5.108.4",
+        "tarball": "https://registry.npmjs.org/@tanstack/react-query-devtools/-/react-query-devtools-5.108.4.tgz"
+      },
+      "integrity": "sha512-1JAqJUAot32ZL4b7bkDdhF94q6PTO3vLBikwqYjNt3Ou4bOrWSt/RxFJTk9ku8z4aBQYzQxPYGncmx8PBfq9og==",
+      "shasum": "a54b1487b77ed5854f25a877413f14b704ef8b91",
+      "published": "2026-11-23T13:19:14.638Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@testing-library/dom": {
+      "name": "@testing-library/dom",
+      "section": "devDependencies",
+      "declared": "^10.4.2",
+      "resolved": "10.4.2",
+      "locked": "10.4.2",
+      "registryLatest": "10.4.2",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Peer of @testing-library/react (queries/events).",
+      "docs": [
+        {
+          "url": "https://testing-library.com/docs/dom-testing-library/intro/",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@testing-library%2Fdom",
+        "versionMetadata": "https://registry.npmjs.org/@testing-library%2Fdom/10.4.2",
+        "tarball": "https://registry.npmjs.org/@testing-library/dom/-/dom-10.4.2.tgz"
+      },
+      "integrity": "sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==",
+      "shasum": "e996827c4e5e1f13589527293b4b3958de2f709f",
+      "published": "2026-09-13T18:08:36.116Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=18"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@testing-library/jest-dom": {
+      "name": "@testing-library/jest-dom",
+      "section": "devDependencies",
+      "declared": "^8.0.0",
+      "resolved": "8.0.0",
+      "locked": "8.0.0",
+      "registryLatest": "8.0.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "DOM matchers (toBeInTheDocument, toHaveAccessibleName) in tests/setup.ts.",
+      "docs": [
+        {
+          "url": "https://github.com/testing-library/jest-dom#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@testing-library%2Fjest-dom",
+        "versionMetadata": "https://registry.npmjs.org/@testing-library%2Fjest-dom/8.0.0",
+        "tarball": "https://registry.npmjs.org/@testing-library/jest-dom/-/jest-dom-8.0.0.tgz"
+      },
+      "integrity": "sha512-Nu45KEeFgP/ydCMipnisMblq6YHViqEFi3fKN0a40s+zdKDDD7vEPCEavS0i7i4RxmclcEIL8q2o42pu+WgNgg==",
+      "shasum": "370406930d79f4627812edccc376a03caf63afdb",
+      "published": "2026-11-19T03:09:34.583Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=22",
+        "npm": ">=6",
+        "yarn": ">=1"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@testing-library/react": {
+      "name": "@testing-library/react",
+      "section": "devDependencies",
+      "declared": "^16.3.3",
+      "resolved": "16.3.3",
+      "locked": "16.3.3",
+      "registryLatest": "16.3.3",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Component rendering/assertions in unit tests.",
+      "docs": [
+        {
+          "url": "https://testing-library.com/docs/react-testing-library/intro/",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@testing-library%2Freact",
+        "versionMetadata": "https://registry.npmjs.org/@testing-library%2Freact/16.3.3",
+        "tarball": "https://registry.npmjs.org/@testing-library/react/-/react-16.3.3.tgz"
+      },
+      "integrity": "sha512-Uo193NgQbPMz6lrrhtRQQFcMC6Re/ELLFbbuVL30WDlZxlpZf9/lMHTAVxPRLw1q1iu9OJmR1c2BLiENRstdBg==",
+      "shasum": "426907e7716f37038dab8aa69d8f0459f9ec24b2",
+      "published": "2026-08-27T17:41:18.735Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=18"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@testing-library/user-event": {
+      "name": "@testing-library/user-event",
+      "section": "devDependencies",
+      "declared": "^14.6.13",
+      "resolved": "14.6.13",
+      "locked": "14.6.13",
+      "registryLatest": "14.6.13",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Realistic user interaction in component tests (typing, keyboard, clicks).",
+      "docs": [
+        {
+          "url": "https://testing-library.com/docs/user-event/intro",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@testing-library%2Fuser-event",
+        "versionMetadata": "https://registry.npmjs.org/@testing-library%2Fuser-event/14.6.13",
+        "tarball": "https://registry.npmjs.org/@testing-library/user-event/-/user-event-14.6.13.tgz"
+      },
+      "integrity": "sha512-2LVZGptuB5un1Cu/u31o9adkCwbsUTMp4B4p04xupI7uobvTIpgKidSdShqZiReo/mQmvR9xjgdgTgge4oAbYA==",
+      "shasum": "00a33d2a57730090336f0d7cbd11aa72968c2a5a",
+      "published": "2026-11-18T23:59:54.641Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=12",
+        "npm": ">=6"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@types/node": {
+      "name": "@types/node",
+      "section": "devDependencies",
+      "declared": "^26.6.11",
+      "resolved": "26.6.11",
+      "locked": "26.6.11",
+      "registryLatest": "26.6.11",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Node.js type definitions; major version should track engines.node.",
+      "docs": [
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@types%2Fnode",
+        "versionMetadata": "https://registry.npmjs.org/@types%2Fnode/26.6.11",
+        "tarball": "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz"
+      },
+      "integrity": "sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==",
+      "shasum": "17799a1ddc1edfc99222a906a0952b3c9be8794a",
+      "published": "2026-11-26T00:49:59.710Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@types/react": {
+      "name": "@types/react",
+      "section": "devDependencies",
+      "declared": "^19.3.3",
+      "resolved": "19.3.3",
+      "locked": "19.3.3",
+      "registryLatest": "19.3.3",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "React type definitions, must match react 19.",
+      "docs": [
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@types%2Freact",
+        "versionMetadata": "https://registry.npmjs.org/@types%2Freact/19.3.3",
+        "tarball": "https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz"
+      },
+      "integrity": "sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==",
+      "shasum": "eba04bdeb1862d66507c2b49ee23ab71d554cb04",
+      "published": "2026-11-25T14:37:51.670Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@types/react-dom": {
+      "name": "@types/react-dom",
+      "section": "devDependencies",
+      "declared": "^19.3.0",
+      "resolved": "19.3.0",
+      "locked": "19.3.0",
+      "registryLatest": "19.3.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "React DOM type definitions, must match react-dom 19.",
+      "docs": [
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@types%2Freact-dom",
+        "versionMetadata": "https://registry.npmjs.org/@types%2Freact-dom/19.3.0",
+        "tarball": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz"
+      },
+      "integrity": "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==",
+      "shasum": "90294a9266efd928a5266f2110d60d5dba5015d2",
+      "published": "2026-09-09T18:07:51.886Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "@vitejs/plugin-react": {
+      "name": "@vitejs/plugin-react",
+      "section": "devDependencies",
+      "declared": "^5.2.0",
+      "resolved": "5.2.0",
+      "locked": "5.2.0",
+      "registryLatest": "6.3.0",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "React JSX transform for Vitest/RTL component tests.",
+      "docs": [
+        {
+          "url": "https://github.com/vitejs/vite-plugin-react#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@vitejs%2Fplugin-react",
+        "versionMetadata": "https://registry.npmjs.org/@vitejs%2Fplugin-react/5.2.0",
+        "tarball": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-5.2.0.tgz"
+      },
+      "integrity": "sha512-YmKkfhOAi3wsB1PhJq5Scj3GXMn3WvtQ/JC0xoopuHoXSdmtdStOpFrYaT1kie2YgFBcIe64ROzMYRjCrYOdYw==",
+      "shasum": "108bd0f566f288ce3566982df4eff137ded7b15f",
+      "published": "2026-03-12T14:27:45.817Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "@vitest/coverage-v8": {
+      "name": "@vitest/coverage-v8",
+      "section": "devDependencies",
+      "declared": "^3.2.7",
+      "resolved": "3.2.7",
+      "locked": "3.2.7",
+      "registryLatest": "5.1.2",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "v8 coverage provider, version-locked to vitest.",
+      "docs": [
+        {
+          "url": "https://vitest.dev/guide/coverage",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/@vitest%2Fcoverage-v8",
+        "versionMetadata": "https://registry.npmjs.org/@vitest%2Fcoverage-v8/3.2.7",
+        "tarball": "https://registry.npmjs.org/@vitest/coverage-v8/-/coverage-v8-3.2.7.tgz"
+      },
+      "integrity": "sha512-NEGWJS2XNu2PfRLQwOO3CTKj1tTETxNBdk454vDxVBhxJYhPaA/eS0nAI0c+1El1P7a60z8+i+ZrQoGESweGKg==",
+      "shasum": "2e9ce1103445c237aaa420a7f0058125fe4a7854",
+      "published": "2026-07-06T06:36:08.920Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "autoprefixer": {
+      "name": "autoprefixer",
+      "section": "devDependencies",
+      "declared": "^10.7.1",
+      "resolved": "10.7.1",
+      "locked": "10.7.1",
+      "registryLatest": "10.7.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Vendor prefixing in postcss.config.mjs.",
+      "docs": [
+        {
+          "url": "https://github.com/postcss/autoprefixer#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/autoprefixer",
+        "versionMetadata": "https://registry.npmjs.org/autoprefixer/10.7.1",
+        "tarball": "https://registry.npmjs.org/autoprefixer/-/autoprefixer-10.7.1.tgz"
+      },
+      "integrity": "sha512-31gytPEDUG/d6BMWYKP32EyyLmA0fxcR1sRuLsaOXrxq4qNVFcRLx9SUuWRqqoNzpynlxcyDHvCuOMjnWNJ9mQ==",
+      "shasum": "8ff07e1c11b7d34dc58e1e62fabc9afa90654d25",
+      "published": "2026-11-27T23:09:50.477Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^10 || ^12 || >=14"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "dotenv": {
+      "name": "dotenv",
+      "section": "devDependencies",
+      "declared": "^18.0.10",
+      "resolved": "18.0.10",
+      "locked": "18.0.10",
+      "registryLatest": "18.0.10",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Loads .env in standalone scripts (drizzle.config.ts, seed, scripts).",
+      "docs": [
+        {
+          "url": "https://github.com/motdotla/dotenv#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/dotenv",
+        "versionMetadata": "https://registry.npmjs.org/dotenv/18.0.10",
+        "tarball": "https://registry.npmjs.org/dotenv/-/dotenv-18.0.10.tgz"
+      },
+      "integrity": "sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==",
+      "shasum": "4171e67ba539a3d1513d7cbc51b8124e60714d28",
+      "published": "2026-11-09T00:53:33.379Z",
+      "license": "BSD-2-Clause",
+      "engines": {
+        "node": ">=12"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "drizzle-kit": {
+      "name": "drizzle-kit",
+      "section": "devDependencies",
+      "declared": "^0.31.11",
+      "resolved": "0.31.11",
+      "locked": "0.31.11",
+      "registryLatest": "0.31.11",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Migration generator/migrator driven by drizzle.config.ts.",
+      "docs": [
+        {
+          "url": "https://orm.drizzle.team/docs/kit-overview",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://orm.drizzle.team/docs/drizzle-config-file",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/drizzle-kit",
+        "versionMetadata": "https://registry.npmjs.org/drizzle-kit/0.31.11",
+        "tarball": "https://registry.npmjs.org/drizzle-kit/-/drizzle-kit-0.31.11.tgz"
+      },
+      "integrity": "sha512-YCYqxTLIB2OCqf6w9/Vef13baBVbwQIPcbT4Y56AfO6B9ajZhDhD8Jkveg/hJvT/iuMloKD/IYYkyMMNhr7Kqg==",
+      "shasum": "6188c577edd1495c23910c4903a23f898add9599",
+      "published": "2026-09-21T10:06:58.727Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "eslint": {
+      "name": "eslint",
+      "section": "devDependencies",
+      "declared": "^9.39.5",
+      "resolved": "9.39.5",
+      "locked": "9.39.5",
+      "registryLatest": "10.16.0",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "Linter; v9 is the newest major eslint-config-next 15.5.29 declares support for.",
+      "docs": [
+        {
+          "url": "https://eslint.org/docs/latest/use/configure/configuration-files",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://eslint.org/docs/latest/use/configure/migration-guide",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/eslint",
+        "versionMetadata": "https://registry.npmjs.org/eslint/9.39.5",
+        "tarball": "https://registry.npmjs.org/eslint/-/eslint-9.39.5.tgz"
+      },
+      "integrity": "sha512-DgZS62aPLXKlnxILS/AYCoRvHaZeXceIzlXPkkGGzJWSow1aEk0lbTlxUSlyjC8jcaKxAdOnTDz+o1JFSBsyjw==",
+      "shasum": "2a4e3c8b0f753196efae943c8ffaa8730fc6a3fa",
+      "published": "2026-07-10T20:41:47.507Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "eslint-config-next": {
+      "name": "eslint-config-next",
+      "section": "devDependencies",
+      "declared": "15.5.29",
+      "resolved": "15.5.29",
+      "locked": "15.5.29",
+      "registryLatest": "16.4.6",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "Next.js rule set, version-locked to the next version.",
+      "docs": [
+        {
+          "url": "https://nextjs.org/docs/app/api-reference/config/eslint",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/eslint-config-next",
+        "versionMetadata": "https://registry.npmjs.org/eslint-config-next/15.5.29",
+        "tarball": "https://registry.npmjs.org/eslint-config-next/-/eslint-config-next-15.5.29.tgz"
+      },
+      "integrity": "sha512-44lyVuWyyuYgLeuJvuHSMcvHsfC/JLae6C2xCdi6neWAxk94vKm5qGBFmTrGQavQ2JIL2Jrll16incpNlKOJbQ==",
+      "shasum": "4c49576d557ac7ffd719903a4ddc9087922c7ee1",
+      "published": "2026-11-03T18:22:10.066Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "eslint-config-prettier": {
+      "name": "eslint-config-prettier",
+      "section": "devDependencies",
+      "declared": "^10.1.9",
+      "resolved": "10.1.9",
+      "locked": "10.1.9",
+      "registryLatest": "10.1.9",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Disables stylistic rules that fight Prettier (last entry in eslint.config.mjs).",
+      "docs": [
+        {
+          "url": "https://github.com/prettier/eslint-config-prettier#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/eslint-config-prettier",
+        "versionMetadata": "https://registry.npmjs.org/eslint-config-prettier/10.1.9",
+        "tarball": "https://registry.npmjs.org/eslint-config-prettier/-/eslint-config-prettier-10.1.9.tgz"
+      },
+      "integrity": "sha512-JnOR0K4u67CWOiSS3vaduGlLUWS32lGiyglMIV6AyvK9DBRpS+QhR2ESKaUe2eWGRsdVmrxy77yaOk2hzDa4Bg==",
+      "shasum": "748a96b6537d6dae9580b29e26014c4fbe791faa",
+      "published": "2026-11-27T08:39:47.945Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "eslint-plugin-jsx-a11y": {
+      "name": "eslint-plugin-jsx-a11y",
+      "section": "devDependencies",
+      "declared": "^6.10.2",
+      "resolved": "6.10.2",
+      "locked": "6.10.2",
+      "registryLatest": "6.10.2",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Accessibility lint rules for components and stories.",
+      "docs": [
+        {
+          "url": "https://github.com/jsx-eslint/eslint-plugin-jsx-a11y#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/eslint-plugin-jsx-a11y",
+        "versionMetadata": "https://registry.npmjs.org/eslint-plugin-jsx-a11y/6.10.2",
+        "tarball": "https://registry.npmjs.org/eslint-plugin-jsx-a11y/-/eslint-plugin-jsx-a11y-6.10.2.tgz"
+      },
+      "integrity": "sha512-scB3nz4WmG75pV8+3eRUQOHZlNSUhFNq37xnpgRkCCELU3XMvXAxLk1eqWWyE22Ki4Q01Fnsw9BA3cJHDPgn2Q==",
+      "shasum": "d2812bb23bf1ab4665f1718ea442e8372e638483",
+      "published": "2024-10-26T04:45:18.067Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=4.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "globals": {
+      "name": "globals",
+      "section": "devDependencies",
+      "declared": "^17.14.0",
+      "resolved": "17.14.0",
+      "locked": "17.14.0",
+      "registryLatest": "17.14.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Browser/Node global sets for the ESLint flat config.",
+      "docs": [
+        {
+          "url": "https://github.com/sindresorhus/globals#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/globals",
+        "versionMetadata": "https://registry.npmjs.org/globals/17.14.0",
+        "tarball": "https://registry.npmjs.org/globals/-/globals-17.14.0.tgz"
+      },
+      "integrity": "sha512-UtdkTVyAJePQv0J2M9Xe4L0ruNSDV314XiIJsADI2Zf40bcdAonE/D/OhAU8AT99oij9mhLByb+NvA3QWZYgCg==",
+      "shasum": "5bbbe515622ba24229bd94d4a7c441740e1b50dd",
+      "published": "2026-11-01T11:01:01.622Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=18"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "husky": {
+      "name": "husky",
+      "section": "devDependencies",
+      "declared": "^9.1.7",
+      "resolved": "9.1.7",
+      "locked": "9.1.7",
+      "registryLatest": "9.1.7",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Git hooks (.husky/pre-commit, commit-msg, pre-push).",
+      "docs": [
+        {
+          "url": "https://typicode.github.io/husky/get-started.html",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://typicode.github.io/husky/how-to.html",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/husky",
+        "versionMetadata": "https://registry.npmjs.org/husky/9.1.7",
+        "tarball": "https://registry.npmjs.org/husky/-/husky-9.1.7.tgz"
+      },
+      "integrity": "sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==",
+      "shasum": "d46a38035d101b46a70456a850ff4201344c0b2d",
+      "published": "2024-11-18T15:28:26.026Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=18"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "jsdom": {
+      "name": "jsdom",
+      "section": "devDependencies",
+      "declared": "^31.0.1",
+      "resolved": "31.0.1",
+      "locked": "31.0.1",
+      "registryLatest": "31.0.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "DOM environment for component tests (vitest.config.ts environment: 'jsdom').",
+      "docs": [
+        {
+          "url": "https://github.com/jsdom/jsdom#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/jsdom",
+        "versionMetadata": "https://registry.npmjs.org/jsdom/31.0.1",
+        "tarball": "https://registry.npmjs.org/jsdom/-/jsdom-31.0.1.tgz"
+      },
+      "integrity": "sha512-CbhJL8ZQg3eKswxSZth4QO9tW0jPIhmR0vtSXQSbKSfWbwIT6hoRc17wdHIVTQ43KI0mdV5iTJr3281IDgVZ5g==",
+      "shasum": "2f543cea1a4fb30bc5e00ed2a3e37153f82eff33",
+      "published": "2026-11-13T06:36:48.104Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "knip": {
+      "name": "knip",
+      "section": "devDependencies",
+      "declared": "^6.49.0",
+      "resolved": "6.49.0",
+      "locked": "6.49.0",
+      "registryLatest": "6.49.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Unused file/export/dependency detection, configured in knip.json.",
+      "docs": [
+        {
+          "url": "https://knip.dev/overview/configuration",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/knip",
+        "versionMetadata": "https://registry.npmjs.org/knip/6.49.0",
+        "tarball": "https://registry.npmjs.org/knip/-/knip-6.49.0.tgz"
+      },
+      "integrity": "sha512-8Gf4R0xcJx1NdNKfr6gOGgSVBE1flB+KHPKPybDTKJ/hPtnswxyFE7Zpsk71kBvzAKReezakbe3DbQ0qAT4vzA==",
+      "shasum": "7de0f8a7f6557c3284e818cdac9454bab2b46b90",
+      "published": "2026-11-27T20:21:35.059Z",
+      "license": "ISC",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "lint-staged": {
+      "name": "lint-staged",
+      "section": "devDependencies",
+      "declared": "^17.6.3",
+      "resolved": "17.6.3",
+      "locked": "17.6.3",
+      "registryLatest": "17.6.3",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Runs Prettier/ESLint only on staged files from .lintstagedrc.json.",
+      "docs": [
+        {
+          "url": "https://github.com/lint-staged/lint-staged#readme",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/lint-staged/lint-staged#configuration",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/lint-staged",
+        "versionMetadata": "https://registry.npmjs.org/lint-staged/17.6.3",
+        "tarball": "https://registry.npmjs.org/lint-staged/-/lint-staged-17.6.3.tgz"
+      },
+      "integrity": "sha512-MuBskhLFmGK37UlEVMRS5GrMEE3lDZsnCuI9jF0zlxJ+sTSeNiTKaPcx3ewVmAHYXQmrQZapeVuC1RMpDARWsQ==",
+      "shasum": "60705d85fe36e7a404da1f7134a3f71105eea61f",
+      "published": "2026-11-28T07:44:05.628Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=22.22.1"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "msw": {
+      "name": "msw",
+      "section": "devDependencies",
+      "declared": "^3.0.8",
+      "resolved": "3.0.8",
+      "locked": "3.0.8",
+      "registryLatest": "3.0.8",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Network mocking for tests and Storybook (handlers in src/test/msw).",
+      "docs": [
+        {
+          "url": "https://mswjs.io/docs/",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://mswjs.io/docs/integrations/node",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/msw",
+        "versionMetadata": "https://registry.npmjs.org/msw/3.0.8",
+        "tarball": "https://registry.npmjs.org/msw/-/msw-3.0.8.tgz"
+      },
+      "integrity": "sha512-impdVoyKxfwDM1v9gr9wAsAPYbPgt+xv58pHduptDEA6pPERX8bNRqEyvv+7CWObpqVDUg2PWeitdvj7Xk22Fw==",
+      "shasum": "7cf279d46e7ecb44436cf1275bdbeada7df5ebb5",
+      "published": "2026-11-26T01:15:45.559Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=22.12.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "postcss": {
+      "name": "postcss",
+      "section": "devDependencies",
+      "declared": "^8.5.34",
+      "resolved": "8.5.34",
+      "locked": "8.5.34",
+      "registryLatest": "8.5.34",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "CSS pipeline loaded by postcss.config.mjs (tailwindcss + autoprefixer).",
+      "docs": [
+        {
+          "url": "https://github.com/postcss/postcss#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/postcss",
+        "versionMetadata": "https://registry.npmjs.org/postcss/8.5.34",
+        "tarball": "https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz"
+      },
+      "integrity": "sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==",
+      "shasum": "2c831942dc7c6896aa87e891e6e38c8f56f02c3f",
+      "published": "2026-11-27T09:27:17.761Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^10 || ^12 || >=14"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "prettier": {
+      "name": "prettier",
+      "section": "devDependencies",
+      "declared": "^3.10.1",
+      "resolved": "3.10.1",
+      "locked": "3.10.1",
+      "registryLatest": "3.10.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Formatter; prettier.config.mjs is the single source of truth (printWidth 100).",
+      "docs": [
+        {
+          "url": "https://prettier.io/docs/configuration",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://prettier.io/docs/integrating-with-linters",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/prettier",
+        "versionMetadata": "https://registry.npmjs.org/prettier/3.10.1",
+        "tarball": "https://registry.npmjs.org/prettier/-/prettier-3.10.1.tgz"
+      },
+      "integrity": "sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==",
+      "shasum": "00b1c1872f9650ec22093d5bdafdca0fe6760f77",
+      "published": "2026-11-12T07:06:22.298Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=14"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "prettier-plugin-tailwindcss": {
+      "name": "prettier-plugin-tailwindcss",
+      "section": "devDependencies",
+      "declared": "^0.8.1",
+      "resolved": "0.8.1",
+      "locked": "0.8.1",
+      "registryLatest": "0.8.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Deterministic Tailwind class ordering in Prettier.",
+      "docs": [
+        {
+          "url": "https://github.com/tailwindlabs/prettier-plugin-tailwindcss#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/prettier-plugin-tailwindcss",
+        "versionMetadata": "https://registry.npmjs.org/prettier-plugin-tailwindcss/0.8.1",
+        "tarball": "https://registry.npmjs.org/prettier-plugin-tailwindcss/-/prettier-plugin-tailwindcss-0.8.1.tgz"
+      },
+      "integrity": "sha512-iaFMYqDsE4ffdDkn5qup0j5f2aCEBFZrdrZnvu9QKTlWx/iGPeQ4HHu7b7fCPMxeo9nwQBiOAh2nSypdFYWJkw==",
+      "shasum": "bb30f2794dbaa2ef0d36e39ebc258c8c03d8f0c3",
+      "published": "2026-07-15T11:40:28.072Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=20.19"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "storybook": {
+      "name": "storybook",
+      "section": "devDependencies",
+      "declared": "^10.6.9",
+      "resolved": "10.6.9",
+      "locked": "10.6.9",
+      "registryLatest": "10.6.9",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Component workshop (`.storybook/`), built with storybook build in CI or manually.",
+      "docs": [
+        {
+          "url": "https://storybook.js.org/docs/configure",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://storybook.js.org/docs/get-started/frameworks/nextjs",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/storybook",
+        "versionMetadata": "https://registry.npmjs.org/storybook/10.6.9",
+        "tarball": "https://registry.npmjs.org/storybook/-/storybook-10.6.9.tgz"
+      },
+      "integrity": "sha512-oHrKKrDqpvIgwo8631SlHR/20pSOKStm5PQ+SxXXjSanE+xnQwu0az+n7GaBCpNKOOzrgfiA+ML+o2TcwLAQ9g==",
+      "shasum": "cf6f895e75a90cfffc22abb7d52911528bd851f4",
+      "published": "2026-11-25T07:53:34.663Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "tailwindcss": {
+      "name": "tailwindcss",
+      "section": "devDependencies",
+      "declared": "^3.4.19",
+      "resolved": "3.4.19",
+      "locked": "3.4.19",
+      "registryLatest": "4.3.5",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "Utility CSS; v3 is chosen because shadcn/ui + tailwind.config.ts is a v3 contract.",
+      "docs": [
+        {
+          "url": "https://v3.tailwindcss.com/docs/installation",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://v3.tailwindcss.com/docs/configuration",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/tailwindcss",
+        "versionMetadata": "https://registry.npmjs.org/tailwindcss/3.4.19",
+        "tarball": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-3.4.19.tgz"
+      },
+      "integrity": "sha512-3ofp+LL8E+pK/JuPLPggVAIaEuhvIz4qNcf3nA1Xn2o/7fb7s/TYpHhwGDv1ZU3PkBluUVaF8PyCHcm48cKLWQ==",
+      "shasum": "af2a0a4ae302d52ebe078b6775e799e132500ee2",
+      "published": "2025-12-10T18:40:42.410Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=14.0.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "tailwindcss-animate": {
+      "name": "tailwindcss-animate",
+      "section": "devDependencies",
+      "declared": "^1.0.7",
+      "resolved": "1.0.7",
+      "locked": "1.0.7",
+      "registryLatest": "1.0.7",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "shadcn/ui animation utilities for Tailwind v3.",
+      "docs": [
+        {
+          "url": "https://github.com/jamiebuilds/tailwindcss-animate#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/tailwindcss-animate",
+        "versionMetadata": "https://registry.npmjs.org/tailwindcss-animate/1.0.7",
+        "tarball": "https://registry.npmjs.org/tailwindcss-animate/-/tailwindcss-animate-1.0.7.tgz"
+      },
+      "integrity": "sha512-bl6mpH3T7I3UFxuvDEXLxy/VuFxBk5bbzplh7tXI68mwMokNYd1t9qPBHlnyTwfa4JGC4zP516I1hYYtQ/vspA==",
+      "shasum": "318b692c4c42676cc9e67b19b78775742388bef4",
+      "published": "2023-08-28T20:19:26.353Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "tsx": {
+      "name": "tsx",
+      "section": "devDependencies",
+      "declared": "^4.23.15",
+      "resolved": "4.23.15",
+      "locked": "4.23.15",
+      "registryLatest": "4.23.15",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Runs TypeScript scripts (db:seed) without a compile step.",
+      "docs": [
+        {
+          "url": "https://github.com/privatenumber/tsx#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/tsx",
+        "versionMetadata": "https://registry.npmjs.org/tsx/4.23.15",
+        "tarball": "https://registry.npmjs.org/tsx/-/tsx-4.23.15.tgz"
+      },
+      "integrity": "sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==",
+      "shasum": "f53901695685ad567fed0f08532f7782e631c251",
+      "published": "2026-09-20T07:22:17.792Z",
+      "license": "MIT",
+      "engines": {
+        "node": ">=18.0.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "typescript": {
+      "name": "typescript",
+      "section": "devDependencies",
+      "declared": "5.9.3",
+      "resolved": "5.9.3",
+      "locked": "5.9.3",
+      "registryLatest": "7.0.2",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "Type checker (tsc --noEmit); 5.9.x is the newest major typescript-eslint accepts.",
+      "docs": [
+        {
+          "url": "https://www.typescriptlang.org/tsconfig/",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-9.html",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/typescript",
+        "versionMetadata": "https://registry.npmjs.org/typescript/5.9.3",
+        "tarball": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz"
+      },
+      "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+      "shasum": "5b4f59e15310ab17a216f5d6cf53ee476ede670f",
+      "published": "2025-09-30T21:19:38.784Z",
+      "license": "Apache-2.0",
+      "engines": {
+        "node": ">=14.17"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "typescript-eslint": {
+      "name": "typescript-eslint",
+      "section": "devDependencies",
+      "declared": "^8.74.0",
+      "resolved": "8.74.0",
+      "locked": "8.74.0",
+      "registryLatest": "8.74.0",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Type-aware TS rules in eslint.config.mjs (typed linting).",
+      "docs": [
+        {
+          "url": "https://typescript-eslint.io/getting-started/",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://typescript-eslint.io/users/configs/",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/typescript-eslint",
+        "versionMetadata": "https://registry.npmjs.org/typescript-eslint/8.74.0",
+        "tarball": "https://registry.npmjs.org/typescript-eslint/-/typescript-eslint-8.74.0.tgz"
+      },
+      "integrity": "sha512-OsWQlsedt1ZpZXfZZMNK3m4SoQONFFcy4h/uRznsCeRfVuEic3gh4KGUs2pJJ5o0Jj0Jr7keUHQGN1Ns9aDw7Q==",
+      "shasum": "6ce1c8ac425ff21def8f3d3c4aceb030bf7e7af0",
+      "published": "2026-11-23T17:06:58.945Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "vite": {
+      "name": "vite",
+      "section": "devDependencies",
+      "declared": "^7.3.8",
+      "resolved": "7.3.8",
+      "locked": "7.3.8",
+      "registryLatest": "8.4.0",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "Bundler underneath Vitest (transitive major driven by vitest).",
+      "docs": [
+        {
+          "url": "https://vite.dev/config/",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/vite",
+        "versionMetadata": "https://registry.npmjs.org/vite/7.3.8",
+        "tarball": "https://registry.npmjs.org/vite/-/vite-7.3.8.tgz"
+      },
+      "integrity": "sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==",
+      "shasum": "3ca056297e2bf004fe5a7e40b03c18a7aa133ada",
+      "published": "2026-11-09T11:01:58.318Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "repository": "",
+      "homepage": ""
+    },
+    "vite-tsconfig-paths": {
+      "name": "vite-tsconfig-paths",
+      "section": "devDependencies",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "locked": "6.1.1",
+      "registryLatest": "6.1.1",
+      "atRegistryLatest": true,
+      "deliberatelyBehind": false,
+      "role": "Applies tsconfig path aliases (@/*) inside Vitest.",
+      "docs": [
+        {
+          "url": "https://github.com/aleclarson/vite-tsconfig-paths#readme",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/vite-tsconfig-paths",
+        "versionMetadata": "https://registry.npmjs.org/vite-tsconfig-paths/6.1.1",
+        "tarball": "https://registry.npmjs.org/vite-tsconfig-paths/-/vite-tsconfig-paths-6.1.1.tgz"
+      },
+      "integrity": "sha512-2cihq7zliibCCZ8P9cKJrQBkfgdvcFkOOc3Y02o3GWUDLgqjWsZudaoiuOwO/gzTzy17cS5F7ZPo4bsnS4DGkg==",
+      "shasum": "d5c28cba79c89ebf76489ef1040024b21df6da3a",
+      "published": "2026-02-11T23:26:08.179Z",
+      "license": "MIT",
+      "engines": {},
+      "repository": "",
+      "homepage": ""
+    },
+    "vitest": {
+      "name": "vitest",
+      "section": "devDependencies",
+      "declared": "^3.2.7",
+      "resolved": "3.2.7",
+      "locked": "3.2.7",
+      "registryLatest": "5.1.2",
+      "atRegistryLatest": false,
+      "deliberatelyBehind": true,
+      "role": "Unit/component test runner; coverage thresholds enforced in vitest.config.ts.",
+      "docs": [
+        {
+          "url": "https://vitest.dev/config/",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://vitest.dev/guide/coverage",
+          "httpStatus": 200
+        }
+      ],
+      "registryUrls": {
+        "package": "https://registry.npmjs.org/vitest",
+        "versionMetadata": "https://registry.npmjs.org/vitest/3.2.7",
+        "tarball": "https://registry.npmjs.org/vitest/-/vitest-3.2.7.tgz"
+      },
+      "integrity": "sha512-KrxIJ62Fd89gfysR4WotlgZABiz2dqFPgqGzX7s+CwsqLFomRH7777ZcrOD6+WVAh7khPQP41A+BKbpcJFrdEg==",
+      "shasum": "1944b6ed013a25fd26a73d18e1af92c10a57af6c",
+      "published": "2026-07-06T06:36:21.782Z",
+      "license": "MIT",
+      "engines": {
+        "node": "^18.0.0 || ^20.0.0 || >=22.0.0"
+      },
+      "repository": "",
+      "homepage": ""
+    }
+  },
+  "selfCheck": {
+    "declaredNames": [
+      "@commitlint/cli",
+      "@commitlint/config-conventional",
+      "@commitlint/types",
+      "@eslint/eslintrc",
+      "@eslint/js",
+      "@hookform/resolvers",
+      "@next/bundle-analyzer",
+      "@playwright/test",
+      "@radix-ui/react-avatar",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-dropdown-menu",
+      "@radix-ui/react-label",
+      "@radix-ui/react-select",
+      "@radix-ui/react-separator",
+      "@radix-ui/react-slot",
+      "@sentry/nextjs",
+      "@storybook/addon-a11y",
+      "@storybook/addon-themes",
+      "@storybook/nextjs",
+      "@t3-oss/env-nextjs",
+      "@tanstack/react-query",
+      "@tanstack/react-query-devtools",
+      "@testing-library/dom",
+      "@testing-library/jest-dom",
+      "@testing-library/react",
+      "@testing-library/user-event",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "@vitejs/plugin-react",
+      "@vitest/coverage-v8",
+      "autoprefixer",
+      "better-auth",
+      "class-variance-authority",
+      "clsx",
+      "dotenv",
+      "drizzle-kit",
+      "drizzle-orm",
+      "eslint",
+      "eslint-config-next",
+      "eslint-config-prettier",
+      "eslint-plugin-jsx-a11y",
+      "globals",
+      "husky",
+      "jsdom",
+      "knip",
+      "lint-staged",
+      "lucide-react",
+      "msw",
+      "next",
+      "next-themes",
+      "postcss",
+      "postgres",
+      "prettier",
+      "prettier-plugin-tailwindcss",
+      "react",
+      "react-dom",
+      "react-hook-form",
+      "server-only",
+      "sonner",
+      "storybook",
+      "stripe",
+      "tailwind-merge",
+      "tailwindcss",
+      "tailwindcss-animate",
+      "tsx",
+      "typescript",
+      "typescript-eslint",
+      "vite",
+      "vite-tsconfig-paths",
+      "vitest",
+      "zod"
+    ],
+    "recordedNames": [
+      "@commitlint/cli",
+      "@commitlint/config-conventional",
+      "@commitlint/types",
+      "@eslint/eslintrc",
+      "@eslint/js",
+      "@hookform/resolvers",
+      "@next/bundle-analyzer",
+      "@playwright/test",
+      "@radix-ui/react-avatar",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-dropdown-menu",
+      "@radix-ui/react-label",
+      "@radix-ui/react-select",
+      "@radix-ui/react-separator",
+      "@radix-ui/react-slot",
+      "@sentry/nextjs",
+      "@storybook/addon-a11y",
+      "@storybook/addon-themes",
+      "@storybook/nextjs",
+      "@t3-oss/env-nextjs",
+      "@tanstack/react-query",
+      "@tanstack/react-query-devtools",
+      "@testing-library/dom",
+      "@testing-library/jest-dom",
+      "@testing-library/react",
+      "@testing-library/user-event",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "@vitejs/plugin-react",
+      "@vitest/coverage-v8",
+      "autoprefixer",
+      "better-auth",
+      "class-variance-authority",
+      "clsx",
+      "dotenv",
+      "drizzle-kit",
+      "drizzle-orm",
+      "eslint",
+      "eslint-config-next",
+      "eslint-config-prettier",
+      "eslint-plugin-jsx-a11y",
+      "globals",
+      "husky",
+      "jsdom",
+      "knip",
+      "lint-staged",
+      "lucide-react",
+      "msw",
+      "next",
+      "next-themes",
+      "postcss",
+      "postgres",
+      "prettier",
+      "prettier-plugin-tailwindcss",
+      "react",
+      "react-dom",
+      "react-hook-form",
+      "server-only",
+      "sonner",
+      "storybook",
+      "stripe",
+      "tailwind-merge",
+      "tailwindcss",
+      "tailwindcss-animate",
+      "tsx",
+      "typescript",
+      "typescript-eslint",
+      "vite",
+      "vite-tsconfig-paths",
+      "vitest",
+      "zod"
+    ],
+    "missing": [
+      "@hookform/resolvers",
+      "@radix-ui/react-avatar",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-dropdown-menu",
+      "@radix-ui/react-label",
+      "@radix-ui/react-select",
+      "@radix-ui/react-separator",
+      "@radix-ui/react-slot",
+      "@sentry/nextjs",
+      "@t3-oss/env-nextjs",
+      "@tanstack/react-query",
+      "better-auth",
+      "class-variance-authority",
+      "clsx",
+      "drizzle-orm",
+      "lucide-react",
+      "next",
+      "next-themes",
+      "postgres",
+      "react",
+      "react-dom",
+      "react-hook-form",
+      "server-only",
+      "sonner",
+      "stripe",
+      "tailwind-merge",
+      "zod"
+    ],
+    "problems": []
+  }
+}

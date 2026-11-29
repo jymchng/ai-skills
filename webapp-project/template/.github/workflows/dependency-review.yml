@@ -1,0 +1,47 @@
+# Pull-request dependency gate.
+#
+# Dependabot proposes upgrades; this workflow is what decides whether they are
+# acceptable. It diffs the lockfile against the base branch and fails the PR
+# when the change introduces a vulnerable or disallowed package, so the review
+# conversation is about the fix rather than about the advisory.
+name: Dependency review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  # Needed to post the summary as a PR comment.
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Review dependency changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Dependency review
+        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+        with:
+          # `high` blocks the merge; lower severities are reported but left to
+          # the reviewer. Raise to `moderate` once the tree is clean.
+          fail-on-severity: high
+          # A licence that forbids commercial use in a template is a trap, so
+          # the copyleft licences are rejected outright.
+          deny-licenses: AGPL-3.0-only,AGPL-3.0-or-later,SSPL-1.0
+          comment-summary-in-pr: on-failure
+          warn-only: false
+          show-openssf-scorecard: true
+          # Production dependencies matter most; dev-only tooling is reviewed
+          # by Dependabot itself.
+          fail-on-scopes: runtime
