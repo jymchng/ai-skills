@@ -143,3 +143,5 @@ Render user content as text by default. `dangerouslySetInnerHTML` requires sanit
 
 - `subscriptions-and-tagging.md` — a user must never set their own subscription level, tag or entitlement; every mutation is an authorised, audited admin or system action, following the same role/session checks as the rest of this document.
 - `invoicing.md` — invoice and credit-note PDFs are authenticated downloads, never public storage URLs; ownership is checked the same way as any other tenant-scoped resource.
+- `rate-limiting.md` — this document's "rate limiting considered" checklist line, actually implemented, for every surface outside Better Auth's own endpoints.
+- `audit-logging.md` — this document's "every manual override is audited" requirement, actually implemented; there is no `audit_log` table in the bundled template today.

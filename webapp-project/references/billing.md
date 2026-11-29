@@ -161,3 +161,5 @@ Separate the two money questions: **entitlement** (what may this tenant do now �
 - `database.md` — subscription table, enum conventions, migrations.
 - `deployment.md` — environment matrix, webhook endpoint registration.
 - `testing.md` — how the webhook and checkout tests are organised.
+- `email.md` — dunning and payment-confirmation notifications; nothing in this document sends one today.
+- `background-jobs.md` — payment-retry scheduling for a `past_due` subscription, run outside the webhook's own request/response cycle.

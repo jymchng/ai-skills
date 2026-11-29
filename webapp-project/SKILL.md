@@ -82,6 +82,16 @@ threat model.
     `src/server/billing/plans.ts` is a deliberately minimal two-plan example — treat it as
     the floor for "a single fixed-price product," not the ceiling for "a configurable
     subscription business."
+12. **The bundled template is a demo, not a production SaaS, on four specific axes —
+    do not let that quietly stay true for a "make this production-ready" request.**
+    `src/server/auth/index.ts` ships `requireEmailVerification: false` because no
+    transactional-email transport exists; the `rateLimit` block there covers only Better
+    Auth's own endpoints; there is no job queue, scheduler or cron anywhere; there is no
+    `audit_log` table despite `references/security.md` requiring privileged actions to be
+    audited. Build to `references/email.md`, `references/background-jobs.md`,
+    `references/rate-limiting.md` and `references/audit-logging.md` the moment the task is
+    "launch this for real," not "demo the template." Treat their absence as a todo list to
+    surface to the user, never as a silently-accepted gap.
 
 ## Workflow
 
@@ -161,12 +171,22 @@ imports server-only modules. See `references/state-management.md`.
    `BillingProvider` abstraction rather than replacing it. If the task also requires a
    downloadable, numbered invoice or credit-note PDF (not merely a payment-provider
    receipt email), add `references/invoicing.md` on top of it.
+5. **Platform operations the template does not ship.** A webhook or a subscription event
+   usually needs to send an email, run work that must not block the response, or be
+   protected by something stronger than Better Auth's own rate limiter — and any
+   privileged action it triggers needs to be auditable. None of that exists in the
+   template yet: see `references/email.md`, `references/background-jobs.md`,
+   `references/rate-limiting.md` and `references/audit-logging.md` for what to build and
+   where it plugs into the integrations above.
 
 Exit criteria: replaying the same webhook twice changes state once; if subscription
 levels/durations/tags/entitlements are in scope, an administrator can add a new level or
 duration through the admin screens with no code change and see it live on the pricing
 page; if invoicing is in scope, every issued invoice has a stable number, a downloadable
-PDF, and is immutable once issued.
+PDF, and is immutable once issued; if this is a production launch rather than a demo,
+transactional email, a background-job mechanism, rate limiting beyond `/api/auth/*`, and
+audit logging for privileged actions are each either built or explicitly declared out of
+scope by the user.
 
 ### Stage 5 — Tests
 
@@ -230,6 +250,10 @@ works. Provider-specific guidance: `references/deployment.md`.
 | `references/observability.md` | Wiring or changing Sentry error reporting, traces or structured logs. |
 | `references/subscriptions-and-tagging.md` | The task needs admin-configurable subscription levels, non-standard billing durations, user tags, or feature entitlements — not just the bundled example. |
 | `references/invoicing.md` | The task needs downloadable, numbered, immutable invoice or credit-note PDFs. |
+| `references/email.md` | The task needs verification, password-reset, invite, dunning or invoice-delivery email — none of which the template sends today. |
+| `references/background-jobs.md` | The task needs scheduled sweeps (renewal, trial/subscription expiry, payment retry) or async work a request should not block on. |
+| `references/rate-limiting.md` | The task needs to protect a server action or route handler beyond what Better Auth's own endpoints already have. |
+| `references/audit-logging.md` | The task adds or touches a privileged action (role/subscription/tag override, billing change, data export or deletion) that must be attributable to an actor. |
 
 ## Quality gates
 
@@ -251,6 +275,10 @@ Do not report work as finished until every line below is true:
       deploy.
 - [ ] If invoices were added: every issued invoice is immutable, numbered through a
       concurrency-safe sequence, and downloadable only by its owner or an administrator.
+- [ ] If this is a production launch: transactional email, a background-job/scheduling
+      mechanism, rate limiting beyond `/api/auth/*`, and audit logging for privileged
+      actions are each in place, or the user has explicitly said they are out of scope —
+      not silently assumed to not matter.
 
 ## When not to use this skill
 

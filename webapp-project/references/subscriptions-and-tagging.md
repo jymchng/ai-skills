@@ -233,3 +233,7 @@ Each consumer owns its own processing cursor/offset and failure handling; the su
 - `database.md` — schema and migration conventions applied to the tables above.
 - `security.md` — authorisation, webhook verification and audit-logging requirements.
 - `testing.md` — coverage thresholds and fixture conventions this document's tests follow.
+- `background-jobs.md` — the expiry sweep, trial-expiry, grace-period and renewal jobs this document's "Background processing" section assumes exist; the mechanism itself lives there.
+- `email.md` — the transport behind every notification in the "Domain events" list.
+- `rate-limiting.md` — the admin bulk-tag and subscription-override limits this document's "Security" section calls for.
+- `audit-logging.md` — where every manual override and system-managed-tag exception actually gets recorded.

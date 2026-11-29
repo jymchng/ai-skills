@@ -153,3 +153,6 @@ The four workflows below are the concrete sequencing of `subscriptions-and-taggi
 - `security.md` — authenticated document access, audit logging for admin overrides.
 - `deployment.md` — object-storage provisioning, and the runtime-weight trade-off between `@react-pdf/renderer` and a Chromium-based renderer.
 - `testing.md` — coverage thresholds and fixture conventions this module's tests follow.
+- `email.md` — attaching and delivering the generated PDF; this document only generates it.
+- `background-jobs.md` — PDF generation and delivery as retryable, triggered async work, not something an HTTP response should wait on.
+- `audit-logging.md` — invoice void, manual payment recording and credit-note issuance are exactly the "privileged action" this document's admin interface requires auditing.

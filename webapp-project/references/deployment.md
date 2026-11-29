@@ -148,3 +148,10 @@ Log JSON with request id, route, tenant id, outcome. Never log cookies, tokens, 
 | Cookies not set | Mixed http/https or wrong domain | HTTPS everywhere, `Secure` cookies, matching host. |
 | `too many connections` | Per-replica pools × replicas | Use a pooler, reduce pool size. |
 | Stale `NEXT_PUBLIC_*` | Inlined at build | Rebuild, do not restart. |
+
+## Related references
+
+- `background-jobs.md` — the cron trigger differs per platform here (Vercel Cron vs. a scheduled workflow on every other target), and which scheduling/queue backend fits a serverless target versus the Docker/VPS path above.
+- `rate-limiting.md` — which Redis topology (Upstash vs. self-hosted) fits each platform option above; a serverless deploy needs a shared store for limiting to work across instances at all.
+- `email.md` — DNS records (SPF/DKIM/DMARC) are a deployment-time concern for the sending domain, not a code change.
+- `observability.md` — platform log drains and the release/rollback sequence this document defines.
