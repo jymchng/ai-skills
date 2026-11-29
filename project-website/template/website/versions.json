@@ -1,0 +1,8 @@
+[
+  {
+    "version": "{{version}}",
+    "status": "latest",
+    "released": "{{release_date}}",
+    "title": "Initial release"
+  }
+]

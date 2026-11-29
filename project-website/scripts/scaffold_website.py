@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Copy the website template into a project and resolve its tokens.
+
+The template is a working Next.js documentation site (versioned docs, copy as
+markdown, MCP endpoint, mobile gate, three deploy targets). Hand-copying it is
+how a site ends up still saying another project's name, so this script renders
+every file from one source in one pass.
+
+Usage
+-----
+    python3 scripts/scaffold_website.py ../my-project --project-name my-project \\
+        --description "Typed helpers for X" \\
+        --repo-url https://github.com/me/my-project \\
+        --site-url https://my-project.example.com \\
+        --install-command "uv add my-project" --language python \\
+        --runtime-support "Python 3.11+" --version 1.0.0
+
+    python3 scripts/scaffold_website.py ../my-project --project-name my-project --dry-run
+
+Safety rules (each one has bitten somebody):
+  * ``website/`` must not exist in the target: this never merges into an existing site.
+  * Existing files elsewhere (for example your own ``docs/``, ``netlify.toml``) are
+    NEVER overwritten; they are reported as skipped so you can merge by hand.
+  * Writing into the skill directory itself is refused.
+  * After rendering, no ``{{token}}`` may remain, or the run fails.
+
+The script does not install dependencies or deploy. Next: ``cd website && bun install``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+SKILL = HERE.parent
+TEMPLATE = SKILL / "template"
+
+TOKEN_RE = re.compile(r"\{\{(\w+)\}\}")
+TEXT_SUFFIXES = {
+    ".ts", ".tsx", ".js", ".mjs", ".json", ".jsonc", ".md", ".css", ".toml", ".yml",
+    ".yaml", ".txt", ".py", ".html", ".svg",
+}
+TEXT_NAMES = {"Dockerfile", "Caddyfile", "Staticfile", ".gitignore", ".dockerignore",
+              ".prettierrc", ".prettierignore"}
+SKIP_PARTS = {"node_modules", ".next", "out", "__pycache__", ".netlify", "repo-docs"}
+
+
+def is_text(path: pathlib.Path) -> bool:
+    return path.suffix in TEXT_SUFFIXES or path.name in TEXT_NAMES
+
+
+def render(text: str, values: dict[str, str]) -> str:
+    """Resolve every ``{{token}}``; an unknown token is a template bug, not a blank."""
+
+    def sub(match: re.Match[str]) -> str:
+        key = match.group(1)
+        if key not in values:
+            raise KeyError(key)
+        return values[key]
+
+    return TOKEN_RE.sub(sub, text)
+
+
+def template_files() -> list[pathlib.Path]:
+    return sorted(
+        p
+        for p in TEMPLATE.rglob("*")
+        if p.is_file() and not (set(p.relative_to(TEMPLATE).parts) & SKIP_PARTS)
+    )
+
+
+def build_values(args: argparse.Namespace) -> dict[str, str]:
+    name = args.project_name.strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
+        raise SystemExit(f"invalid --project-name {name!r}: use letters, digits, '.', '_' or '-'")
+    mcp = re.sub(r"[^a-z0-9-]+", "-", name.lower()).strip("-")
+    return {
+        "project_name": name,
+        "mcp_name": mcp,
+        "package_name": re.sub(r"[-.]+", "_", name).lower(),
+        "description": args.description or f"Documentation for {name}.",
+        "tagline": args.tagline or args.description or f"Documentation for {name}",
+        "repo_url": args.repo_url.rstrip("/"),
+        "site_url": args.site_url.rstrip("/"),
+        "version": args.version,
+        "release_date": args.release_date,
+        "install_command": args.install_command or f"# install {name}",
+        "language": args.language,
+        "runtime_support": args.runtime_support,
+    }
+
+
+def js_escape(values: dict[str, str]) -> dict[str, str]:
+    """Tokens land inside double-quoted TS/JSON strings; neutralise quotes and backslashes."""
+    return {k: v.replace("\\", "\\\\").replace('"', '\\"') for k, v in values.items()}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("target", type=pathlib.Path, help="project root to add website/ and docs/ to")
+    parser.add_argument("--project-name", required=True)
+    parser.add_argument("--description", default="")
+    parser.add_argument("--tagline", default="")
+    parser.add_argument("--repo-url", default="", help="https://github.com/<owner>/<repo>")
+    parser.add_argument("--site-url", default="", help="canonical URL, e.g. https://docs.example.com")
+    parser.add_argument("--version", default="0.1.0", help="the project's current version")
+    parser.add_argument("--release-date", default=dt.date.today().isoformat())
+    parser.add_argument("--install-command", default="")
+    parser.add_argument("--language", default="sh", help="code-fence language for samples")
+    parser.add_argument("--runtime-support", default="", help='badge text, e.g. "Python 3.11+"')
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+
+    target = args.target.resolve()
+    if target == SKILL or SKILL in target.parents:
+        raise SystemExit("refusing to scaffold into the skill directory itself")
+    if (target / "website").exists():
+        raise SystemExit(f"{target / 'website'} already exists; this script never merges into a site")
+    if not TEMPLATE.is_dir():
+        raise SystemExit(f"template missing at {TEMPLATE}")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.release_date):
+        raise SystemExit("--release-date must be YYYY-MM-DD")
+
+    values = js_escape(build_values(args))
+    plan: list[tuple[pathlib.Path, pathlib.Path, str | None]] = []  # (rel, dest, rendered text)
+    skipped: list[str] = []
+    for src in template_files():
+        rel = src.relative_to(TEMPLATE)
+        dest = target / rel
+        if dest.exists():
+            skipped.append(str(rel))
+            continue
+        body: str | None = None
+        if is_text(src):
+            try:
+                body = render(src.read_text(encoding="utf-8"), values)
+            except KeyError as exc:
+                raise SystemExit(f"template bug: unknown token {{{{{exc.args[0]}}}}} in {rel}")
+            leftover = TOKEN_RE.search(body)
+            if leftover:
+                raise SystemExit(f"unresolved token {leftover.group(0)} in {rel}")
+        plan.append((rel, dest, body))
+
+    # Everything rendered cleanly in memory; only now touch the disk.
+    if not args.dry_run:
+        for rel, dest, body in plan:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if body is None:
+                dest.write_bytes((TEMPLATE / rel).read_bytes())
+            else:
+                dest.write_text(body, encoding="utf-8")
+    written = [str(rel) for rel, _, _ in plan]
+
+    verb = "would write" if args.dry_run else "wrote"
+    print(f"{verb} {len(written)} files into {target}")
+    for rel in skipped:
+        print(f"skipped (already exists, merge by hand): {rel}")
+    if not args.dry_run:
+        print("\nnext:\n  cd website && bun install\n  bun run dev      # http://localhost:3000"
+              "\n  python3 <skill>/scripts/validate_website.py .. --verbose")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Start here",
+    "docs": [
+      { "slug": "index", "title": "Overview" },
+      { "slug": "getting-started", "title": "Getting started" }
+    ]
+  },
+  {
+    "name": "Reference",
+    "docs": [
+      { "slug": "api-reference", "title": "API reference" },
+      { "slug": "changelog", "title": "Changelog" }
+    ]
+  }
+]

@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+repo-docs/
+public/api-data/
+.pages-excluded-api/
+.netlify/
+.wrangler/
+*.log

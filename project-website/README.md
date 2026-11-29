@@ -1,0 +1,18 @@
+# project-website
+
+An agent skill that builds, validates and deploys a documentation website for **any** software
+project. Version-tagged docs, copy-as-markdown on every page, an MCP server and `llms.txt` for coding
+agents, a mobile gate that fails the build on overflow, and deploys to Netlify, Cloudflare Workers
+and Wasmer Edge through their own CLIs.
+
+Start with [`SKILL.md`](SKILL.md). Details: [`references/website-standard.md`](references/website-standard.md),
+[`references/deployment.md`](references/deployment.md), [`references/mobile.md`](references/mobile.md).
+
+```bash
+python3 scripts/scaffold_website.py ../my-project --project-name my-project \
+  --description "One sentence." --install-command "pip install my-project" --language python
+python3 scripts/validate_website.py ../my-project --verbose
+python3 -m pytest tests -q
+```
+
+The template (`template/`) is a working Next.js app, built and mobile-gated before every change to it.
