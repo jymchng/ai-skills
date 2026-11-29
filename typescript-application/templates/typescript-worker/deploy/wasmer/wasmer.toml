@@ -1,0 +1,22 @@
+# Package manifest for Wasmer. This is NOT the Edge app configuration (that is app.yaml).
+#
+# Shape taken from Wasmer's own Edge starters (wasmer-examples/next-wasmer-starter), which run a
+# bundled Worker through the WinterJS runtime in its Cloudflare-compatible mode. `app/index.js`
+# is produced by `pnpm build:wasmer`; it is git-ignored.
+#
+# STATUS: format verified against Wasmer's published docs and starter repositories. It has NOT
+# been run on Wasmer Edge from this template. See docs/deployment/wasmer.md before relying on it.
+
+[dependencies]
+"wasmer/winterjs" = "^1.2.0"
+
+[fs]
+"/app" = "./app"
+
+[[command]]
+name = "script"
+module = "wasmer/winterjs:winterjs"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = ["--mode", "cloudflare", "/app/index.js"]

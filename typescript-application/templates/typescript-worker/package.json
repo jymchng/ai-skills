@@ -1,0 +1,47 @@
+{
+  "name": "typescript-worker",
+  "version": "0.1.0",
+  "description": "A portable Hono + Zod worker for Cloudflare Workers, structured so the same app can also be bundled for Wasmer Edge.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "packageManager": "pnpm@11.15.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types",
+    "build": "wrangler deploy --dry-run --env production --outdir dist",
+    "build:staging": "wrangler deploy --dry-run --env staging --outdir dist",
+    "build:wasmer": "pnpm build && node scripts/prepare-wasmer.mjs",
+    "wasmer:check": "wasmer package build --check deploy/wasmer",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "pnpm types && eslint .",
+    "typecheck": "pnpm types && tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:workers": "vitest run --project workers",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.9.1",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "4.1.12",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "4.1.12",
+    "wrangler": "4.169.0"
+  }
+}

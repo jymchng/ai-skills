@@ -1,0 +1,10 @@
+# pnpm 11 keeps its project settings here rather than in package.json.
+#
+# This is a single-package repository: no `packages:` list is needed. The only
+# setting is the allow-list of dependencies whose install scripts may run.
+# esbuild (pulled in by tsup and vitest) downloads its platform binary in a
+# postinstall script; pnpm refuses to run any dependency build script that is
+# not named here, so the install would otherwise stop with
+# ERR_PNPM_IGNORED_BUILDS.
+allowBuilds:
+  esbuild: true

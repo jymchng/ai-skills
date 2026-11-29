@@ -1,0 +1,27 @@
+version: 2
+
+updates:
+  # npm dependencies: minor and patch updates are grouped so review is one pull request a
+  # week; major versions stay separate because they need a human to read the changelog.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Pinned action SHAs: Dependabot rewrites the SHA and the trailing tag comment together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

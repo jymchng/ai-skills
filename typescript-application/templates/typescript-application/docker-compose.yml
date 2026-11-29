@@ -1,0 +1,47 @@
+# Local infrastructure. `docker compose up -d db` is all development needs; the `app`
+# profile additionally builds and runs this service from the Dockerfile, which is how to
+# check the production image locally.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      # PostgreSQL 18 images keep versioned data directories under /var/lib/postgresql.
+      - db-data:/var/lib/postgresql
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    profiles: ["app"]
+    build: .
+    command: ["node", "--enable-source-maps", "dist/migrate.js"]
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    profiles: ["app"]
+    build: .
+    init: true
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://app:app@db:5432/app
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:

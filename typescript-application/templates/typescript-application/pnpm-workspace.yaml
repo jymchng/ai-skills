@@ -1,0 +1,12 @@
+# pnpm 11 reads its settings from this file. The project is a single package, not a
+# workspace, so there is no `packages:` list; see docs/development.md for how to turn it
+# into a monorepo.
+#
+# pnpm refuses to finish an install while a dependency has an unreviewed build script
+# (ERR_PNPM_IGNORED_BUILDS). The only one here is esbuild's post-install, which merely
+# swaps in a faster launcher: the platform binary arrives through
+# optionalDependencies, so declining the script is safe and runs less third-party code.
+# Add a package here (`true` to allow its script, `false` to decline) when a new
+# dependency needs the same review.
+allowBuilds:
+  esbuild: false
