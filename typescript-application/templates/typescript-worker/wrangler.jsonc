@@ -1,0 +1,56 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "typescript-worker",
+  "main": "src/index.ts",
+  // A deliberate date, not "today on every build". Changing it opts into runtime changes:
+  // read the compatibility-flags page, run the suite, then bump. nodejs_compat is on by
+  // default for dates from 2026-08-04, so no compatibility_flags are needed.
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": [],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+  },
+
+  // Bindings, vars and secrets are NON-INHERITABLE: every environment below must declare its
+  // own. Top-level values are what `wrangler dev` and the test pool use.
+  "vars": {
+    "APP_NAME": "typescript-worker",
+    "LOG_LEVEL": "debug",
+  },
+  // Names only. Values come from `.dev.vars` locally and `wrangler secret put` remotely.
+  "secrets": {
+    "required": ["API_TOKEN"],
+  },
+
+  "env": {
+    "staging": {
+      "name": "typescript-worker-staging",
+      "vars": {
+        "APP_NAME": "typescript-worker-staging",
+        "LOG_LEVEL": "debug",
+      },
+      "secrets": {
+        "required": ["API_TOKEN"],
+      },
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+      },
+    },
+    "production": {
+      "name": "typescript-worker-production",
+      "vars": {
+        "APP_NAME": "typescript-worker",
+        "LOG_LEVEL": "info",
+      },
+      "secrets": {
+        "required": ["API_TOKEN"],
+      },
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 0.25,
+      },
+    },
+  },
+}

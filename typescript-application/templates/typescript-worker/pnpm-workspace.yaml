@@ -1,0 +1,9 @@
+# pnpm 11 reads its settings from this file. This project is a single package, not a workspace.
+#
+# pnpm refuses to run dependency install scripts that are not explicitly allowed. Both of these
+# are required by Wrangler's local runtime and nothing else needs a build step:
+#   esbuild  - verifies/links its platform binary; Wrangler bundles the Worker with it.
+#   workerd  - verifies/links the Workers runtime binary used by `wrangler dev` and the test pool.
+allowBuilds:
+  esbuild: true
+  workerd: true

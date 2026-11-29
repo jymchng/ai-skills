@@ -1,0 +1,16 @@
+# Wasmer Edge app configuration (schema: https://docs.wasmer.io/edge/configuration).
+# `package: .` means "the wasmer.toml in this directory".
+kind: wasmer.io/App.v0
+# Omit `owner` to be prompted (or pass --owner). Set it for non-interactive CI deploys.
+# owner: your-account-or-namespace
+name: typescript-worker
+package: .
+
+# Plain variables only. API_TOKEN is a secret: create it with `wasmer app secret create`
+# (docs/deployment/wasmer.md), never in this file.
+env:
+  APP_NAME: typescript-worker
+  LOG_LEVEL: info
+
+# Detailed error pages leak internals; keep off outside debugging.
+debug: false

@@ -1,0 +1,3 @@
+# Copy to `.dev.vars` for `pnpm dev`. Never commit the real file.
+# wrangler.jsonc declares API_TOKEN under `secrets.required`, so a missing value is reported.
+API_TOKEN="change-me-to-a-long-random-value"

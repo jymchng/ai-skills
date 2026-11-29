@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+.wrangler
+worker-configuration.d.ts
+pnpm-lock.yaml
+deploy/wasmer/app
