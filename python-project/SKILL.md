@@ -3,6 +3,7 @@ name: python-project
 description: "Configure, repair and standardise a Python project's engineering scaffolding — packaging, dependencies, lint, formatting, typing, tests, coverage, git hooks, CI and releases — with uv, nox, ruff, ty, pytest + coverage.py, prek, Hatchling and GitHub Actions. Use when asked to set up a new Python project, write or fix pyproject.toml, noxfile.py, .pre-commit-config.yaml, .gitignore or a GitHub workflow, adopt uv or migrate off pip, pip-tools, poetry or setup.py, add linting, formatting, type checking, tests, branch coverage, pre-commit/pre-push hooks, a version-locked CI pipeline, or PyPI publishing on tag; when a lint, type, test, coverage or packaging job is failing; or when several repositories should share one toolchain standard — for example 'set up this project properly', 'add linting and type checking', 'our CI is red', 'raise coverage above 80%', 'add pre-commit hooks', 'publish to PyPI', 'why does uv sync fail'. Ships a complete runnable template project, a scaffolder and a validator."
 compatibility: "Requires uv, git, and network access for the first dependency resolve. Python 3.11+ is the default floor the template targets. Every check runs through nox inside the project's own locked environment, so no other tool needs to be installed globally. Optional: GitHub CLI for inspecting workflow runs, and a PyPI Trusted Publisher registration for releases."
 license: MIT
+argument-hint: "[project path or name] [--new | --adopt | --audit] [--python-floor 3.11] [--readme-from <path-or-url>] [--no-publish]"
 ---
 
 # Python Project Engineering
@@ -269,6 +270,20 @@ presence, the `## [Unreleased]` section, the `AGENTS.md` → `CLAUDE.md` relatio
 shape, and the project skill's frontmatter; it cannot enforce that the content is still true, which is
 why they are updated in the same commit as the behaviour they describe.
 
+#### The README emulates lauren-framework's
+
+Unless the user names a different model, write the project's `README.md` in the shape of
+`lauren-framework`'s README (`../lauren-framework/README.md` beside the project, or
+<https://github.com/lauren-framework/lauren-framework/blob/main/README.md>; override with
+`--readme-from`). Emulate the **structure and register**, not the words: every claim, badge and
+snippet must be true for *this* project. `references/readme.md` has the anatomy, the adaptation
+rules and the honesty checks. In short: centred logo, italic `<h1>`, one-line tagline, a badge row,
+a Documentation / Source links block, a "For AI Agents & Coding Assistants" table pointing at
+`llms.txt`, `llms-full.txt`, `AGENTS.md`, `CLAUDE.md` and `skills/`, a short principles list,
+Features, Requirements, Installation, a runnable Quick start, one section per major capability,
+Contributing, License. Drop a badge whose target does not exist (no Codecov, no PyPI release yet)
+rather than ship a dead one, and run the README's code blocks.
+
 ### Stage 10 — Verify, and report what you checked
 
 ```bash
@@ -297,7 +312,7 @@ One concern, one file. If two files can disagree, they eventually will.
 | `.gitignore` | generated and local-only paths, including `.cache/` | correctness-relevant files |
 | `MANIFEST.in` | sdist contents — **setuptools only** | anything, when the backend is Hatchling |
 | `.github/workflows/` | orchestration, permissions, artefacts | tool flags or command lines |
-| `README.md` | what it is, install, quick start, the session table | internal design notes |
+| `README.md` | what it is, install, quick start, the session table; shaped like lauren-framework's (`references/readme.md`) | internal design notes |
 | `CONTRIBUTING.md` | setup, the same session table, coverage and release policy | duplicated tool config |
 | `AGENTS.md` | the invariants and the one gate command — the authority for agents | tool configuration |
 | `CLAUDE.md` | Claude-specific workflow notes; points at `AGENTS.md` | rules that `AGENTS.md` already states |
@@ -393,7 +408,8 @@ references/                  operational depth, loaded only when the stage needs
                              tooling.md (why each tool, core vs optional, fallbacks),
                              project-types.md (per-type and per-OS deltas, CI matrix),
                              coverage.md (branch coverage, the 81% floor, gaps),
-                             manifests.md (field-by-field ownership of every config file)
+                             manifests.md (field-by-field ownership of every config file),
+                             readme.md (the lauren-framework README shape and how to adapt it)
 tests/                       the validator's and scaffolder's own suite: one broken rule
                              per test, so a green validator run is evidence
 ```
