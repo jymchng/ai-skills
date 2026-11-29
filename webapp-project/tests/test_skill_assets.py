@@ -21,7 +21,9 @@ from __future__ import annotations
 import json
 import re
 import stat
+import sys
 import unittest
+import warnings
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -477,6 +479,137 @@ class DocumentationTest(unittest.TestCase):
         body = _read(results)
         for heading in ("Executed", "Not executed", "Limitations"):
             self.assertIn(heading, body, f"validation results omit '{heading}'")
+
+
+class PublicSiteTest(unittest.TestCase):
+    """Footer, legal pages, contact form, OG metadata, logo and ops docs."""
+
+    ROUTES = ("terms-of-service", "privacy-policy", "info", "contact")
+    PUBLIC_PAGES = (
+        "src/app/page.tsx",
+        "src/app/(auth)/sign-in/page.tsx",
+        "src/app/(auth)/sign-up/page.tsx",
+        *(f"src/app/(marketing)/{route}/page.tsx" for route in ROUTES),
+    )
+
+    def test_four_route_files_exist(self) -> None:
+        for route in self.ROUTES:
+            with self.subTest(route=route):
+                self.assertTrue(
+                    (TEMPLATE / f"src/app/(marketing)/{route}/page.tsx").is_file(),
+                    f"missing page for /{route}",
+                )
+
+    def test_footer_links_all_four_routes(self) -> None:
+        footer = _read(TEMPLATE / "src/components/layout/site-footer.tsx")
+        config = _read(TEMPLATE / "src/lib/site-config.ts")
+        self.assertIn("FOOTER_LEGAL_LINKS", footer)
+        for route in self.ROUTES:
+            with self.subTest(route=route):
+                self.assertIn(f'href: "/{route}"', config)
+
+    def test_footer_mounted_on_public_pages_not_dashboard(self) -> None:
+        for path in (
+            "src/app/page.tsx",
+            "src/app/(marketing)/layout.tsx",
+            "src/app/(auth)/layout.tsx",
+        ):
+            with self.subTest(path=path):
+                self.assertIn("SiteFooter", _read(TEMPLATE / path))
+        for path in TEMPLATE.joinpath("src/app/(dashboard)").rglob("*.tsx"):
+            self.assertNotIn("SiteFooter", _read(path), f"{path} must not mount the public footer")
+
+    def test_public_pages_use_build_metadata(self) -> None:
+        for path in self.PUBLIC_PAGES:
+            with self.subTest(path=path):
+                source = _read(TEMPLATE / path)
+                self.assertIn("buildMetadata", source, f"{path} lacks buildMetadata")
+                self.assertRegex(source, r"export (const metadata|async function generateMetadata)")
+
+    def test_auth_and_dashboard_are_noindex(self) -> None:
+        for path in ("src/app/(auth)/sign-in/page.tsx", "src/app/(auth)/sign-up/page.tsx"):
+            self.assertIn("noIndex: true", _read(TEMPLATE / path))
+        self.assertIn("index: false", _read(TEMPLATE / "src/app/(dashboard)/layout.tsx"))
+
+    def test_seo_helper_emits_every_field(self) -> None:
+        seo = _read(TEMPLATE / "src/lib/seo.ts")
+        for needle in ("canonical", "openGraph", "siteName", "locale", "images", "twitter", "summary_large_image"):
+            with self.subTest(field=needle):
+                self.assertIn(needle, seo)
+
+    def test_share_image_robots_and_sitemap_exist(self) -> None:
+        for name in ("opengraph-image.tsx", "twitter-image.tsx", "robots.ts", "sitemap.ts"):
+            with self.subTest(file=name):
+                self.assertTrue((TEMPLATE / "src/app" / name).is_file(), f"missing src/app/{name}")
+        self.assertIn("ImageResponse", _read(TEMPLATE / "src/lib/og-image.tsx"))
+
+    def test_contact_action_has_honeypot_zod_and_rate_limit(self) -> None:
+        action = _read(TEMPLATE / "src/server/actions/contact.ts")
+        self.assertIn("website", action, "honeypot check missing")
+        self.assertIn("contactSchema", action, "Zod validation missing")
+        self.assertIn("contactLimiter", action, "rate limit missing")
+        self.assertTrue(action.lstrip().startswith('"use server"'))
+        schema = _read(TEMPLATE / "src/lib/schemas/contact.ts")
+        self.assertIn("website", schema)
+        self.assertIn("from \"zod\"", schema)
+        self.assertIn("CONTACT_WEBHOOK_URL", action)
+
+    def test_new_env_var_declared_everywhere(self) -> None:
+        name = "CONTACT_WEBHOOK_URL"
+        self.assertRegex(_read(TEMPLATE / ".env.example"), rf"(?m)^{name}=")
+        env_source = _read(TEMPLATE / "src/lib/env.ts")
+        self.assertRegex(env_source, rf"{name}:\s*z\.")
+        self.assertIn(f"process.env.{name}", env_source)
+
+    def test_logo_favicon_and_config_reference_exist(self) -> None:
+        config = _read(TEMPLATE / "src/lib/site-config.ts")
+        self.assertIn("logo:", config)
+        match = re.search(r'src:\s*"(/[^"]+)"', config)
+        self.assertIsNotNone(match, "site-config has no logo.src")
+        self.assertTrue((TEMPLATE / "public" / match.group(1).lstrip("/")).is_file(), "logo file missing")
+        self.assertTrue(
+            any((TEMPLATE / "src/app" / f).is_file() for f in ("icon.svg", "icon.png", "favicon.ico")),
+            "favicon missing",
+        )
+        self.assertIn("isPlaceholder", config)
+
+    def test_placeholder_logo_warns_but_does_not_fail(self) -> None:
+        config = _read(TEMPLATE / "src/lib/site-config.ts")
+        if re.search(r"isPlaceholder:\s*true", config):
+            message = (
+                "WARNING: webapp-project template logo is still a PLACEHOLDER "
+                "(siteConfig.logo.isPlaceholder = true). Replace it before launch: "
+                "see template/DEPLOYMENT.md section 8."
+            )
+            warnings.warn(message, stacklevel=1)
+            print(f"\n{message}", file=sys.stderr)
+
+    def test_deployment_and_changelog_exist(self) -> None:
+        for name in ("DEPLOYMENT.md", "CHANGELOG.md"):
+            with self.subTest(file=name):
+                self.assertTrue((TEMPLATE / name).is_file(), f"{name} missing")
+        changelog = _read(TEMPLATE / "CHANGELOG.md")
+        self.assertIn("## [Unreleased]", changelog)
+        for heading in ("Added", "Changed", "Fixed", "Security"):
+            self.assertIn(f"### {heading}", changelog)
+
+    def test_deployment_documents_every_env_var_and_the_logo(self) -> None:
+        deployment = _read(TEMPLATE / "DEPLOYMENT.md")
+        names = re.findall(r"^([A-Z][A-Z0-9_]+)=", _read(TEMPLATE / ".env.example"), re.M)
+        missing = [n for n in names if n not in deployment]
+        self.assertEqual([], missing, f"DEPLOYMENT.md omits env vars: {missing}")
+        self.assertIn("logo", deployment.lower())
+        self.assertIn("isPlaceholder", deployment)
+
+    def test_skill_documents_the_rules(self) -> None:
+        skill = _read(SKILL_ROOT / "SKILL.md")
+        for needle in ("/terms-of-service", "/privacy-policy", "/info", "/contact", "CHANGELOG.md", "DEPLOYMENT.md"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, skill)
+        self.assertTrue((SKILL_ROOT / "references/legal-and-seo.md").is_file())
+        description = re.search(r'^description: "(.*)"$', skill, re.M)
+        self.assertIsNotNone(description)
+        self.assertLess(len(description.group(1)), 1024)
 
 
 class HooksTest(unittest.TestCase):

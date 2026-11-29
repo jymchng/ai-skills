@@ -18,8 +18,10 @@
  *   4. On the home page, sending every MCP playground preset keeps the page
  *      inside the viewport (a long JSON response must scroll inside its box,
  *      not widen the layout).
- *   5. Every doc page shows its version tag and a "Copy page" control.
- *   6. If the docs chat is installed, its panel (driven against a mocked /api/chat, so no
+ *   5. The footer pages (/info, /terms-of-service, /privacy-policy, /contact) fit the viewport too,
+ *      and a very long contact message does not widen the page.
+ *   6. Every doc page shows its version tag and a "Copy page" control.
+ *   7. If the docs chat is installed, its panel (driven against a mocked /api/chat, so no
  *      API key or network is needed) stays inside the viewport with a long answer and question.
  */
 import { chromium } from "playwright";
@@ -72,7 +74,7 @@ try {
     const page = await ctx.newPage();
     const tag = `@${width}px`;
 
-    for (const path of ["/", ...docs]) {
+    for (const path of ["/", "/info", "/terms-of-service", "/privacy-policy", "/contact", ...docs]) {
       await page.goto(base + path, { waitUntil: "networkidle" });
       if ((await page.locator('meta[name="viewport"]').count()) === 0) {
         fail(`${path} ${tag}: no <meta name="viewport">`);
@@ -124,6 +126,18 @@ try {
         fail(`MCP preset #${i} ${tag}: page widened to ${o.sw}px (> ${o.w})`);
       }
     }
+    // Contact form: a long unbroken message must not widen the page, and the form must be usable.
+    await page.goto(base + "/contact", { waitUntil: "networkidle" });
+    const msg = page.getByLabel("Message");
+    if ((await msg.count()) > 0) {
+      await msg.fill("y".repeat(3000));
+      const o = await page.evaluate(overflow);
+      if (o.sw > o.w || o.bad.length) fail(`/contact long message ${tag}: overflow scrollWidth=${o.sw} > ${o.w}`);
+      if (!(await page.getByRole("button", { name: /send message/i }).isVisible())) {
+        fail(`/contact submit button not visible ${tag}`);
+      }
+    }
+
     // Docs chat (only when installed): drive the real widget against a mocked
     // /api/chat so no key or network is needed. A long unbreakable answer and a
     // long unbreakable question must not widen the page.

@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { PageHeader } from "@/components/layout/page-header";
+import { buildMetadata } from "@/lib/seo";
 import { enabledSocialProviders } from "@/server/auth/providers";
 import { SOCIAL_PROVIDERS } from "@/server/auth/providers.meta";
 
@@ -14,10 +13,12 @@ import { SOCIAL_PROVIDERS } from "@/server/auth/providers.meta";
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Sign in",
   description: "Sign in to your workspace.",
-};
+  path: "/sign-in",
+  noIndex: true,
+});
 
 export default function SignInPage() {
   const enabled = enabledSocialProviders();

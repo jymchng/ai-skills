@@ -63,6 +63,9 @@ export const env = createEnv({
     STRIPE_PRICE_PRO: optionalSecret,
     STRIPE_PRICE_ENTERPRISE: optionalSecret,
 
+    // Optional: contact-form messages are POSTed here as JSON. Treat as a secret.
+    CONTACT_WEBHOOK_URL: z.string().url().optional(),
+
     SENTRY_DSN: optionalSecret,
     SENTRY_AUTH_TOKEN: optionalSecret,
     SENTRY_ORG: optionalSecret,
@@ -86,6 +89,7 @@ export const env = createEnv({
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     STRIPE_PRICE_PRO: process.env.STRIPE_PRICE_PRO,
     STRIPE_PRICE_ENTERPRISE: process.env.STRIPE_PRICE_ENTERPRISE,
+    CONTACT_WEBHOOK_URL: process.env.CONTACT_WEBHOOK_URL,
     SENTRY_DSN: process.env.SENTRY_DSN,
     SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
     SENTRY_ORG: process.env.SENTRY_ORG,

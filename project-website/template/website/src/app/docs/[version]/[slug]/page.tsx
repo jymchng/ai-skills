@@ -15,8 +15,9 @@ import {
   rewriteDocLinks,
   versionInfoOf,
 } from "@/lib/docs-server";
-import { DOC_VERSIONS } from "@/lib/docs-versions";
-import { listDocSlugs } from "@/lib/docs-server";
+import { DOC_VERSIONS, LATEST_DOC_VERSION } from "@/lib/docs-versions";
+import { buildMetadata } from "@/lib/seo";
+import { isValidSlug, listDocSlugs } from "@/lib/docs-server";
 
 interface DocPageProps {
   params: Promise<{ version: string; slug: string }>;
@@ -35,11 +36,17 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: DocPageProps): Promise<Metadata> {
   const { version, slug } = await params;
   const doc = getDoc(slug, version);
-  if (!doc) return { title: "Not found" };
-  return {
+  if (!doc) return { title: "Not found", robots: { index: false } };
+  const archived = versionInfoOf(version)?.status === "archived";
+  return buildMetadata({
     title: doc.title,
-    description: doc.description,
-  };
+    description: doc.description || `${doc.title} — ${SITE.name} ${version} documentation.`,
+    path: `/docs/${version}/${slug}`,
+    type: "article",
+    // An archived page canonicalises to its live counterpart when one exists.
+    canonicalPath:
+      archived && isValidSlug(slug, LATEST_DOC_VERSION) ? `/docs/${LATEST_DOC_VERSION}/${slug}` : undefined,
+  });
 }
 
 /**

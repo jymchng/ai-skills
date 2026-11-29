@@ -11,7 +11,7 @@ A documentation site that a human, a phone and a coding agent can all use, built
 template. The template is language-agnostic: the site documents *markdown in `docs/`*, so it does not
 care whether the project is Python, Rust, Go, Mojo or a shell script.
 
-Three properties are **non-negotiable**. Each is enforced by a validator rule and, for the third, a
+Seven properties are **non-negotiable** (the first three have the deepest tooling). Each is enforced by a validator rule and, for the third, a
 runnable gate. A site missing any of them is not finished:
 
 1. **Every doc page is version-tagged.** URLs are `/docs/<version>/<page>`; each page shows a
@@ -23,6 +23,20 @@ runnable gate. A site missing any of them is not finished:
 3. **The site is mobile friendly, proven not asserted.** Hamburger nav, a docs drawer, an overflow
    safety net, and `bun run check:mobile` — a Playwright gate that fails on any horizontal overflow at
    320/375/414 px, including after sending MCP playground requests. It runs in CI.
+
+4. **Footer pages.** Every page's footer links to `/terms-of-service`, `/privacy-policy`, `/info`
+   and `/contact`; `/contact` has a working form (honeypot, rate limit, 503 + mailto fallback). The
+   legal text is a **draft**: tailor it to what the project really does and have it reviewed; never
+   claim compliance.
+5. **Open Graph on every public page.** Every public page has a unique title and description,
+   a canonical URL and a complete `openGraph` + `twitter` block, via `buildMetadata()`, with a
+   1200×630 card at `/og.png`. `bun run check:seo` proves it on the rendered site.
+6. **A logo.** If none is supplied, ship the placeholder monogram and make the warning visible; the
+   generated `DEPLOYMENT.md` explains how to replace it.
+7. **`DEPLOYMENT.md` and `CHANGELOG.md`** at the project root: how to deploy (for a person or an agent),
+   and a Keep-a-Changelog record that every change appends to under `## [Unreleased]`.
+
+Details for 4–7: `references/legal-and-seo.md`.
 
 ## Operating rules
 
@@ -56,7 +70,8 @@ runnable gate. A site missing any of them is not finished:
 | 4 | Gates | `typecheck`, `build`, `check:mobile`, validator | `references/mobile.md` |
 | 5 | Deploy | A live URL, verified with curl | `references/deployment.md` |
 | 6 | Release | New version live, old one frozen | `references/website-standard.md` |
-| 7 | Chat (optional) | An "Ask the docs" assistant — **only if `OPENROUTER_FREE_API_KEY` is set** | `references/chat.md` |
+| 7 | Legal, SEO, logo (always) | Footer pages, OG tags, logo, `DEPLOYMENT.md`, `CHANGELOG.md` | `references/legal-and-seo.md` |
+| 8 | Chat (optional) | An "Ask the docs" assistant — **only if `OPENROUTER_FREE_API_KEY` is set** | `references/chat.md` |
 
 ### Stage 0 — Inspect
 
@@ -73,8 +88,11 @@ python3 <skill>/scripts/scaffold_website.py /path/to/project \
   --project-name my-lib --description "What it does, one sentence." \
   --tagline "Short hero line" --version 1.2.0 \
   --install-command "uv add my-lib" --language python --runtime-support "Python 3.11+" \
-  --repo-url https://github.com/OWNER/my-lib --site-url https://docs.example.com
+  --repo-url https://github.com/OWNER/my-lib --site-url https://docs.example.com \
+  --contact-email you@example.com --operator "Your Name or Company"
 ```
+
+`--contact-email` is required (the legal pages, the contact page and its fallback use it).
 
 Use `--dry-run` first on an existing project. `--language` is the code-fence language for samples
 (`python`, `rust`, `go`, `sh`, …). The script renders everything in memory and fails on any unresolved
@@ -134,7 +152,22 @@ python3 website/scripts/release_docs.py 1.3.0 --title "Streaming API"   # freeze
 Then update `docs/changelog.md`, re-run the gates, redeploy. The version switcher and the
 version-tagged URLs update from `website/versions.json`; never hand-edit it.
 
-### Stage 7 — Optional: the docs chat
+### Stage 7 — Footer pages, Open Graph, logo, DEPLOYMENT.md, CHANGELOG.md
+
+Scaffolded by default; your job is to make them true:
+
+1. Edit `src/lib/legal.ts` to match what the project really collects and does (analytics, cookies,
+   payments, data region, governing law). Set the operator and contact in `site.config.ts`.
+2. Configure contact delivery on the host (`CONTACT_WEBHOOK_URL`, or `RESEND_API_KEY` +
+   `CONTACT_TO_EMAIL` + `CONTACT_FROM_EMAIL`); otherwise `/contact` falls back to `mailto:`.
+3. Give every page you add `buildMetadata({ title, description, path })`.
+4. If the user supplied a logo, replace `public/logo.svg` and `src/app/icon.svg` and set
+   `isPlaceholder: false`; if not, leave the placeholder and say so in your report.
+5. Keep `DEPLOYMENT.md` accurate and append every change to `CHANGELOG.md` under Unreleased.
+6. Run `bun run check:seo` (and `check:mobile`) against the built server. WARN lines (placeholder logo,
+   unreviewed legal pages) are launch blockers to report, not failures to hide.
+
+### Stage 8 — Optional: the docs chat
 
 Build a chat interface for an AI assistant that answers questions about the docs **only if
 `OPENROUTER_FREE_API_KEY` is set in the environment**, and it **always uses the model id
@@ -181,6 +214,7 @@ light/dark theme; a Docker image and Caddyfile for bare metal.
 | `scripts/validate_website.py` | Static rules for the standard (`--template`, `--verbose`, `--json`) |
 | `template/website/scripts/release_docs.py` | Freeze the old version from its tag, promote the new one |
 | `template/website/scripts/check-mobile.mjs` | The mobile gate (Playwright) |
+| `template/website/scripts/check-seo.mjs` | The SEO / legal-pages gate (plain fetch; also works on a static export) |
 | `template-chat/` | Optional overlay: `/api/chat`, widget, helpers, `.env.example` (applied by the scaffolder when the key is set) |
 | `template/website/scripts/deploy.mjs` | Build and deploy to netlify / cloudflare / wasmer, with `--dry-run` |
 | `template/website/scripts/build-pages.mjs` | Static export with baked raw markdown |

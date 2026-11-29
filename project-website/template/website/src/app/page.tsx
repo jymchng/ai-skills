@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookCopy, Bot, ShieldCheck, TerminalSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ import {
 import { Markdown } from "@/components/markdown";
 import { McpPlayground } from "@/components/site/mcp-playground";
 import { LATEST_DOC_VERSION, PROJECT_VERSION } from "@/lib/docs-versions";
+import { buildMetadata } from "@/lib/seo";
 import { QUICKSTART_MD, SITE } from "@/site.config";
 
 /** Icons cycle over the configured features so `site.config.ts` stays data-only. */
@@ -31,6 +33,17 @@ const MCP_CONFIG_MD = `Add the server to an MCP-capable client:
 \`\`\`
 
 The server is stateless and read-only. It exposes **tools** (\`list_doc_versions\`, \`list_docs\`, \`get_doc\`, \`search_docs\`, \`get_quickstart\`, \`get_api_reference\`, \`get_changelog\` — each documentation tool accepts an optional \`version\` argument) and **resources** (\`${SITE.mcpName}://docs/<version>/<slug>\`). Prefer plain HTTP? Every page is raw markdown at \`/api/docs/${LATEST_DOC_VERSION}/<page>.md\`.`;
+
+export const metadata: Metadata = {
+  ...buildMetadata({
+    title: `${SITE.name} — ${SITE.tagline}`,
+    description: SITE.description,
+    path: "/",
+    fullTitle: `${SITE.name} — ${SITE.tagline}`,
+  }),
+  // The home page owns the whole title (no " · name" suffix).
+  title: { absolute: `${SITE.name} — ${SITE.tagline}` },
+};
 
 export default function Home() {
   return (

@@ -14,6 +14,7 @@ import { requireSession } from "@/server/auth/session";
 
 export const metadata: Metadata = {
   title: "Your workspaces",
+  robots: { index: false, follow: false },
 };
 
 /**

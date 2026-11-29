@@ -40,5 +40,7 @@ jobs:
           npx --yes wait-on http://localhost:3000/api/docs --timeout 60000
       - name: Mobile gate
         run: bun run check:mobile http://localhost:3000
+      - name: SEO and legal-pages gate
+        run: bun run check:seo http://localhost:3000
       - name: Static export builds (GitHub Pages / Cloudflare / Wasmer)
         run: bun run build:pages

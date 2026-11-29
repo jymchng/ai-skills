@@ -4,7 +4,7 @@ A Claude Code skill for building production-shaped Next.js web applications. It 
 complete, opinionated project template — App Router, TypeScript, Tailwind CSS, shadcn/ui,
 Drizzle ORM on PostgreSQL, Better Auth with 16 OAuth providers, multi-tenant authorisation,
 Vitest, Playwright, ESLint, Prettier, Husky, commitlint, knip, Docker Compose and GitHub
-Actions — plus eighteen references that explain the reasoning behind each layer, including a
+Actions — plus nineteen references that explain the reasoning behind each layer, including a
 dedicated, data-driven architecture for configurable subscription plans and billing
 durations, first-class user tagging, plan entitlements, server-generated invoice PDFs, and
 the transactional email, background-job, rate-limiting and audit-logging infrastructure the
@@ -111,6 +111,10 @@ project's own `README.md` and `CONTRIBUTING.md` describe day-to-day use.
 | `template/tests/setup.ts` | Global Vitest setup: jsdom polyfills (`matchMedia`, `ResizeObserver`, pointer capture), Testing Library matchers and MSW lifecycle. |
 | `template/e2e/auth.spec.ts`, `template/e2e/projects.spec.ts`, `template/e2e/tenant-isolation.spec.ts` | End-to-end journeys, including cross-tenant access attempts. |
 | `template/src/app/layout.tsx`, `template/src/app/page.tsx` | Root layout (providers, fonts, metadata) and landing page. |
+| `template/src/app/(marketing)/{terms-of-service,privacy-policy,info,contact}/page.tsx`, `template/src/components/layout/site-footer.tsx` | Footer-linked public pages (draft legal text driven by `src/lib/site-config.ts`) and the contact form. |
+| `template/src/lib/seo.ts`, `template/src/app/{opengraph-image,twitter-image}.tsx`, `robots.ts`, `sitemap.ts` | Shared Open Graph/Twitter/canonical metadata helper, default share image, robots and sitemap. |
+| `template/public/logo.svg`, `template/src/app/icon.svg` | Placeholder monogram logo and favicon (replace before launch). |
+| `template/DEPLOYMENT.md`, `template/CHANGELOG.md` | Deployment guide (env vars, migrations, callbacks, verification, rollback, logo replacement) and Keep-a-Changelog log. |
 | `template/src/app/error.tsx`, `loading.tsx`, `not-found.tsx` | Segment-level error, loading and 404 boundaries. |
 | `template/src/app/(auth)/sign-in/page.tsx`, `sign-up/page.tsx` | Sign-in and registration routes. |
 | `template/src/app/dashboard/page.tsx` | Workspace picker: resolves the signed-in user's organisations and redirects straight through when there is exactly one. |
@@ -135,11 +139,11 @@ project's own `README.md` and `CONTRIBUTING.md` describe day-to-day use.
 | `template/src/types/index.ts`, `template/src/styles/globals.css` | Shared type declarations and global styles. |
 | `template/src/instrumentation.ts`, `instrumentation-client.ts` | OpenTelemetry/Sentry hooks for the server and client runtimes. |
 
-The skill itself adds `webapp-project/SKILL.md` (the workflow) and eighteen files under
+The skill itself adds `webapp-project/SKILL.md` (the workflow) and nineteen files under
 `references/`: `architecture.md`, `tooling.md`, `database.md`, `testing.md`, `security.md`,
 `deployment.md`, `monorepo.md`, `state-management.md`, `auth.md`, `auth-oauth-providers.md`,
 `billing.md`, `observability.md`, `subscriptions-and-tagging.md`, `invoicing.md`, `email.md`,
-`background-jobs.md`, `rate-limiting.md` and `audit-logging.md`.
+`background-jobs.md`, `rate-limiting.md`, `audit-logging.md` and `legal-and-seo.md`.
 
 ## 6. Capabilities
 

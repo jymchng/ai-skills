@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { OG_IMAGE_PATH, SITE_ORIGIN } from "@/lib/seo";
 import { SITE } from "@/site.config";
 import { Providers } from "@/components/providers";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
 const geistSans = Geist({
@@ -16,16 +18,30 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Makes every relative canonical / Open Graph URL absolute. Pages build theirs with
+  // `buildMetadata` (src/lib/seo.ts) because Next replaces, not merges, openGraph per page.
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
     default: `${SITE.name} — ${SITE.tagline}`,
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
-  authors: [{ name: `${SITE.name} contributors` }],
+  applicationName: SITE.name,
+  authors: [{ name: SITE.operator }],
   openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: "en_US",
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
-    type: "website",
+    url: SITE_ORIGIN,
+    images: [{ url: `${SITE_ORIGIN}${OG_IMAGE_PATH}`, width: 1200, height: 630, alt: `${SITE.name} — ${SITE.tagline}` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE.name} — ${SITE.tagline}`,
+    description: SITE.description,
+    images: [`${SITE_ORIGIN}${OG_IMAGE_PATH}`],
   },
 };
 
@@ -43,32 +59,7 @@ export default function RootLayout({
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
             <main className="flex-1">{children}</main>
-            <footer className="border-border mt-auto border-t py-6">
-              <div className="text-muted-foreground mx-auto max-w-7xl px-4 text-sm sm:px-6">
-                <p>
-                  {SITE.name} — {SITE.tagline}. The documentation is served straight
-                  from the repository{" "}
-                  <code className="bg-muted rounded px-1 py-0.5 text-xs">
-                    {SITE.docsDir}/
-                  </code>{" "}
-                  markdown; AI agents can consume it via the{" "}
-                  <a className="underline underline-offset-4" href="/api/mcp">
-                    /api/mcp
-                  </a>{" "}
-                  MCP endpoint
-                  {SITE.repoUrl && (
-                    <>
-                      {" "}
-                      ·{" "}
-                      <a className="underline underline-offset-4" href={SITE.repoUrl}>
-                        source
-                      </a>
-                    </>
-                  )}
-                  .
-                </p>
-              </div>
-            </footer>
+            <SiteFooter />
           </div>
         </Providers>
       </body>

@@ -16,8 +16,10 @@ website/
   src/lib/docs-server.ts       server-only: reads markdown, nav, search, link rewriting
   src/app/                     pages and API routes (below)
   src/components/site/         header, mobile nav, sidebar, pager, copy button, version badge/switcher, search, TOC
-  scripts/                     build-pages.mjs  check-mobile.mjs  deploy.mjs  release_docs.py
+  scripts/                     build-pages.mjs  check-mobile.mjs  check-seo.mjs  deploy.mjs  release_docs.py
+  src/lib/seo.ts  legal.ts  contact.ts  buildMetadata(), draft legal text, contact logic
 netlify.toml  wrangler.jsonc  deploy/wasmer/   one config per host
+DEPLOYMENT.md  CHANGELOG.md                     how to deploy; what changed (every change appends)
 .github/workflows/website.yml                   typecheck, build, mobile gate, static export
 ```
 
@@ -35,6 +37,9 @@ netlify.toml  wrangler.jsonc  deploy/wasmer/   one config per host
 | `/api/docs/<version>/bundle.md` | Every page of a version concatenated, for LLM context |
 | `/api/mcp` | MCP server (Streamable HTTP, JSON-RPC 2.0, stateless, CORS) |
 | `/llms.txt` | Machine-readable index pointing at the above |
+| `/info`, `/terms-of-service`, `/privacy-policy`, `/contact` | Footer pages; see `legal-and-seo.md` |
+| `/og.png`, `/robots.txt`, `/sitemap.xml` | Social card, crawler rules, sitemap of the latest docs |
+| `/api/contact` | Contact form endpoint (full-server targets) |
 | `/api/chat` | *Optional.* Docs-grounded assistant proxy to `openrouter/free`; see `chat.md` |
 
 ## Docs model

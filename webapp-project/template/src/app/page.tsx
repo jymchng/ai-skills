@@ -1,10 +1,20 @@
 import Link from "next/link";
 import { ArrowRight, Building2, CreditCard, ShieldCheck, Users } from "lucide-react";
 
+import { Logo } from "@/components/brand/logo";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { buildMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/site-config";
 import { getSession } from "@/server/auth/session";
+
+export const metadata = buildMetadata({
+  title: "Multi-tenant workspaces",
+  description: siteConfig.description,
+  path: "/",
+});
 
 const FEATURES = [
   {
@@ -52,15 +62,7 @@ export default async function LandingPage() {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span
-              aria-hidden="true"
-              className="grid size-8 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
-            >
-              A
-            </span>
-            Acme
-          </Link>
+          <Logo />
 
           <nav className="flex items-center gap-2" aria-label="Account">
             {signedIn ? (
@@ -155,22 +157,7 @@ export default async function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-border/60">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} Acme. Built as a reference implementation.</p>
-          <nav aria-label="Footer" className="flex items-center gap-4">
-            <Link href="/sign-in" className="hover:text-foreground">
-              Sign in
-            </Link>
-            <Link href="/sign-up" className="hover:text-foreground">
-              Create account
-            </Link>
-            <Link href="/dashboard" className="hover:text-foreground">
-              Dashboard
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, TerminalSquare } from "lucide-react";
+import { TerminalSquare } from "lucide-react";
 import { SITE } from "@/site.config";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DocSearchDialog } from "@/components/site/doc-search-dialog";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { ThemeToggle } from "@/components/site/theme-toggle";
-import { LATEST_DOC_VERSION, PROJECT_VERSION } from "@/lib/docs-versions";
+import { LATEST_DOC_VERSION, PROJECT_VERSION, SITE_BASE_PATH } from "@/lib/docs-versions";
 
 const NAV_LINKS = [
   { href: "/docs", label: "Docs" },
@@ -29,9 +29,14 @@ export function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <MobileNav links={NAV_LINKS} />
         <Link href="/" className="flex items-center gap-2" aria-label={`${SITE.name} home`}>
-          <span className="flex size-8 items-center justify-center rounded-lg bg-orange-500/15 text-orange-600 dark:text-orange-400">
-            <Flame className="size-5" />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`${SITE_BASE_PATH}${SITE.logo.src}`}
+            alt=""
+            width={32}
+            height={32}
+            className="size-8 rounded-lg"
+          />
           <span className="text-lg font-bold tracking-tight">{SITE.name}</span>
           <Badge
             variant="secondary"
