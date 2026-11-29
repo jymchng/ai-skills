@@ -135,3 +135,5 @@ Two rules survive any vendor swap:
 - `deployment.md` — environment matrix, release/rollback sequence, platform log drains.
 - `billing.md` — webhook failures as an alerting signal.
 - `architecture.md` — error boundaries and the request lifecycle.
+- `background-jobs.md` — the logging convention every scheduled/triggered job run follows.
+- `audit-logging.md` — where a security-relevant audit entry (a cross-tenant access attempt, a role-escalation attempt) is alerted in addition to being stored.

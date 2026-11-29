@@ -152,3 +152,5 @@ The pre-push hook runs `typecheck` + `test`; CI adds coverage, e2e and build.
 ## Related references
 
 - `subscriptions-and-tagging.md` and `invoicing.md` — the test tables in each (date arithmetic, idempotency, reconciliation, PDF content) follow the same unit/integration split and coverage expectations as this document.
+- `email.md`, `background-jobs.md`, `rate-limiting.md` and `audit-logging.md` — each has its own test table following this same split: fake/in-memory doubles at the unit level, a real store or database at the integration level.
+- `email.md`, `background-jobs.md`, `rate-limiting.md` and `audit-logging.md` — each has its own test table following this document's unit/integration split; none of their tests need a browser.

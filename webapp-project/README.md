@@ -4,9 +4,11 @@ A Claude Code skill for building production-shaped Next.js web applications. It 
 complete, opinionated project template — App Router, TypeScript, Tailwind CSS, shadcn/ui,
 Drizzle ORM on PostgreSQL, Better Auth with 16 OAuth providers, multi-tenant authorisation,
 Vitest, Playwright, ESLint, Prettier, Husky, commitlint, knip, Docker Compose and GitHub
-Actions — plus fourteen references that explain the reasoning behind each layer, including a
+Actions — plus eighteen references that explain the reasoning behind each layer, including a
 dedicated, data-driven architecture for configurable subscription plans and billing
-durations, first-class user tagging, plan entitlements, and server-generated invoice PDFs.
+durations, first-class user tagging, plan entitlements, server-generated invoice PDFs, and
+the transactional email, background-job, rate-limiting and audit-logging infrastructure the
+bundled template does not ship.
 
 The skill is deliberately narrow: it builds a new application from this template, or
 extends an application that already follows it. It is not a general Next.js advice manual
@@ -133,10 +135,11 @@ project's own `README.md` and `CONTRIBUTING.md` describe day-to-day use.
 | `template/src/types/index.ts`, `template/src/styles/globals.css` | Shared type declarations and global styles. |
 | `template/src/instrumentation.ts`, `instrumentation-client.ts` | OpenTelemetry/Sentry hooks for the server and client runtimes. |
 
-The skill itself adds `webapp-project/SKILL.md` (the workflow) and fourteen files under
+The skill itself adds `webapp-project/SKILL.md` (the workflow) and eighteen files under
 `references/`: `architecture.md`, `tooling.md`, `database.md`, `testing.md`, `security.md`,
 `deployment.md`, `monorepo.md`, `state-management.md`, `auth.md`, `auth-oauth-providers.md`,
-`billing.md`, `observability.md`, `subscriptions-and-tagging.md` and `invoicing.md`.
+`billing.md`, `observability.md`, `subscriptions-and-tagging.md`, `invoicing.md`, `email.md`,
+`background-jobs.md`, `rate-limiting.md` and `audit-logging.md`.
 
 ## 6. Capabilities
 
@@ -157,6 +160,12 @@ The skill itself adds `webapp-project/SKILL.md` (the workflow) and fourteen file
   server-generated, numbered, immutable invoice and credit-note PDFs. Neither is wired into
   the bundled template's example app — they are architecture to build to when a request
   asks for configurability the fixed example does not provide.
+- **Platform operations the bundled template doesn't ship** — `references/email.md`,
+  `references/background-jobs.md`, `references/rate-limiting.md` and
+  `references/audit-logging.md` cover transactional email, scheduled sweeps/async work,
+  rate limiting beyond Better Auth's own endpoints, and privileged-action audit logging —
+  four concrete, confirmed gaps between "the demo runs" and "this is production-ready,"
+  with a worked implementation shape for each.
 - **Quality** — Vitest unit and integration tests, Playwright journeys, coverage
   thresholds, ESLint with zero-warning policy, Prettier, knip, commitlint and Husky.
 - **Delivery** — Docker Compose for local data, GitHub Actions for CI, deployment and
@@ -188,9 +197,11 @@ The skill itself adds `webapp-project/SKILL.md` (the workflow) and fourteen file
   be provisioned by the agent; it wires configuration and tells you which values to supply.
 - The template establishes structure and guardrails, not product features: dashboards,
   billing plans and email templates are examples to extend, not finished surfaces.
-- `references/subscriptions-and-tagging.md` and `references/invoicing.md` are
-  architecture guidance, not bundled code — applying them means writing new schema,
-  services and screens in the generated project, following the patterns described.
+- `references/subscriptions-and-tagging.md`, `references/invoicing.md`, `references/email.md`,
+  `references/background-jobs.md`, `references/rate-limiting.md` and
+  `references/audit-logging.md` are architecture guidance, not bundled code — applying
+  them means writing new schema, services and screens in the generated project, following
+  the patterns described.
 - Automated accessibility, load and penetration testing are not part of the gates.
 - The migration baseline (`0000_init.sql` plus `0001_invitations_and_auth_columns.sql`) is
   an example schema. Changing it before a production release is normal; changing it after
@@ -230,10 +241,11 @@ This revision was validated by actually running the gates, not only by reading t
   boundary live in `tests/test_skill_assets.py` and pass.
 
 What was **not** executed: `pnpm test:e2e` (Playwright needs installed browsers and a
-running build, neither provisioned in the authoring environment), and
-`references/subscriptions-and-tagging.md` / `references/invoicing.md` describe an
-architecture to build, not code in `template/` — there is nothing runnable to validate
-there beyond the documents' internal consistency with the rest of the skill.
+running build, neither provisioned in the authoring environment), and the six documents
+`subscriptions-and-tagging.md`, `invoicing.md`, `email.md`, `background-jobs.md`,
+`rate-limiting.md` and `audit-logging.md` describe an architecture to build, not code in
+`template/` — there is nothing runnable to validate there beyond the documents' internal
+consistency with the rest of the skill.
 
 Run the structural tests yourself with:
 

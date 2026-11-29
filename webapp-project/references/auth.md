@@ -175,3 +175,5 @@ The helper shape survives a provider swap better than the provider does: keep ev
 ## Related references
 
 - `subscriptions-and-tagging.md` — extends this document's role/permission pattern with entitlements: a role answers "may this user act on this resource," an entitlement answers "does this user's plan include this capability," and the two checks compose rather than one standing in for the other.
+- `email.md` — the verification and password-reset transport this document assumes exists; it does not yet, which is why `requireEmailVerification` is `false` in `src/server/auth/index.ts`.
+- `audit-logging.md` — role changes and member removal are exactly the "privileged action" this document says must be audited, with no table behind that word until that document is implemented.

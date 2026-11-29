@@ -185,3 +185,4 @@ Two limits are worth knowing before you commit:
 ## Related references
 
 - `subscriptions-and-tagging.md` and `invoicing.md` — apply these same conventions (stable ids separate from display names, soft-delete over hard-delete where history must survive, no enum for an admin-managed catalogue) to the subscription, tag, entitlement and invoice tables they describe.
+- `audit-logging.md` — the `audit_log` table's indexing and immutability follow the same conventions as every other append-only table here; there is no such table in the bundled schema yet.
