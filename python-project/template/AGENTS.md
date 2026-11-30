@@ -44,7 +44,11 @@ uv run nox -s build_check   # twine check --strict + archive contents
 6. **`.cache/` is not source.** It is the workspace-local uv cache (`UV_CACHE_DIR=.cache/uv`),
    ignored by git, by ruff, by pytest and by the sdist guard. Do not commit it, walk it, or
    ship it.
-7. **A test is the evidence.** "I checked it manually" is not a result; a test that fails
+7. **Distributions ship only what users need.** The wheel carries the package; the sdist
+   carries `src/`, README, LICENSE, CHANGELOG and `pyproject.toml`. Never add `tests/`,
+   `docs/`, `scripts/`, `uv.lock` or CI files to either: `scripts/check_dist.py` fails
+   `build_check` on them. Widen the `include` list only for a file users of the package need.
+8. **A test is the evidence.** "I checked it manually" is not a result; a test that fails
    before the fix and passes after it is.
 
 ## Layout

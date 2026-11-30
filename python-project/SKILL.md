@@ -38,7 +38,12 @@ because the files look right — run the sessions and quote the output.
 6. **Ask before irreversible or outward-facing steps.** Changing the global coverage floor,
    rewriting a build backend, deleting a workflow, and anything that publishes a release are
    decisions for the project owner.
-7. **No secrets in configuration, ever.** Tokens come from the environment or from OIDC. A hook
+7. **Ship only what users need.** The wheel and the sdist contain the package source and the few
+   metadata files a recipient needs, and nothing else: no `tests/`, no `docs/`, no `scripts/`, no
+   `uv.lock`, no CI or agent files, no caches. Every distribution is an allowlist declared in
+   `pyproject.toml`, and `scripts/check_dist.py` opens both archives and fails `build_check` on any
+   stray member. A green build with a bloated wheel is a failed build. See stage 3.
+8. **No secrets in configuration, ever.** Tokens come from the environment or from OIDC. A hook
    that detects private keys runs on every commit, and release publication uses Trusted Publishing
    rather than a long-lived API token.
 
@@ -136,6 +141,23 @@ The documented defaults, and why they are the defaults:
 | ty | `[tool.ty.src] include = [src, scripts, tests]` | the package, its utility scripts and its tests are all type-checked |
 | pytest | `--strict-markers`, `--strict-config`, `filterwarnings = ["error"]` | a typo in a marker or a config key is a failure, and warnings are defects |
 | coverage | `branch = true`, `fail_under = 81`, `precision = 1` | see stage 5 |
+
+**Distribution contents — allowlist, never "everything in the repo".** Both archives are
+user-facing downloads, so they carry only what the user needs:
+
+| Archive | Contains | Never contains |
+| - | - | - |
+| wheel | `src/{{package_name}}/` and the generated `.dist-info` | `tests/`, `docs/`, `scripts/`, `examples/`, `conftest.py`, `test_*.py`, `uv.lock`, any stray top-level directory |
+| sdist | `src/`, `README.md`, `LICENSE`, `CHANGELOG.md`, `pyproject.toml` (+ Hatchling's `PKG-INFO` and `.gitignore`) | `tests/`, `docs/`, `scripts/`, `uv.lock`, `noxfile.py`, `.github/`, `AGENTS.md`/`CLAUDE.md`, `.cache/`, `.nox/`, `.venv/`, `dist/`, `htmlcov/` |
+
+Mechanics: `[tool.hatch.build.targets.wheel]` sets `packages = ["src/<pkg>"]` plus an `exclude`
+for test modules; `[tool.hatch.build.targets.sdist]` uses an explicit `include` list (an
+allowlist) instead of VCS listing or a deny-list. When adding a file to the repository, the
+question is "does a user of the package need it?", not "is it excluded yet?". When adapting an
+existing project, run `uv build` and list both archives (`unzip -l dist/*.whl`,
+`tar tzf dist/*.tar.gz`) before and after, and report anything that was removed. The only
+justification for shipping `tests/` is a downstream-packager requirement the project owner has
+stated; record it as a named deviation, never as a default.
 
 Tests are linted and formatted like everything else. A directory excluded from ruff is a directory
 whose imports, unused names and formatting nobody checks.
@@ -341,7 +363,7 @@ table and to this list in the same change.
 | `tests_integration` | `tests/integration` only, no coverage | no | all supported |
 | `coverage` | full suite, floor, terminal + XML + HTML reports | no | primary |
 | `build` | `uv build` into a clean `dist/` | no | primary |
-| `build_check` | clean, build, `twine check --strict`, archive-content assertions | yes | primary |
+| `build_check` | clean, build, `twine check --strict`, archive-content assertions (no `tests/`, `docs/`, `scripts/`, lockfile in either archive) | yes | primary |
 | `prek` | `prek run --all-files` | yes | primary |
 | `clean` | remove build, coverage and cache artefacts | no | none |
 
@@ -360,7 +382,8 @@ table and to this list in the same change.
 * **Security** — typed, pinned runtime dependencies; no secrets in code or config; a private-key
   hook on every commit; OIDC for publishing.
 * **Reproducibility** — committed lockfile, `--frozen` in CI, static version asserted against the
-  tag, sdist contents declared explicitly.
+  tag, sdist contents declared explicitly as an allowlist, wheel and sdist free of `tests/`, `docs/` and
+  other repository-only files.
 
 ## Anti-patterns this skill exists to prevent
 
@@ -378,6 +401,8 @@ appears to:
 * a `pre-commit` hook that runs the whole suite, and a team that has learned `--no-verify`;
 * workflows that pass with `permissions: write-all`, or actions pinned to a mutable tag;
 * a `MANIFEST.in` shipped next to a Hatchling build, where it does nothing;
+* a wheel or sdist that carries `tests/`, `docs/`, `scripts/`, `uv.lock` or CI files because the
+  include list was a deny-list, or a VCS listing nobody inspected;
 * a cache directory inside the project that the linters then walk.
 
 ## Script index

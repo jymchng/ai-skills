@@ -5,6 +5,11 @@ set of globs: both would accept a wheel that ships ``tests/`` or an sdist that
 sweeps up the workspace-local ``.cache/`` directory. Nobody notices either until a
 release is downloaded, so the archive members are inspected here while the build
 session still has them on disk.
+
+Policy: a distribution carries ONLY what a user needs. The wheel holds the package
+and its metadata; the sdist holds the source, README, LICENSE, CHANGELOG and
+pyproject.toml. Tests, docs, scripts, lockfiles, CI config and agent files stay in
+the repository.
 """
 
 from __future__ import annotations
@@ -29,13 +34,28 @@ ALLOWED_SDIST_ENTRIES = frozenset(
         "README.md",
         "pyproject.toml",
         "src",
-        "tests",
-        "uv.lock",
     }
 )
 # Workspace-local caches and outputs. They are excluded from every tool, but a glob
 # in the sdist include list is not a tool, so they need an explicit guard as well.
 FORBIDDEN_SDIST_DIRS = frozenset({".cache", ".nox", ".venv", "dist", "htmlcov"})
+# Repository-only content that must never reach either archive, anywhere in the tree.
+FORBIDDEN_DIRS = frozenset(
+    {"tests", "test", "docs", "doc", "examples", "scripts", "benchmarks", ".github", "skills"}
+)
+FORBIDDEN_FILES = frozenset({"conftest.py", "uv.lock", "noxfile.py", "AGENTS.md", "CLAUDE.md"})
+
+
+def _forbidden_members(names: list[str]) -> list[str]:
+    """Return archive members that are repository-only content, not distribution content."""
+    found: set[str] = set()
+    for name in names:
+        parts = pathlib.PurePosixPath(name).parts
+        if any(part in FORBIDDEN_DIRS for part in parts[:-1]):
+            found.add(name)
+        elif parts and (parts[-1] in FORBIDDEN_FILES or parts[-1].startswith("test_")):
+            found.add(name)
+    return sorted(found)
 
 
 def _second_level(names: list[str]) -> set[str]:
@@ -62,6 +82,9 @@ def _check_wheel(path: pathlib.Path) -> list[str]:
     )
     if stray:
         problems.append(f"{path.name}: unexpected top-level entries {stray}")
+    extras = _forbidden_members(names)
+    if extras:
+        problems.append(f"{path.name}: ships non-package files {extras[:10]}")
     return problems
 
 
@@ -85,6 +108,9 @@ def _check_sdist(path: pathlib.Path) -> list[str]:
     unexpected = sorted(entries - ALLOWED_SDIST_ENTRIES - FORBIDDEN_SDIST_DIRS)
     if unexpected:
         problems.append(f"{path.name}: unexpected entries {unexpected}")
+    extras = _forbidden_members(names)
+    if extras:
+        problems.append(f"{path.name}: ships non-distribution files {extras[:10]}")
     if "pyproject.toml" not in entries:
         problems.append(f"{path.name}: no pyproject.toml, the archive cannot be rebuilt")
     return problems

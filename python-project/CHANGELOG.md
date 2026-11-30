@@ -14,6 +14,21 @@ Two rules make the file useful rather than decorative:
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking for re-scaffolds:** distributions now ship only what users need. The sdist
+  no longer carries `tests/` or `uv.lock`, and both archives exclude test modules.
+  Files: `template/pyproject.toml` (sdist `include` allowlist, `exclude` on wheel and
+  sdist), `template/MANIFEST.in` (`prune tests/docs/scripts`).
+- `template/scripts/check_dist.py` rejects `tests/`, `docs/`, `scripts/`, `examples/`,
+  `.github/`, `conftest.py`, `test_*.py`, `uv.lock` and agent files anywhere in the wheel
+  or sdist, not only at the sdist's top level.
+- `SKILL.md` (operating rule 7, stage 3 table, anti-patterns), `references/manifests.md`,
+  `references/tooling.md`, `references/project-types.md`, `template/AGENTS.md` and
+  `README.md` state the lean-distribution rule.
+- `scripts/validate_template.py`: fails if the sdist include list names `/tests`,
+  `/docs`, `/scripts` or `/uv.lock`, or if `check_dist.py` stops forbidding them.
+
 ## [1.1.0] — 2026-02-14
 
 ### Added

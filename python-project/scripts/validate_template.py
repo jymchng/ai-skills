@@ -773,6 +773,14 @@ def check_scripts(template: pathlib.Path, report: Report) -> None:
     for needed in ("ALLOWED_SDIST_ENTRIES", "FORBIDDEN_SDIST_DIRS", "def check("):
         if needed not in source:
             report.error("scripts", f"check_dist.py does not define {needed}")
+    if "FORBIDDEN_DIRS" not in source or "tests" not in source.split("FORBIDDEN_DIRS", 1)[1][:200]:
+        report.error("scripts", "check_dist.py does not forbid tests/ and docs/ in the archives")
+    pyproject = read_text(template / "pyproject.toml")
+    sdist_table = pyproject.split("[tool.hatch.build.targets.sdist]", 1)[-1].split("\n[tool.", 1)[0]
+    include_list = sdist_table.split("include = [", 1)[-1].split("]", 1)[0]
+    for banned in ('"/tests"', '"/docs"', '"/scripts"', '"/uv.lock"'):
+        if banned in include_list:
+            report.error("scripts", f"sdist include list ships {banned}; archives must be lean")
     report.ok("scripts", "check_dist.py asserts sdist contents and stray wheel entries")
 
 

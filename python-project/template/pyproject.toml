@@ -55,22 +55,28 @@ dev = [
 [tool.hatch.build.targets.wheel]
 # src layout: the import name resolves only after an install or an explicit
 # PYTHONPATH, so a stale in-repo copy can never shadow the built package.
+# The wheel is the installed product: package code only. No tests, docs, scripts or
+# examples, and `exclude` is a second line of defence in case a test module is ever
+# placed inside the package.
 packages = ["src/{{package_name}}"]
+exclude = ["**/tests/**", "**/test_*.py", "**/*_test.py", "**/conftest.py"]
 
 [tool.hatch.build.targets.sdist]
 # Declared explicitly instead of relying on VCS listing so the sdist is identical
-# whether it is built from a clone or from an export without .git. LICENSE and
-# CHANGELOG.md are in the list because an sdist a recipient cannot redistribute and
-# cannot read the history of is an incomplete distribution.
+# whether it is built from a clone or from an export without .git. The list is an
+# allowlist of what a recipient needs to read, redistribute and rebuild the package:
+# source, README (the long description), LICENSE, CHANGELOG.md and pyproject.toml.
+# Deliberately absent: tests/, docs/, scripts/, uv.lock, CI config and agent files.
+# Those are repository concerns; shipping them bloats every download and mirrors
+# internals. scripts/check_dist.py fails the build if any of them appears.
 include = [
   "/src",
-  "/tests",
   "/README.md",
   "/LICENSE",
   "/CHANGELOG.md",
   "/pyproject.toml",
-  "/uv.lock",
 ]
+exclude = ["**/tests/**", "**/test_*.py", "**/conftest.py", "**/__pycache__"]
 
 [tool.ruff]
 line-length = 100

@@ -65,7 +65,8 @@ worth confirming rather than changing:
 
 For a library that should *not* be publishable yet — an internal helper package — keep everything
 and remove only the `publish` job from `release.yml`. Do not delete `build_check`; the archives are
-still the cheapest proof that the wheel contains the package and nothing else.
+still the cheapest proof that the wheel contains the package and nothing else: no `tests/`, no
+`docs/`, no scripts.
 
 ### Application / service
 
