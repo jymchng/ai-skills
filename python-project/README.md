@@ -256,7 +256,7 @@ account is not knowable from the project name. The scaffolder, `pyproject.toml` 
 | CI fails on a stale lock | `--frozen` refuses to re-resolve | Run `uv lock` locally and commit the result |
 | `ty` reports a version it cannot find | A second Python version pinned outside `requires-python` | Delete the duplicate; ruff's `target-version` and ty's analysis version must both derive from `requires-python` |
 | `twine check` rejects the distribution | Wrong glob (`dist/*` swallows `dist/.gitignore`) | Use `dist/*.whl dist/*.tar.gz`, as the template's session does |
-| `build_check` fails on archive contents | `tests/` or `.cache/` reached the sdist | Fix `[tool.hatch.build.targets.sdist]`; `scripts/check_dist.py` names the offending entry |
+| `build_check` fails on archive contents | `tests/`, `docs/`, `scripts/`, `uv.lock` or `.cache/` reached the wheel or sdist | Fix `[tool.hatch.build.targets.sdist]`; `scripts/check_dist.py` names the offending entry |
 | Coverage drops after a refactor | New branches without tests | `nox -s coverage` for the missing-lines report; do not lower the floor to make it pass |
 | A session passes locally but fails in CI | Something is installed outside the lock | Every gate must run through `uv run --frozen`; a globally installed ruff hides a missing pin |
 

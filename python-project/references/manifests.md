@@ -102,19 +102,26 @@ developer tools into user environments.
 ```toml
 [tool.hatch.build.targets.wheel]
 packages = ["src/{{package_name}}"]
+exclude = ["**/tests/**", "**/test_*.py", "**/*_test.py", "**/conftest.py"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/README.md", "/pyproject.toml", "/uv.lock"]
+include = ["/src", "/README.md", "/LICENSE", "/CHANGELOG.md", "/pyproject.toml"]
+exclude = ["**/tests/**", "**/test_*.py", "**/conftest.py", "**/__pycache__"]
 ```
+
+**Distributions carry only what a user needs.** No `tests/`, `docs/`, `scripts/`, `examples/`,
+`uv.lock`, `noxfile.py`, `.github/` or agent files in either archive. The sdist `include` is an
+allowlist: a new top-level file is out of the archive until someone argues it in.
 
 `packages` encodes the `src/` layout: the import name resolves only after an install or an explicit
 `PYTHONPATH`, so a stale in-repo copy can never shadow the built package.
 
 The sdist include list is declared explicitly instead of relying on VCS listing, so the archive is
 identical whether it is built from a clone or from an export without `.git`. The list is also the
-contract `scripts/check_dist.py` enforces: allowed top-level entries are `.gitignore`, `PKG-INFO`,
-`README.md`, `pyproject.toml`, `src`, `tests`, `uv.lock`, and Hatchling adds the `.gitignore` and
-`PKG-INFO` itself.
+contract `scripts/check_dist.py` enforces: allowed top-level entries are `.gitignore`, `CHANGELOG.md`,
+`LICENSE`, `PKG-INFO`, `README.md`, `pyproject.toml` and `src`, and Hatchling adds the `.gitignore`
+and `PKG-INFO` itself. The checker also rejects, anywhere in either archive, `tests/`, `docs/`,
+`scripts/`, `examples/`, `.github/`, `conftest.py`, `test_*.py`, `uv.lock` and agent files.
 
 ### `[tool.ruff]` and `[tool.ruff.lint]`
 

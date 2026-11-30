@@ -5,12 +5,16 @@
 # that only work with setuptools), and delete it otherwise so there is exactly one
 # source of packaging truth.
 
+# Allowlist only: source, README, LICENSE, CHANGELOG, pyproject. No tests/, docs/,
+# scripts/ or uv.lock; scripts/check_dist.py fails the build if they appear.
 include README.md
+include LICENSE
+include CHANGELOG.md
 include pyproject.toml
-include uv.lock
 
 recursive-include src *.py
-recursive-include tests *.py
-recursive-include scripts *.py
+prune tests
+prune docs
+prune scripts
 
 global-exclude __pycache__ *.py[cod] .DS_Store

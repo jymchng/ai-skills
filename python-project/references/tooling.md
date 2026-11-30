@@ -90,6 +90,9 @@ Hatchling builds the sdist and the wheel. Three properties matter here more than
   `license`, which the template's metadata uses.
 * sdist contents are declared explicitly under `[tool.hatch.build.targets.sdist]`, so a build from
   a clone and a build from an export without `.git` produce identical archives.
+* the sdist list is an allowlist (source, README, LICENSE, CHANGELOG, `pyproject.toml`): `tests/`,
+  `docs/`, `scripts/` and `uv.lock` are repository content, not distribution content, and
+  `scripts/check_dist.py` fails the build if any reaches either archive.
 * `[tool.hatch.build.targets.wheel]` packages `src/{{package_name}}`, matching the `src/` layout
   that keeps the importable package out of the project root.
 
