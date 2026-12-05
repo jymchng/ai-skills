@@ -34,9 +34,17 @@ drawers, icon-only buttons, hidden-then-shown content), so test them as new comp
 1. Automated: axe-core / Lighthouse / pa11y via the project's tooling or `@axe-core/playwright`,
    at mobile and desktop viewports, on each state (open drawer, open dialog, error state).
 2. Manual keyboard pass through every changed flow.
+2b. **Scan inside every surface.** Names, roles and focus order must be checked with each panel,
+   drawer and dialog *open*, not only on the route's default view: code-split surfaces are not
+   in the DOM until opened, which is how nine icon-only buttons passed a "0 unnamed controls"
+   check. `surface-inventory.md` (Phase 1) is the list; gates 9-10 require each key to be
+   re-tested.
 3. Screen reader spot-check where available (VoiceOver iOS/macOS, TalkBack, NVDA) for new
    overlays and navigation. If none is available, say so.
-4. Contrast and target-size measurement for new/changed components.
+4. Contrast and target-size measurement for new/changed components. For targets, measure the
+   **effective hit area** including a transparent `::after` inset, and confirm with a real tap
+   just outside the painted box — the painted box is a proxy, and this skill recommends
+   enlarging targets without enlarging it.
 
 Automated tools find roughly a third of issues. Report exactly what was run: "axe: 0 violations on
 12 states; keyboard pass done on drawer and checkout; no screen reader available" — never "WCAG

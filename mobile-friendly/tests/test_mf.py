@@ -19,6 +19,11 @@ sys.modules["mf"] = mf
 spec.loader.exec_module(mf)
 
 LONG = "Observed on the running application with a touch profile, reproduced twice. " * 4
+SURFACES = ("| Key | Surface | Route | How it opens | Opened | Scanned |\n"
+            "| - | - | - | - | - | - |\n"
+            "| output-console | Output panel, console tab | /builder | dock button, tab | yes | "
+            "L1 no child spills the panel; A1 every icon control named |\n")
+VERDICT = "VERDICT: PASS 248/248 checks (9 viewports) — scripts/mf-layout-audit.mjs"
 
 
 def run(root: Path, *args: str) -> subprocess.CompletedProcess:
@@ -81,7 +86,7 @@ def pass_gates(app: Path, upto: int) -> None:
     vp = " ".join(mf.VIEWPORTS_INTERROGATION)
     docs = {
         0: {},
-        1: {"mobile-interrogation.md": LONG + vp},
+        1: {"mobile-interrogation.md": LONG + vp, "surface-inventory.md": SURFACES},
         2: {"findings.md": FINDING, "evidence-index.md": LONG + " MF-001"},
         3: {"gap-register.md": "| ID | Findings | Class | Gap |\n| - | - | - | - |\n"
             "| GAP-001 | MF-001 | Critical | No mobile navigation at all |\n" + LONG},
@@ -97,6 +102,39 @@ def pass_gates(app: Path, upto: int) -> None:
         complete(app, n, docs[n])
         r = run(app, "gate", str(n))
         assert r.returncode == 0, r.stderr
+
+
+def pass_gate_one(app: Path, surfaces: str = SURFACES) -> None:
+    """Record gate 0, then fill Phase 1 with a given surface inventory."""
+    complete(app, 0)
+    assert run(app, "gate", "0").returncode == 0
+    complete(app, 1, {"mobile-interrogation.md": LONG + " ".join(mf.VIEWPORTS_INTERROGATION),
+                      "surface-inventory.md": surfaces})
+
+
+def measured(app: Path, **over: str) -> None:
+    """Complete Phase 9 with verdict-bearing results (any file overridable)."""
+    docs = {"test-summary.md": LONG + " ".join(mf.VIEWPORTS_TESTING) + " output-console",
+            "layout-results.md": LONG + "\n" + VERDICT + " output-console",
+            "interaction-results.md": LONG + "\n" + VERDICT,
+            "regression-results.md": LONG + "\n" + VERDICT}
+    docs.update(over)
+    complete(app, 9, docs)
+
+
+def pass_eight(app: Path) -> None:
+    """Close Phase 8: the task register must be Done before gate 8 passes."""
+    task = art(app) / "07-implementation-plan" / "implementation-task-register.md"
+    task.write_text(task.read_text().replace("| Open |", "| Done |"))
+    complete(app, 8)
+
+
+def unlocked(app: Path) -> None:
+    run(app, "init")
+    pass_gates(app, 7)
+    assert run(app, "begin-implementation").returncode == 0
+    pass_eight(app)
+    assert run(app, "gate", "8").returncode == 0
 
 
 def test_init_creates_stubs_that_fail_gate_zero(app: Path) -> None:
@@ -124,6 +162,124 @@ def test_happy_path_unlocks_implementation(app: Path) -> None:
     task.write_text(task.read_text().replace("| Open |", "| Done |"))
     complete(app, 8)
     assert run(app, "gate", "8").returncode == 0
+
+
+def test_gate_nine_requires_a_measured_verdict(app: Path) -> None:
+    """A results file made only of prose cannot fail, so it cannot prove anything."""
+    unlocked(app)
+    complete(app, 9, {"test-summary.md": LONG + " ".join(mf.VIEWPORTS_TESTING) + " output-console"})
+    r = run(app, "gate", "9")
+    assert r.returncode == 1
+    assert "VERDICT" in r.stderr and "layout-results.md" in r.stderr
+
+
+def test_verdict_needs_a_count_and_a_script(app: Path) -> None:
+    unlocked(app)
+    measured(app, **{"layout-results.md": LONG + "\nVERDICT: PASS — it looked fine"})
+    r = run(app, "gate", "9")
+    assert r.returncode == 1 and "check count" in r.stderr
+    measured(app, **{"layout-results.md": LONG + "\nVERDICT: PASS 12/12 checks"})
+    r = run(app, "gate", "9")
+    assert r.returncode == 1 and "must name the script" in r.stderr
+
+
+def test_gate_nine_rejects_a_failing_verdict(app: Path) -> None:
+    unlocked(app)
+    measured(app, **{"layout-results.md": LONG + "\nVERDICT: FAIL 240/248 checks — x.mjs"})
+    r = run(app, "gate", "9")
+    assert r.returncode == 1 and "records a failing harness" in r.stderr
+
+
+def test_verdict_not_run_belongs_in_limitations(app: Path) -> None:
+    unlocked(app)
+    measured(app, **{"layout-results.md": LONG + "\nVERDICT: NOT RUN — no browser available"})
+    r = run(app, "gate", "9")
+    assert r.returncode == 1 and "belongs in limitations.md" in r.stderr
+
+
+def test_gate_nine_passes_with_verdicts_and_surfaces(app: Path) -> None:
+    unlocked(app)
+    measured(app)
+    r = run(app, "gate", "9")
+    assert r.returncode == 0, r.stderr
+
+
+def test_surface_never_opened_fails_gate_one(app: Path) -> None:
+    """Code-split panels are not in the DOM until opened; the inventory is the checklist."""
+    run(app, "init")
+    pass_gate_one(app, SURFACES.replace("| yes |", "| no |"))
+    r = run(app, "gate", "1")
+    assert r.returncode == 1 and "Opened is 'no'" in r.stderr
+
+
+def test_surface_duplicate_key_fails_gate_one(app: Path) -> None:
+    run(app, "init")
+    header = SURFACES.splitlines()[:2]
+    row = SURFACES.splitlines()[2]
+    pass_gate_one(app, "\n".join([*header, row, row]) + "\n")
+    r = run(app, "gate", "1")
+    assert r.returncode == 1 and "appears twice" in r.stderr
+
+
+def test_empty_surface_inventory_fails_gate_one(app: Path) -> None:
+    run(app, "init")
+    pass_gate_one(app, "Nothing opened yet.")
+    r = run(app, "gate", "1")
+    assert r.returncode == 1 and "no `| Key | Surface |" in r.stderr
+
+
+def test_no_surfaces_is_a_valid_answer(app: Path) -> None:
+    """An honest, evidenced 'none' must pass; the same 200-char floor still applies."""
+    run(app, "init")
+    pass_gate_one(app, "No surfaces: " + LONG + " The router has one static route, and no tab, "
+                   "panel, drawer, dialog or popover trigger exists in the rendered DOM.")
+    assert run(app, "gate", "1").returncode == 0
+
+
+def test_unrevisited_surface_fails_gate_ten(app: Path) -> None:
+    unlocked(app)
+    measured(app)
+    assert run(app, "gate", "9").returncode == 0
+    complete(app, 10, {"p0-p1-revisit.md": LONG + " MF-001"})
+    r = run(app, "gate", "10")
+    assert r.returncode == 1 and "output-console" in r.stderr
+    complete(app, 10, {"p0-p1-revisit.md": LONG + " MF-001 output-console"})
+    assert run(app, "gate", "10").returncode == 0
+
+
+def test_verdict_command_writes_a_passing_line(app: Path) -> None:
+    run(app, "init")
+    r = run(app, "verdict", "--results", "layout-results.md", "--checks", "248",
+            "--viewports", "9", "--script", "scripts/mf-layout-audit.mjs", "--write")
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.startswith("VERDICT: PASS 248/248 checks (9 viewports)")
+    body = (art(app) / "09-testing" / "layout-results.md").read_text()
+    assert "VERDICT: PASS 248/248 checks" in body
+    assert mf.VERDICT_RE.search(body)
+
+
+def test_verdict_command_records_failures_and_exits_nonzero(app: Path) -> None:
+    run(app, "init")
+    r = run(app, "verdict", "--results", "interaction-results.md", "--checks", "22",
+            "--fail", "2", "--script", "scripts/mf-interact.mjs")
+    assert r.returncode == 1
+    assert "VERDICT: FAIL 20/22 checks" in r.stdout
+
+
+def test_verdict_command_refuses_unreproducible_claims(app: Path) -> None:
+    run(app, "init")
+    for args in (["--results", "layout-results.md", "--checks", "10", "--script", "it looked fine"],
+                 ["--results", "layout-results.md", "--checks", "0", "--script", "a.mjs"],
+                 ["--results", "test-summary.md", "--checks", "5", "--script", "a.mjs"]):
+        assert run(app, "verdict", *args).returncode == 2
+
+
+def test_verdict_command_refuses_a_second_verdict(app: Path) -> None:
+    run(app, "init")
+    base = ["--results", "layout-results.md", "--checks", "10", "--script", "a.mjs", "--write"]
+    assert run(app, "verdict", *base).returncode == 0
+    r = run(app, "verdict", *base)
+    assert r.returncode == 1 and "already has a verdict" in r.stderr
 
 
 def test_begin_implementation_refused_before_gates(app: Path) -> None:

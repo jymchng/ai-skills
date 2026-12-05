@@ -38,8 +38,14 @@ screen is assessed in each relevant device class.
 Coverage, in this order:
 
 1. **Enumerate** routes (router config + sitemap + navigation + links in the DOM).
-2. **Visit** each route; open each tab, dropdown, modal, drawer, context menu, form, settings
-   screen and complex widget.
+2. **Visit** each route, then **open every surface on it**: each tab, panel, drawer, modal,
+   popover, context menu, form, settings screen and complex widget. Record each one in
+   `01-interrogation/surface-inventory.md` with a stable key, how it opens, and what you asserted
+   inside it. This is not bookkeeping: modern frameworks code-split, so a panel that is
+   `dynamic`/lazy is **not in the DOM** until opened, and any scan of the loaded page silently
+   skips it. A run that reported "0 unnamed controls" while nine icon-only buttons sat inside
+   unmounted panels had exactly this bug. `mf.py gate 1` reads the inventory; gates 9-10 require
+   every key to be re-tested.
 3. **Run the journeys**: sign-in/up, navigate sections, create/edit/delete, search/filter,
    upload, open actions, view details, multi-step flows, trigger validation errors, recover from
    failures.
@@ -47,7 +53,10 @@ Coverage, in this order:
    items, RTL or long-word strings if the product is localised.
 5. **Interactions** on a touch profile: tap, scroll (vertical, horizontal, nested), expand and
    collapse, drag-and-drop, focus an input with the keyboard open (emulate via visual viewport or
-   a real device), back navigation, toast dismissal, sticky elements.
+   a real device), back navigation, toast dismissal, sticky elements. For fixed or floating
+   chrome, scroll to the **end** of the document and hit-test what is under it
+   (`document.elementFromPoint`) — overlap is invisible in a screenshot cropped above the footer
+   and invisible to a `scrollHeight` probe.
 6. **Components**: for each class in the component inventory note desktop behaviour, mobile
    behaviour, whether the interaction model must change.
 
@@ -66,15 +75,28 @@ inaccessibility; orientation and context in navigation; feedback; error recovery
 ### Automated probes (starting points, then look)
 
 ```js
-// horizontal overflow: elements wider than the viewport
-[...document.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > innerWidth + 1)
-// small touch targets
+// page-level overflow: the viewport probe below MISSES container overflow, which is the common
+// real defect inside a panel or toolbar. Run both.
+document.documentElement.scrollWidth - innerWidth
+// container overflow: a child painting outside a clipping/scrolling ancestor
+[...document.querySelectorAll('*')].flatMap(parent =>
+  [...parent.children].filter(child => {
+    const p = parent.getBoundingClientRect(), c = child.getBoundingClientRect();
+    const clips = getComputedStyle(parent).overflow !== 'visible';
+    return c.width && (clips || parent.scrollWidth > parent.clientWidth) &&
+      (c.right > p.right + 1 || c.left < p.left - 1 || c.bottom > p.bottom + 1);
+  }).map(child => child.tagName + '.' + child.className));
+// small touch targets: measure the EFFECTIVE hit area, including a transparent ::after inset
 [...document.querySelectorAll('a,button,input,select,textarea,[role=button],[tabindex]')]
   .filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.width < 24 || r.height < 24); })
 // hover-only rules in loaded CSS: grep stylesheets for :hover that reveal display/visibility/opacity
+// every surface: enumerate from the router AND from what opening things reveals
+[...document.querySelectorAll('[role=tab],[aria-expanded],[aria-haspopup],[data-panel-trigger]')]
 ```
 
-Counts are leads, not findings; confirm visually and by interaction.
+Counts are leads, not findings; confirm visually and by interaction. A probe measures a proxy —
+the painted box, the visible page, the mounted tree — so state the property you actually need
+before trusting the number.
 
 ## Phase 2 — findings
 
