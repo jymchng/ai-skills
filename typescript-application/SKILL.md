@@ -141,6 +141,7 @@ untrusted pull request, and verify the live URL rather than trusting a zero exit
 | `references/backend-api.md` | Designing HTTP routes, the error model, OpenAPI, pagination, idempotency. |
 | `references/persistence.md` | Choosing a data layer, designing schema, writing migrations and transactions. |
 | `references/security.md` | Authentication, authorization, tenancy, browser security, OWASP controls. |
+| `references/oauth-pkce.md` | Implementing an authorization-code + PKCE flow by hand, for a provider no library ships, or owning the token/refresh lifecycle yourself. |
 | `references/async-concurrency.md` | Promises, concurrency limits, the event loop, cancellation, background jobs. |
 | `references/frontend.md` | Building a browser or full-stack UI: state, data fetching, accessibility. |
 | `references/testing.md` | Test strategy, the 81% gate, integration and security tests, flake policy. |
