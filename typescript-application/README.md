@@ -57,7 +57,7 @@ There is **no** frontend, CLI or desktop template: `references/frontend.md`,
 `architecture.md` and `async-concurrency.md` give guidance only.
 
 References (`references/`): architecture, typescript-standards, backend-api, persistence,
-security, async-concurrency, frontend, testing, performance, tooling-dependencies,
+security, oauth-pkce, async-concurrency, frontend, testing, performance, tooling-dependencies,
 build-release-ci, monorepo, documentation-ai, mcp-servers, deploy-cloudflare-workers,
 deploy-wasmer.
 
@@ -73,7 +73,9 @@ deploy-wasmer.
   upstream in favour of a successor.
 - The templates demonstrate patterns; they are not a product. Authentication on the backend
   template is intentionally left out (the docs say where it goes); the MCP template ships a
-  bearer-token example, not a full OAuth server.
+  bearer-token example, not a full OAuth server. `references/oauth-pkce.md` is guidance for
+  implementing a flow by hand — it is not code that ships in any template, and no template's
+  OAuth path was exercised against a live provider.
 - Multi-region, sharded and serverless-per-tenant database designs are out of scope.
 
 ## 6. Troubleshooting

@@ -13,6 +13,8 @@ Support only the mechanisms the application needs, and use established implement
 | Server-side session (opaque id in a cookie) | A browser app on one origin | Revocable instantly; simplest correct default for first-party web apps |
 | Short-lived JWT access token + rotating refresh token | Multiple clients or services, an external identity provider | Verify, do not merely decode; refresh tokens are stored hashed and rotated on use |
 | OAuth 2.0 / OpenID Connect | Sign in with an identity provider, third-party access | Authorization Code with PKCE; validate `state`; use a maintained client library |
+
+If a maintained library cannot cover the provider and you have to implement the flow yourself, follow `references/oauth-pkce.md` — it carries the verifier/state storage rules, refresh rotation, and the token-endpoint error table.
 | API keys | Machine access to your API | 256-bit random value, shown once, stored as a hash, prefixed for leak scanning, scoped and revocable |
 | Service-to-service credentials | Internal calls | Short-lived tokens or mutual TLS; never a shared static secret in a repo |
 | WebAuthn / passkeys | Phishing-resistant user login | Offer as a primary or second factor where the audience supports it |

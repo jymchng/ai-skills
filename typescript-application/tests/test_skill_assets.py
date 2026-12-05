@@ -34,6 +34,7 @@ REQUIRED_REFERENCES = (
     "backend-api.md",
     "persistence.md",
     "security.md",
+    "oauth-pkce.md",
     "async-concurrency.md",
     "frontend.md",
     "testing.md",
