@@ -15,6 +15,7 @@ dependency on any other skill's internals:
 | `webapp-project/` | Scaffolds a production-shaped Next.js SaaS (Drizzle, Better Auth, Stripe, Vitest/Playwright) | Merged |
 | `vulnerabilities-scan/` | Runs a security audit across a target repository and files findings | Merged |
 | `rust-web-backend/` | A Rust web-backend scaffold, in progress | Not yet merged into `main` — exists on its own branch/worktree |
+| `wasmer/` | A bundle of six `wasmer-edge-*` skills for deploying full-stack apps to Wasmer Edge (deploy, databases, volumes/S3, secrets, jobs/observability, fullstack) | On `wasmer-skills`, pending merge |
 
 Each skill is self-contained: it does not import, reference or depend on another skill's
 code, template, or scripts. Shared conventions (described below) are duplicated per skill
@@ -55,6 +56,10 @@ cd webapp-project/template && pnpm install && pnpm check && pnpm build
 
 # vulnerabilities-scan
 python3 -m pytest vulnerabilities-scan/tests -q
+
+# wasmer (structural checks only — no Wasmer account needed)
+python3 wasmer/tests/validate_skills.py wasmer
+python3 -m unittest discover -s wasmer/tests -v
 ```
 
 A skill whose validator is green but whose rendered output doesn't actually run (a
