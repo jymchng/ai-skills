@@ -30,10 +30,19 @@ Tick only what you verified. Unverified = write it under Remaining work.
 - [ ] Every ENH has acceptance criteria and a task; every task is Done or Deferred with reason
 - [ ] Every acceptance criterion has a result in `09-testing/`
 - [ ] Final report headings complete; counts match the registers
-- [ ] Screenshots were inspected, not just generated
+- [ ] Screenshots were inspected, not just generated — or the inability to view them is stated
 - [ ] Accessibility statements list exactly what was run
+- [ ] Every surface in `surface-inventory.md` was opened, scanned inside, and re-tested after
+      implementation (gates 1, 9, 10)
+- [ ] Each testing results file quotes a `VERDICT:` line with a check count and the script name
+- [ ] The harness lives in the repository and exits non-zero on failure, so the verdict can be
+      reproduced by a reviewer
+- [ ] Each claim is labelled measurement or visual judgement; no "looks right" without a look
 
 ## Honesty
 
-- [ ] Limitations named: unreachable screens, untested browsers/devices, missing tools
+- [ ] Limitations named: unreachable screens, untested browsers/devices, missing tools, any
+      harness that could not run (`VERDICT: NOT RUN` in `09-testing/limitations.md`)
+- [ ] Defects introduced by your own fixes were caught and corrected — not shipped because the
+      first audit passed
 - [ ] Audit-only run: no application file changed (`mf.py guard`), no "mobile-friendly" claim
