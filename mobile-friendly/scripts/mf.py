@@ -11,6 +11,7 @@ enforceable and the run resumable from disk:
     mf.py guard                                fail if application code changed before implementation
     mf.py allow GLOB REASON                    record a path that tooling may legitimately touch
     mf.py begin-implementation                 re-verify gates 0-7, then unlock Phase 8
+    mf.py verdict --results F --checks N --script S   print/write the VERDICT line for F
 
 Exit status: 0 success, 1 a check failed, 2 the request was refused or misused.
 """
@@ -52,7 +53,8 @@ LAYOUT: dict[int, tuple[str, list[str], list[str]]] = {
     1: ("01-interrogation",
         ["route-inventory.md", "screen-inventory.md", "workflow-inventory.md",
          "component-inventory.md", "desktop-interrogation.md", "mobile-interrogation.md",
-         "tablet-interrogation.md", "interaction-findings.md", "accessibility-observations.md"],
+         "tablet-interrogation.md", "interaction-findings.md", "accessibility-observations.md",
+         "surface-inventory.md"],
         ["screenshots"]),
     2: ("02-findings", ["findings.md", "evidence-index.md", "reproduction-steps.md"],
         ["screenshots"]),
@@ -86,6 +88,7 @@ LAYOUT: dict[int, tuple[str, list[str], list[str]]] = {
 TEMPLATE_FOR = {
     "application-overview.md": "application-inventory.md",
     "mobile-interrogation.md": "mobile-audit.md",
+    "surface-inventory.md": "surface-inventory.md",
     "findings.md": "findings.md",
     "gap-register.md": "gap-register.md",
     "enhancement-register.md": "enhancement-register.md",
@@ -103,6 +106,7 @@ PURPOSE = {
     "screen-inventory.md": "Every screen/state: empty, loading, error, long, short.",
     "workflow-inventory.md": "Each user journey, steps, completable at 375px?",
     "component-inventory.md": "Each component class and how it behaves per viewport.",
+    "surface-inventory.md": "Every tab/panel/drawer/dialog/popover: opened? scanned inside?",
     "desktop-interrogation.md": "Desktop reference behaviour (the functionality to preserve).",
     "tablet-interrogation.md": "768x1024 and 1024x768 behaviour.",
     "interaction-findings.md": "Taps, scrolling, overlays, keyboard, drag-and-drop observations.",
@@ -157,6 +161,21 @@ GAP_CLASSES = {"critical", "high", "medium", "low", "opportunity"}
 REPORT_HEADINGS = ["executive summary", "initial application assessment", "findings summary",
                    "implementation summary", "before-and-after", "test results",
                    "remaining work"]
+# Machine-checkable verification lines (see references/verification-harness.md). A results file
+# may claim a pass only by quoting what the harness printed, so a prose "verified" cannot stand
+# in for a run. `VERDICT: NOT RUN — reason` is the honest alternative and must live in
+# limitations.md, never in a results file.
+VERDICT_RE = re.compile(r"(?i)VERDICT:\s*(PASS|FAIL|NOT RUN)\b([^\n]*)")
+VERDICT_FILES = ["layout-results.md", "interaction-results.md", "regression-results.md"]
+# A verdict must name what produced it, so the reader can reproduce the number: either a script
+# file, or the project's own runner (`npm test`, `pytest`, `go test ./...`).
+SCRIPT_IN_VERDICT = re.compile(r"[\w./@-]+\.(?:mjs|cjs|js|ts|tsx|py|sh)\b")
+RUNNER_IN_VERDICT = re.compile(
+    r"(?i)\b(?:npm|pnpm|yarn|bun|npx|node|python3?|pytest|tox|nox|make|cargo|go\s+test|"
+    r"dotnet|mvn|gradle|playwright|cypress)\b")
+# A page is not a screen: code-split panels, drawers and dialogs are not mounted until opened,
+# so a per-route scan silently skips them. Phase 1 must enumerate the surfaces it interrogated.
+SURFACES_FILE = "surface-inventory.md"
 
 MF_ID = re.compile(r"\bMF-\d{3,}\b")
 ENH_ID = re.compile(r"\bENH-\d{3,}\b")
@@ -207,7 +226,9 @@ def table_rows(text: str) -> list[dict[str, str]]:
             header = None
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
+        # A markdown separator row is all dash-runs (`|---|:---:|`); templates also use the
+        # single-dash form, so accept one or more rather than two or more.
+        if all(re.fullmatch(r":?-+:?", c) for c in cells if c):
             continue
         if header is None:
             header = [c.lower() for c in cells]
@@ -342,6 +363,108 @@ def check_viewports(text: str, required: list[str], where: str, waiver: Path) ->
             f"(cover them, or document why not in {waiver.name})"] if missing else []
 
 
+def check_verdicts(run: Run, phase: int) -> list[str]:
+    """Require a machine-checkable VERDICT line in the results files of ``phase``.
+
+    A results file made only of prose cannot fail, so it keeps claiming success after a
+    regression. The verdict line can only be produced by a harness that ran, and it names the
+    script that produced it, which is what a reviewer needs to reproduce the numbers.
+    """
+    base = run.phase_dir(phase)
+    problems: list[str] = []
+    for name in VERDICT_FILES:
+        path = base / name
+        if not path.is_file():
+            continue  # check_files reports absence
+        text = read_clean(path)
+        if any(m.group(1).upper() == "NOT RUN" for m in VERDICT_RE.finditer(text)):
+            problems.append(f"{name}: `VERDICT: NOT RUN` belongs in limitations.md, not in a "
+                            "results file")
+            continue
+        matters = list(VERDICT_RE.finditer(text))
+        if not matters:
+            problems.append(f"{name}: no machine-checkable `VERDICT: PASS <n>/<n> checks ...` line. "
+                            "Quote what the harness printed (see references/verification-harness.md); "
+                            "a prose claim is not a test")
+            continue
+        for m in matters:
+            status, rest = m.group(1).upper(), m.group(2)
+            if status == "FAIL":
+                problems.append(f"{name}: records a failing harness (`VERDICT: FAIL{rest}`); fix "
+                                "the defect or defer it explicitly before the gate passes")
+            elif not re.search(r"\d+\s*/\s*\d+", rest):
+                problems.append(f"{name}: `VERDICT: {status}{rest}` needs a check count "
+                                "(`PASS 248/248 checks (9 viewports)`) so the reader can tell "
+                                "how much was actually exercised")
+            elif not (SCRIPT_IN_VERDICT.search(rest) or RUNNER_IN_VERDICT.search(rest)):
+                problems.append(f"{name}: `VERDICT: {status}{rest}` must name the script that "
+                                "produced it, so the run can be reproduced")
+    return problems
+
+
+def surface_rows(run: Run) -> list[dict[str, str]]:
+    """Rows of the Phase 1 surface inventory (empty if the file is absent or has no rows)."""
+    path = run.phase_dir(1) / SURFACES_FILE
+    if not path.is_file():
+        return []
+    return [r for r in table_rows(read_clean(path))
+            if (r.get("key") or r.get("id") or "").strip()]
+
+
+def check_surfaces(run: Run) -> list[str]:
+    """Phase 1: every non-default surface must be opened and scanned.
+
+    Code-split surfaces are not mounted until opened, so a per-route assertion never sees
+    them (nine unnamed icon buttons hid behind exactly this). The inventory is the checklist
+    that makes the enumeration reviewable.
+    """
+    path = run.phase_dir(1) / SURFACES_FILE
+    if not path.is_file():
+        return []
+    text = read_clean(path)
+    if "No surfaces:" in text and not surface_rows(run):
+        return []
+    rows = surface_rows(run)
+    if not rows:
+        return [f"{SURFACES_FILE}: no `| Key | Surface | ...` rows; enumerate every surface you "
+                "opened, or write `No surfaces:` with the evidence behind it"]
+    problems: list[str] = []
+    seen: set[str] = set()
+    for r in rows:
+        key = (r.get("key") or r.get("id") or "").strip()
+        if key in seen:
+            problems.append(f"{SURFACES_FILE}: key {key!r} appears twice; keys identify a surface "
+                            "in the Phase 9 results, so they must be unique")
+        seen.add(key)
+        if not re.match(r"^[a-z0-9][a-z0-9-]*$", key):
+            problems.append(f"{SURFACES_FILE}: key {key!r} is not stable kebab-case "
+                            "(lower-case letters, digits, hyphens); it is matched in Phase 9")
+        if not (r.get("surface") or "").strip():
+            problems.append(f"{SURFACES_FILE}: {key}: Surface (the human name) is empty")
+        opened = (r.get("opened") or "").lower()
+        if not re.match(r"(yes|y|true|\u2713)", opened):
+            problems.append(f"{SURFACES_FILE}: {key}: Opened is {opened!r}; open it and scan "
+                            "inside it, or record why not in 01-interrogation/limitations.md")
+        if len((r.get("scanned") or "").strip()) < 10:
+            problems.append(f"{SURFACES_FILE}: {key}: Scanned must name what was asserted inside "
+                            "the surface (geometry, names, targets, hit-tests), not be empty")
+    return problems
+
+
+def check_surface_coverage(run: Run, phase: int) -> list[str]:
+    """Phase 9/10: the results must mention every surface the Phase 1 inventory opened."""
+    rows = surface_rows(run)
+    if not rows:
+        return []
+    text = norm(combined(run, phase) if phase != 10 else
+                "\n".join(read_clean(p) for p in sorted(run.phase_dir(10).glob("*.md"))))
+    missing = [key for key in ((r.get("key") or "").strip() for r in rows)
+               if key and key not in text]
+    return [f"phase {phase} results never mention surface(s): {', '.join(missing)}. Every "
+            f"surface in {SURFACES_FILE} is re-tested after implementation; name its key in the "
+            "results (or move it to Deferred with a reason)"] if missing else []
+
+
 def parse_findings(text: str) -> dict[str, dict]:
     """Split findings.md into {MF-id: {'fields': {...}, 'sections': {...}, 'title': str}}."""
     found: dict[str, dict] = {}
@@ -381,6 +504,7 @@ def gate_1(run: Run) -> list[str]:
     base = run.phase_dir(1)
     problems += check_viewports(combined(run, 1), VIEWPORTS_INTERROGATION,
                                 "01-interrogation", base / "limitations.md")
+    problems += check_surfaces(run)
     return problems
 
 
@@ -541,6 +665,8 @@ def gate_9(run: Run) -> list[str]:
     if summary.is_file():
         problems += check_viewports(read_clean(summary), VIEWPORTS_TESTING, "test-summary.md",
                                     run.phase_dir(9) / "limitations.md")
+    problems += check_verdicts(run, 9)
+    problems += check_surface_coverage(run, 9)
     return problems
 
 
@@ -552,6 +678,7 @@ def gate_10(run: Run) -> list[str]:
         for fid, f in load_findings(run).items():
             if severity_of(f) in {"P0", "P1"} and fid not in text:
                 problems.append(f"p0-p1-revisit.md does not revisit {fid}")
+    problems += check_surface_coverage(run, 10)
     return problems
 
 
@@ -756,6 +883,45 @@ def cmd_begin(run: Run, _args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_verdict(run: Run, args: argparse.Namespace) -> int:
+    """Print the verdict line for a finished harness, and write it into the results file.
+
+    Exists so the line in the artefact comes from the tool rather than from memory: a run that
+    cannot produce it did not measure anything.
+    """
+    if not run.exists():
+        raise Refused(f"no run at {run.dir}; start with `mf.py init`")
+    name = args.results
+    path = run.phase_dir(9) / name
+    if name not in VERDICT_FILES:
+        raise Refused(f"--results must be one of: {', '.join(VERDICT_FILES)}")
+    if args.checks <= 0:
+        raise Refused("--checks must be the total your harness actually asserted")
+    if not re.search(r"[\w./@-]+\.(?:mjs|cjs|js|ts|tsx|py|sh)\b", args.script) and not \
+            RUNNER_IN_VERDICT.search(args.script):
+        raise Refused("--script must name the harness (a file) or the runner (`npm test`), so "
+                      "the reader can reproduce the number")
+    status = "FAIL" if args.fail else "PASS"
+    line = f"VERDICT: {status} {args.checks - args.fail}/{args.checks} checks"
+    if args.viewports:
+        line += f" ({args.viewports} viewports)"
+    line += f" — {args.script}"
+    print(line)
+    if args.write:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        existing = read_clean(path) if path.is_file() else ""
+        if VERDICT_RE.search(existing):
+            print(f"{path.name} already has a verdict; replace it by hand rather than appending "
+                  "a second one", file=sys.stderr)
+            return 1
+        marker = MARKER_RE.search(read(path)) if path.is_file() else None
+        head = marker.group(0) + "\n" if marker else f"{TODO_MARKER}\n"
+        body = read_clean(path) if path.is_file() else f"# {name}\n"
+        path.write_text(head + body.rstrip() + "\n\n" + line + "\n")
+        print(f"written to {path.relative_to(run.root)}")
+    return 1 if args.fail else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--root", default=".", help="application repository root (default: cwd)")
@@ -774,11 +940,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("glob")
     p.add_argument("reason")
     sub.add_parser("begin-implementation")
+    p = sub.add_parser("verdict", help="print/write the VERDICT line a results file must quote")
+    p.add_argument("--results", required=True, help="results file in 09-testing/")
+    p.add_argument("--checks", type=int, required=True, help="total assertions the harness ran")
+    p.add_argument("--fail", type=int, default=0, help="how many of them failed")
+    p.add_argument("--viewports", type=int, default=0, help="viewports exercised, if any")
+    p.add_argument("--script", required=True, help="harness file or runner command")
+    p.add_argument("--write", action="store_true", help="append the line to the results file")
     return ap
 
 
 COMMANDS = {"init": cmd_init, "status": cmd_status, "gate": cmd_gate, "guard": cmd_guard,
-            "allow": cmd_allow, "begin-implementation": cmd_begin}
+            "allow": cmd_allow, "begin-implementation": cmd_begin, "verdict": cmd_verdict}
 
 
 def main(argv: list[str] | None = None) -> int:
