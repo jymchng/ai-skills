@@ -9,7 +9,7 @@
 - Distinguish invalid or revoked credentials from a timeout, network issue, rate limit or transient provider error. Move to reauthentication when the issuer confirms a terminal condition for the current credential. Keep the session on transient failures and use bounded backoff. Parse provider errors as documented, with support for string and nested error forms where the deployed provider emits both.
 - Retry a request after renewal at most once when its semantics permit. A disconnected stream or timeout does not establish that the upstream request was never processed.
 
-[Codex credential storage](https://learn.chatgpt.com/docs/auth) · [Sign in with ChatGPT accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/accounts-and-sessions)
+[Codex credential storage](https://learn.chatgpt.com/docs/auth) · [Sign in with ChatGPT accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions)
 
 ## Route inference by credential
 
