@@ -189,6 +189,15 @@ sandbox to work around a blocked capability.
   persisted run retains its recorded graph. Start a new run to use a different
   scope.
 
+## Phase-by-phase references
+
+See [`references/README.md`](references/README.md) for links to the focused
+guides for all 41 canonical phases, including separate references for each
+production implementation and verifier phase. Read the current phase's guide
+on demand. Profile filtering means a run uses only a subset of canonical phases;
+the dynamic `page` phase repeats for each discovered route. A transition summary
+is not proof that the described checks or observations occurred.
+
 ## Key points
 
 - Choose `reconstruct_site` for comprehensive reconstruction, not a lightweight
