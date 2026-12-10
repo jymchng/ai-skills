@@ -64,13 +64,15 @@ See `evidence_plan.py` for precise ordering and profile filtering.
 
 ## Shared contracts and source pointers
 
-For general workflow invocation and profile settings, read
-[`docs/guides/workflows.md`](../../../../../docs/guides/workflows.md). The
-phase graph and artifact declarations are in `evidence_plan.py`; prompts,
+For general workflow invocation and profile settings, consult the agenthicc
+project's `docs/guides/workflows.md` when that source repository is available.
+The phase graph and artifact declarations are in `evidence_plan.py`; prompts,
 tools, and phase execution are in `phase_impl.py`; active dispatch, checkpoint
 integrity, resume, and re-entry are in `runner.py`; coverage and evidence
-contracts are in `research.py` and `evidence.py`. Keep workspace, network,
-command, and browser access within the parent session's authorized policy.
+contracts are in `research.py` and `evidence.py`. These source files belong to
+the agenthicc repository and are not included in this standalone skill. Keep
+workspace, network, command, and browser access within the parent session's
+authorized policy.
 
 These references are maintained documentation, not executable prompts or
 substitutes for runtime validation. When phase behavior changes, update the
