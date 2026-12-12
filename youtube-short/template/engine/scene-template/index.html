@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>make_youtube_short scene template</title>
+    <link rel="stylesheet" href="../shared/css/design-system.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!--
+      The renderer screenshots exactly this element at 1080x1920.
+
+      Every scene — whatever it draws with — answers one question: "render the
+      frame for timestamp t". The shared runtime collects each drawing surface
+      and drives all of them from the single `window.__sceneSeek(t)` hook, and
+      `window.__sceneReady` is the one readiness flag. Five ways to fill this
+      stage, all behind that one contract:
+
+        1. declarative  defineScene(...) + timeline tracks (see animation.js) —
+                        DOM and SVG attribute updates, the cheapest path;
+        2. canvas 2d    Shorts.canvas2d(canvas, { draw(ctx, t, size) });
+        3. webgl        Shorts.webgl(canvas, { fragment, uniforms(t) }) — raw
+                        GLSL; a compile or link error throws instead of drawing
+                        nothing, because a blank frame would be captured as if
+                        it were the design;
+        4. three.js     Shorts.three({ THREE, scene, camera, beforeRender(t) })
+                        for a 3D world, or @react-three/fiber with
+                        frameloop="never" inside a React scene;
+        5. react        the bundle in ../shared/build/scene.bundle.js mounts a
+                        component tree and the handle it returns is adopted with
+                        Shorts.adopt(...) — see scene-template-react.html.
+
+      A surface must be a pure function of t: no requestAnimationFrame, no
+      Date.now, no Math.random. A surface added with `scene.addSurface()` is
+      seeked after the timeline tracks, so it can read what the tracks just
+      committed. An *external* mount (a React root, a second canvas) is adopted
+      with `Shorts.adopt(handle)` instead, and the runtime drives it in the same
+      pass.
+    -->
+    <main id="scene" class="stage" data-scene-id="scene-template" data-scene-duration="6">
+      <section class="layer" data-layer="background"></section>
+      <!-- A raster or GPU surface goes here: behind the diagram, behind the text. -->
+      <section class="layer" data-layer="surface">
+        <canvas id="surface" class="surface" width="1080" height="1920"></canvas>
+      </section>
+      <section class="layer" data-layer="diagram">
+        <svg id="diagram" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
+      </section>
+      <section class="layer safe" data-layer="text">
+        <p class="label" id="scene-label">Scene 000</p>
+        <h1 class="headline" id="scene-title">Scene title</h1>
+        <p class="body-text" id="scene-caption">Caption</p>
+      </section>
+      <section class="layer" data-layer="subtitle">
+        <div class="subtitle-band" id="subtitle"></div>
+      </section>
+    </main>
+
+    <script src="../shared/js/runtime.js"></script>
+    <script src="../shared/components/quantum.js"></script>
+    <script src="animation.js"></script>
+  </body>
+</html>

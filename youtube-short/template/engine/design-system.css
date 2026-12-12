@@ -1,0 +1,261 @@
+/*
+ * make_youtube_short — shared design system for 1080x1920 vertical video.
+ *
+ * Every scene imports this file first. Phase-generated styles must use these
+ * custom properties instead of hard-coded values so a whole video keeps one
+ * design language, and so type stays legible on a phone screen.
+ */
+
+:root {
+  --canvas-width: 1080px;
+  --canvas-height: 1920px;
+
+  /* Colour: dark stage, high-contrast foreground, one accent pair. */
+  --color-bg: #05070f;
+  --color-bg-elevated: #0d1220;
+  --color-surface: #141b2d;
+  --color-border: #24304a;
+  --color-text: #f4f7ff;
+  --color-text-muted: #a9b6d4;
+  --color-accent: #4ea8ff;
+  --color-accent-2: #ff7ac8;
+  --color-accent-3: #5ce6b5;
+  --color-warn: #ffc857;
+  --color-danger: #ff5f6d;
+
+  /* Typography scale: body text never drops below 40px at 1080 wide. */
+  --font-family: "Inter", "DejaVu Sans", "Noto Sans", sans-serif;
+  --font-family-mono: "DejaVu Sans Mono", "SFMono-Regular", monospace;
+  --font-size-hero: 132px;
+  --font-size-title: 92px;
+  --font-size-subhead: 64px;
+  --font-size-body: 50px;
+  --font-size-caption: 40px;
+  --font-size-label: 34px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 600;
+  --font-weight-bold: 800;
+  --line-height-tight: 1.05;
+  --line-height-normal: 1.3;
+  --letter-spacing-tight: -0.02em;
+
+  /* Spacing scale. */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 40px;
+  --space-5: 64px;
+  --space-6: 96px;
+
+  /* Shape and depth. */
+  --radius-sm: 12px;
+  --radius-md: 24px;
+  --radius-lg: 40px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 12px 48px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 64px rgba(78, 168, 255, 0.35);
+
+  /* Motion: durations are documentation, the timeline owns the real clock. */
+  --duration-fast: 240ms;
+  --duration-normal: 480ms;
+  --duration-slow: 900ms;
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --easing-enter: cubic-bezier(0.0, 0, 0.2, 1);
+  --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Layer order. Painting order is DOM order, but naming the layers means a
+   * scene can add a canvas or WebGL surface without changing what covers what:
+   * a shader belongs behind the text, and the subtitle band belongs on top. */
+  --z-background: 0;
+  --z-surface: 10;
+  --z-diagram: 20;
+  --z-text: 30;
+  --z-overlay: 35;
+  --z-subtitle: 40;
+
+  /* Safe area insets. CSS margins work for DOM text, but content drawn *inside*
+   * a canvas or a shader cannot inherit them: a scene maps these numbers to
+   * clip-space coordinates so a visual never runs under the subtitle band. */
+  --safe-inset-x: var(--space-5);
+  --safe-inset-y: var(--space-6);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* The one element the renderer screenshots. Never scroll; never overflow. */
+.stage {
+  position: relative;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  overflow: hidden;
+  background: radial-gradient(
+      circle at 50% 18%,
+      var(--color-bg-elevated) 0%,
+      var(--color-bg) 62%
+    );
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+/* Explicit stacking order for the named layers, so DOM order cannot silently
+ * put a full-bleed shader on top of the headline. */
+.layer[data-layer="background"] {
+  z-index: var(--z-background);
+}
+
+.layer[data-layer="diagram"] {
+  z-index: var(--z-diagram);
+}
+
+.layer[data-layer="surface"] {
+  z-index: var(--z-surface);
+}
+
+.layer[data-layer="overlay"] {
+  z-index: var(--z-overlay);
+}
+
+.layer[data-layer="text"] {
+  z-index: var(--z-text);
+}
+
+.layer[data-layer="subtitle"] {
+  z-index: var(--z-subtitle);
+}
+
+/* A drawing surface: a <canvas> or an <svg> that fills the stage exactly.
+ * The width/height attributes must be 1080x1920 — the renderer screenshots
+ * pixels, so a surface scaled up by CSS is a blurred, off-grid frame. */
+.surface {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  pointer-events: none;
+}
+
+/* 9:16 safe area: keep text inside these margins so nothing is clipped. */
+.safe {
+  position: absolute;
+  inset: var(--safe-inset-y) var(--safe-inset-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.headline {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.headline--hero {
+  font-size: var(--font-size-hero);
+}
+
+.subhead {
+  margin: 0;
+  font-size: var(--font-size-subhead);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-normal);
+}
+
+.body-text {
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-normal);
+  color: var(--color-text);
+}
+
+.caption {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+}
+
+.label {
+  font-size: var(--font-size-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.equation {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-subhead);
+  color: var(--color-accent);
+}
+
+/* Subtitle band: reserved space so cues never cover the key visual. */
+.subtitle-band {
+  position: absolute;
+  left: var(--space-5);
+  right: var(--space-5);
+  bottom: var(--space-6);
+  min-height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--font-size-label);
+}
+
+.card {
+  padding: var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Optional keyframes: safe to use only when driven by a CSS variable the
+ * timeline sets, never by autonomous browser scheduling. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
