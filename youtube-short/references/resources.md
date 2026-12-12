@@ -46,12 +46,12 @@ Ranking is driven by one of eight pedagogical intents, so wording never decides 
 
 ## Selecting
 
-For each scene, call the selector with its id, intent and any hard requirements, then treat the
+For each scene, run the selector with its id, intent and any hard requirements, then treat the
 top candidates as the default:
 
-```
-select_scene_resources(scene_id="scene-003", intent="explain-field",
-                       required_categories=("webgl-shader",), technologies=("WebGL",))
+```bash
+python3 <skill>/scripts/ys.py select scene-003 --intent explain-field \
+  --category webgl-shader --technology WebGL --limit 3
 ```
 
 It is pure and deterministic: no clock, no randomness, no network, and entries are sorted by id
@@ -59,8 +59,27 @@ before ranking, so the same brief against the same catalogue gives byte-identica
 candidate carries its integer score and the reasons that produced it, and every rejection is
 counted against the filter that rejected it.
 
-Record the result in `storyboard/resource-selection.json` so a later run can see **why** a
-technology was picked.
+The command records the result in `storyboard/resource-selection.json`, merging one entry per
+scene:
+
+```json
+{
+  "scenes": {
+    "scene-003": {
+      "scene_id": "scene-003",
+      "considered": 24,
+      "ranked": [{"id": "paper-shaders", "score": 120, "reasons": ["…"]}],
+      "rejections": {"category mismatch": 21},
+      "needs_research": false,
+      "reason": "1 of 24 catalogue entries satisfy the brief"
+    }
+  }
+}
+```
+
+`gate storyboard` requires a shortlist for every storyboard scene, because the design review's
+technology point compares the scene's `catalogue_id` against it. Record the choice and its reason
+in the storyboard too, so a later run can see **why** a technology was picked.
 
 ## When the catalogue is not enough
 

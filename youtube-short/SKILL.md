@@ -39,12 +39,15 @@ Run from the workspace root (`python3 <skill>/scripts/ys.py ...`).
 | `ys.py paths` | Print the run directory |
 | `ys.py gate PHASE` | Verify a phase's artifacts and contracts; records it only when they pass |
 | `ys.py review [--json]` | Run the ten-point design and eight-point accuracy reviews over every scene |
+| `ys.py select SCENE [--intent I] [--category C] [--technology T] [--limit N]` | Rank the catalogue for one scene and record the shortlist in `storyboard/resource-selection.json` |
 | `ys.py check FILE` | Validate one artifact against its contract (`script/script.md`, `deliverable.json`, …) |
 | `ys.py verify-frames [DIR] [--expected N]` | Frames are real PNGs, non-empty, and the expected count |
 | `ys.py verify-video [FILE]` | FFprobe the MP4 against the locked spec; writes `reports/video-validation.json` |
 | `ys.py deliver` | Every required deliverable exists and is non-empty |
 | `ys.py ask QUESTION ANSWER [--assumption]` | Record a question and its answer, or an assumption |
 | `ys.py fail PHASE --reason TEXT` | Write `reports/phase-failed-<phase>.json` — never stop silently |
+
+`select` is deterministic and reads only the committed catalogue, so the same scene description always yields the same shortlist. Its record is what the design review compares a scene's `catalogue_id` against, which is why `gate storyboard` requires it.
 
 Phases run in fixed order and `gate` refuses out-of-order requests. A phase's gate checks more
 than presence: JSON must parse, references must be http(s), claims must carry a verdict and

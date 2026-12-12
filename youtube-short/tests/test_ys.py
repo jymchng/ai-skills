@@ -156,6 +156,11 @@ def pass_to(run_dir: Path, workspace: Path, upto: str) -> None:
         {"id": "scene-002", "title": "The link", "duration": 46,
          "narration": "part two", "visual": "a drawn correlation"}]})
     (run_dir / "storyboard" / "storyboard.md").write_text("# Storyboard\n\nTwo scenes.\n")
+    write_json(run_dir / "storyboard" / "resource-selection.json", {"scenes": {
+        "scene-001": {"scene_id": "scene-001", "ranked": [{"id": "design-system"}],
+                      "needs_research": False},
+        "scene-002": {"scene_id": "scene-002", "ranked": [{"id": "design-system"}],
+                      "needs_research": False}}})
     (run_dir / "stock" / "videos" / "clip.mp4").write_bytes(b"video-bytes")
     write_json(run_dir / "stock" / "asset-manifest.json", {"assets": [
         {"platform": "mixkit", "source_url": "https://mixkit.co/x",
@@ -307,6 +312,9 @@ def test_the_storyboard_must_fill_the_minimum_duration(workspace: Path) -> None:
     write_json(run_dir / "storyboard" / "storyboard.json", {"scenes": [
         {"id": "scene-001", "title": "x", "duration": 10, "narration": "y", "visual": "z"}]})
     (run_dir / "storyboard" / "storyboard.md").write_text("# Storyboard\n")
+    write_json(run_dir / "storyboard" / "resource-selection.json", {"scenes": {
+        "scene-001": {"scene_id": "scene-001", "ranked": [{"id": "design-system"}],
+                      "needs_research": False}}})
     result = run(workspace, "gate", "storyboard")
     assert result.returncode == 1 and "floor is 60s" in result.stderr
 
@@ -391,3 +399,35 @@ def test_video_validation_rejects_a_non_video(workspace: Path) -> None:
 def test_init_refuses_to_overwrite_a_run(workspace: Path) -> None:
     init_run(workspace)
     assert run(workspace, "init", "Another topic").returncode == 2
+
+
+def test_select_records_a_deterministic_shortlist(workspace: Path) -> None:
+    run_dir = init_run(workspace)
+    first = run(workspace, "select", "scene-003", "--intent", "explain-field",
+                "--category", "webgl-shader", "--limit", "2")
+    assert first.returncode == 0, first.stderr
+    recorded = json.loads((run_dir / "storyboard" / "resource-selection.json").read_text())
+    ranked = [item["id"] for item in recorded["scenes"]["scene-003"]["ranked"]]
+    assert ranked, "the catalogue has a webgl-shader entry"
+    # A second run against the same brief gives the same ranking.
+    assert run(workspace, "select", "scene-003", "--intent", "explain-field",
+               "--category", "webgl-shader", "--limit", "2").returncode == 0
+    again = json.loads((run_dir / "storyboard" / "resource-selection.json").read_text())
+    assert [item["id"] for item in again["scenes"]["scene-003"]["ranked"]] == ranked
+
+
+def test_select_refuses_an_unknown_intent(workspace: Path) -> None:
+    init_run(workspace)
+    result = run(workspace, "select", "scene-001", "--intent", "explain-everything")
+    assert result.returncode == 2
+
+
+def test_the_storyboard_gate_requires_a_shortlist(workspace: Path) -> None:
+    run_dir = init_run(workspace)
+    pass_to(run_dir, workspace, "verify_script")
+    write_json(run_dir / "storyboard" / "storyboard.json", {"scenes": [
+        {"id": "scene-001", "title": "x", "duration": 61, "narration": "y", "visual": "z"}]})
+    (run_dir / "storyboard" / "storyboard.md").write_text("# Storyboard\n")
+    (run_dir / "storyboard" / "resource-selection.json").unlink()
+    result = run(workspace, "gate", "storyboard")
+    assert result.returncode == 1 and "resource-selection.json is missing" in result.stderr

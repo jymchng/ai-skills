@@ -592,13 +592,58 @@ def check_deliverable(run_dir: Path) -> list[str]:
     return problems
 
 
+def check_resource_selection(run_dir: Path) -> list[str]:
+    """Every storyboard scene must have a recorded catalogue shortlist.
+
+    The design review's technology point compares a scene's ``catalogue_id``
+    against this shortlist, so a storyboard that never ran the selection would
+    make that point unanswerable. Recording the shortlist here is what makes the
+    choice reviewable later.
+    """
+    path = run_dir / "storyboard" / "resource-selection.json"
+    if not path.is_file():
+        return [
+            "storyboard/resource-selection.json is missing; run `ys.py select` for each scene "
+            "so every technology choice can be reviewed against its shortlist"
+        ]
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [f"storyboard/resource-selection.json is unreadable: {exc}"]
+    scenes = payload.get("scenes") if isinstance(payload, dict) else None
+    if not isinstance(scenes, dict) or not scenes:
+        return ["storyboard/resource-selection.json records no scene shortlists"]
+    problems: list[str] = []
+    try:
+        board = json.loads((run_dir / "storyboard" / "storyboard.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return problems
+    entries = board.get("scenes") if isinstance(board, dict) else board
+    for scene in entries if isinstance(entries, list) else []:
+        if not isinstance(scene, dict):
+            continue
+        scene_id = str(scene.get("id", scene.get("scene_id", ""))).strip()
+        if not scene_id:
+            continue
+        record = scenes.get(scene_id)
+        if not isinstance(record, dict):
+            problems.append(f"no resource shortlist recorded for {scene_id}")
+            continue
+        if not record.get("needs_research") and not record.get("ranked"):
+            problems.append(f"{scene_id}'s shortlist is empty but did not ask for research")
+    return problems
+
+
 PHASE_CHECKS = {
     "analyze_topic": lambda run_dir, state: check_topic_brief(run_dir),
     "research": lambda run_dir, state: check_references(run_dir),
     "verify_research": lambda run_dir, state: check_claim_verification(run_dir),
     "write_script": lambda run_dir, state: check_script(run_dir, state.get("target_seconds", TARGET_SECONDS)),
     "verify_script": lambda run_dir, state: check_script_review(run_dir),
-    "storyboard": lambda run_dir, state: check_storyboard(run_dir, state.get("target_seconds", TARGET_SECONDS)),
+    "storyboard": lambda run_dir, state: (
+        check_storyboard(run_dir, state.get("target_seconds", TARGET_SECONDS))
+        + check_resource_selection(run_dir)
+    ),
     "source_assets": lambda run_dir, state: check_asset_manifest(run_dir),
     "build_engine": lambda run_dir, state: check_engine_report(run_dir),
     "validate_scenes": lambda run_dir, state: check_scene_validation(run_dir),
@@ -628,6 +673,17 @@ def run_gate(run: Run, state: dict, phase: str) -> list[str]:
 # --------------------------------------------------------------------------- #
 # Scene reviews — the two real engines
 # --------------------------------------------------------------------------- #
+
+
+def _import_selection():
+    """Import the catalogue selector that ships beside this script."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import catalogue  # noqa: F401
+        import selector  # noqa: F401
+    finally:
+        sys.path.pop(0)
+    return selector, catalogue
 
 
 def _import_reviews():
@@ -926,6 +982,50 @@ def cmd_check(run: Run, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_select(run: Run, args: argparse.Namespace) -> int:
+    """Rank the catalogue for one scene and record the shortlist in the storyboard."""
+    state = run.load()
+    run_dir = run.run_dir(state)
+    selector, catalogue = _import_selection()
+    try:
+        brief = selector.SceneBrief(
+            scene_id=args.scene_id,
+            intent=args.intent or "",
+            required_categories=tuple(args.category or ()),
+            technologies=tuple(args.technology or ()),
+            require_react=bool(args.require_react),
+            needs_automation=bool(args.needs_automation),
+            limit=max(1, min(int(args.limit), 10)),
+        )
+    except (TypeError, ValueError) as exc:
+        raise Refused(str(exc)) from exc
+    result = selector.select_resources(catalogue.load_catalogue(), brief).to_dict()
+    target = run_dir / "storyboard" / "resource-selection.json"
+    payload: dict = {}
+    if target.is_file():
+        try:
+            existing = json.loads(target.read_text(encoding="utf-8"))
+            if isinstance(existing, dict):
+                payload = existing
+        except (OSError, ValueError):
+            payload = {}
+    scenes = payload.get("scenes")
+    if not isinstance(scenes, dict):
+        scenes = {}
+    scenes[args.scene_id] = result
+    payload["scenes"] = scenes
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    print(f"{args.scene_id}: {len(result['ranked'])} candidate(s) from "
+          f"{result['considered']} entries; needs_research={result['needs_research']}")
+    for candidate in result["ranked"]:
+        print(f"  {candidate['id']:<24} score={candidate['score']:<4} {candidate['category']}")
+    if result["needs_research"]:
+        print(f"  nothing fits: {result['reason']}")
+        print("  this is a recorded decision to research a new resource, not a hint to browse.")
+    return 0
+
+
 def cmd_paths(run: Run, _args: argparse.Namespace) -> int:
     state = run.load()
     run_dir = run.run_dir(state)
@@ -1063,6 +1163,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("gate")
     p.add_argument("phase")
+    p = sub.add_parser("select")
+    p.add_argument("scene_id")
+    p.add_argument("--intent", default="")
+    p.add_argument("--category", action="append", default=[])
+    p.add_argument("--technology", action="append", default=[])
+    p.add_argument("--require-react", action="store_true")
+    p.add_argument("--needs-automation", action="store_true")
+    p.add_argument("--limit", type=int, default=3)
     p = sub.add_parser("check")
     p.add_argument("file")
     p = sub.add_parser("verify-frames")
@@ -1083,7 +1191,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 COMMANDS = {
     "init": cmd_init, "status": cmd_status, "paths": cmd_paths, "review": cmd_review,
-    "gate": cmd_gate, "check": cmd_check, "verify-frames": cmd_verify_frames,
+    "gate": cmd_gate, "select": cmd_select, "check": cmd_check, "verify-frames": cmd_verify_frames,
     "verify-video": cmd_verify_video, "deliver": cmd_deliver, "ask": cmd_ask,
     "fail": cmd_fail,
 }

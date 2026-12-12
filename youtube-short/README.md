@@ -35,8 +35,8 @@ from disk and can be audited afterwards:
 | `deliver` | The delivery manifest and run summary |
 
 `scripts/ys.py` scaffolds the run, enforces phase order, guards each phase's artifacts (present,
-non-empty, JSON parses, contracts met), and runs two real review engines ported from the original
-workflow:
+non-empty, JSON parses, contracts met), ranks the resource catalogue per scene, and runs two real
+review engines ported from the original workflow:
 
 - **Ten-point design review** — spec completeness, teachable claim, catalogue-justified
   technology, composition and layers, type sizes actually applied, motion coverage, palette
@@ -56,7 +56,8 @@ workflow:
 | `scripts/ys.py` | Phase engine, artifact guard, media verification |
 | `scripts/scene_design.py` | Ten-point design review |
 | `scripts/accuracy.py` | Eight-point accuracy review |
-| `scripts/catalogue.py` | Catalogue reader used by the reviews |
+| `scripts/catalogue.py` | Catalogue reader and category/tier vocabulary |
+| `scripts/selector.py` | Deterministic catalogue ranker for a scene brief |
 | `scripts/validate_skill.py` | Validates this skill's own structure |
 | `tests/` | Proof the gates and both reviews can fail — and pass |
 

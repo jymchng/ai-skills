@@ -25,6 +25,44 @@ BUILTIN_TECHNOLOGIES: tuple[str, ...] = (
     "none",
 )
 
+#: The thirteen categories the catalogue covers. Slugs are stable and are what code
+#: matches on; ``CATEGORY_LABELS`` carries the readable form.
+CATEGORY_LABELS: dict[str, str] = {
+    "react-animation": "React animation libraries",
+    "js-animation": "JavaScript/TypeScript animation libraries",
+    "css-animation": "CSS animation libraries",
+    "svg-animation": "SVG animation tools",
+    "canvas-animation": "Canvas animation libraries",
+    "webgl-shader": "WebGL and shader resources",
+    "three-d": "Three-dimensional animation libraries",
+    "scientific-visualisation": "Scientific visualization tools",
+    "data-visualisation": "Data visualization libraries",
+    "inspiration-gallery": "Animation inspiration galleries",
+    "component-library": "Reusable component libraries",
+    "image-illustration": "Image and illustration resources",
+    "typography-design": "Typography and design resources",
+}
+
+CATEGORIES: tuple[str, ...] = tuple(CATEGORY_LABELS)
+
+#: The tier answers "what is this for?", not "how good is it".
+TIERS: tuple[int, ...] = (1, 2, 3)
+
+TIER_ROLES: dict[int, str] = {
+    1: "animation implementation",
+    2: "visual assets",
+    3: "design inspiration",
+}
+
+#: Cost shape. Only ``free`` and ``free-with-attribution`` are usable without a
+#: procurement decision, so the distinction has to be explicit.
+COST_MODELS: tuple[str, ...] = (
+    "free",
+    "free-with-attribution",
+    "freemium",
+    "paid",
+)
+
 
 def load_catalogue(path: str | Path | None = None) -> dict[str, Any]:
     """Load the catalogue document, refusing anything that is not an object."""
