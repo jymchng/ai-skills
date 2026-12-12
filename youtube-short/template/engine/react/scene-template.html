@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-scene-duration="8">
+  <head>
+    <meta charset="utf-8" />
+    <title>React scene</title>
+    <link rel="stylesheet" href="../shared/css/design-system.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <!--
+      A React scene mounts the pre-built bundle and nothing else.  Four things
+      about this block are load-bearing:
+
+      1. The bundle is an ES module, so the page loads it with
+         `type="module"`.  Chromium blocks module scripts from a `file://`
+         origin ("origin 'null'") unless `--allow-file-access-from-files` is
+         passed, and the renderer always passes it.
+      2. `mountScene` installs `window.__sceneSeek(t)` and
+         `window.__sceneReady = true`, which is the contract the renderer
+         drives.  It commits each timestamp synchronously, so the screenshot
+         taken immediately after a seek cannot capture the previous frame.
+      3. `Shorts.adopt(handle)` hands that same handle to the shared runtime, so
+         a React scene is driven exactly like a declarative one — one
+         `__sceneSeek`, one `__sceneReady`, and no second global implementation
+         competing for the name.  The runtime is linked above for this reason;
+         the guard keeps the page working if a scene copies only this block.
+      4. `duration` only clamps seeks; the renderer decides how many frames to
+         take from the render spec.  Keep the two consistent so the last frame
+         is not a clamp.
+    -->
+    <script src="../shared/js/runtime.js"></script>
+  </head>
+  <body>
+    <!-- The renderer screenshots #scene at exactly 1080x1920. -->
+    <div id="scene" data-scene-id="scene-001">
+      <!--
+        The canvas inside this element is the surface the probe looks for: a
+        WebGL canvas at 1080x1920 owned by the React tree.  Stacking comes from
+        the design system (.surface / layer z-index tokens).
+      -->
+    </div>
+    <script type="module">
+      import { mountScene, SampleScene } from "../shared/build/scene.bundle.js";
+
+      const container = document.getElementById("scene");
+      const duration = Number(document.documentElement.dataset.sceneDuration) || 8;
+
+      // Replace SampleScene with the component this scene author wrote and
+      // imported from the bundle, or mount several containers.
+      const handle = mountScene(container, SampleScene, { duration });
+
+      // Join the page's single seek contract. Without this the bundle's own
+      // globals still work, but a page that mixes React with, say, a canvas
+      // surface would have two implementations of __sceneSeek.
+      if (window.Shorts && typeof window.Shorts.adopt === "function") {
+        window.Shorts.adopt(handle);
+      }
+    </script>
+  </body>
+</html>

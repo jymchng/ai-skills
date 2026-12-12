@@ -1,0 +1,21 @@
+/* Scene-local styles. Everything visual inherits the shared design system. */
+
+#scene-title {
+  max-width: 960px;
+}
+
+#diagram {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+}
+
+#scene-caption {
+  max-width: 900px;
+  color: var(--color-text-muted);
+}
+
+#subtitle {
+  display: block;
+}

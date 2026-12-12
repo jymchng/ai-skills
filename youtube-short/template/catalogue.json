@@ -1,0 +1,1301 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-11-02",
+  "notes": "Committed snapshot of the animation resource catalogue. Facts here were checked against the live sites and the npm registry on 2026-11-02 and are re-verified by the research phase at run time; every entry records what it is, where it is documented, how its bytes can reach a run, and the evidence for those claims. Usage terms are deliberately not recorded: a resource's licence is published on the website and documentation URL each entry already carries, and nothing in this catalogue validates or enforces it.",
+  "resources": [
+    {
+      "id": "react-bits",
+      "tier": 1,
+      "name": "React Bits",
+      "website": "https://reactbits.dev/",
+      "docs_url": "https://reactbits.dev/get-started/introduction",
+      "category": "component-library",
+      "technologies": [
+        "React",
+        "JavaScript",
+        "TypeScript",
+        "CSS",
+        "Tailwind CSS",
+        "SVG",
+        "Canvas",
+        "WebGL"
+      ],
+      "capabilities": [
+        "Animated text effects (split text, blur, shuffle, gradient text)",
+        "Animated backgrounds suitable for full-frame 9:16 backdrops",
+        "Micro-interactions and interactive cards",
+        "Four flavours of every component: JS-CSS, JS-TW, TS-CSS, TS-TW",
+        "Background Studio exports high-resolution image, looping MP4 or WebM"
+      ],
+      "react_compatibility": "first-class",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npx shadcn@latest add @react-bits/SplitText-TS-TW",
+        "package": null,
+        "notes": "Components are copied into the project through the shadcn registry; no standalone npm package exists (the bare name 'reactbits' is not published). Choose the flavour suffix matching the scene's language and styling."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No REST API. Distribution is the shadcn registry plus an llms.txt map and an MCP server for AI workflows."
+      },
+      "programmatic_access": true,
+      "asset_download": true,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "SplitText text animation",
+          "url": "https://reactbits.dev/text-animations/split-text"
+        },
+        {
+          "title": "React Bits introduction and licence",
+          "url": "https://reactbits.dev/get-started/introduction"
+        }
+      ],
+      "access_model": "manual-download",
+      "automation_status": "semi-automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://reactbits.dev/get-started/introduction",
+          "note": "Introduction page states copy-in distribution, the four flavours, the shadcn install command and the MIT + Commons Clause licence."
+        },
+        {
+          "url": "https://registry.npmjs.org/reactbits",
+          "note": "HTTP 404: there is no npm package of that name, confirming copy-in delivery."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "paper-shaders",
+      "tier": 1,
+      "name": "Paper Shaders",
+      "website": "https://shaders.paper.design/",
+      "docs_url": "https://shaders.paper.design/",
+      "category": "webgl-shader",
+      "technologies": [
+        "React",
+        "GLSL",
+        "WebGL",
+        "TypeScript"
+      ],
+      "capabilities": [
+        "Mesh gradients and static radial gradients",
+        "Grain, dithering, halftone (dots and CMYK) and paper-texture effects",
+        "Liquid metal, gem, smoke, smoke ring and god-rays effects",
+        "Noise family: neuro, perlin, simplex and voronoi",
+        "Warp, spiral, swirl, waves, dot orbit, dot grid and pulsing borders",
+        "Metaballs and colour panels",
+        "Image filters: fluted glass, water, lens distortion",
+        "Every effect is available as a React component or as standalone GLSL"
+      ],
+      "react_compatibility": "first-class",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i @paper-design/shaders-react",
+        "package": "@paper-design/shaders-react",
+        "notes": "Zero-dependency shaders. React wrappers for composition, or copy the GLSL directly into a raw WebGL scene when React is not in use."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No REST API; distribution is the npm package and the site gallery."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Paper Shaders effect gallery",
+          "url": "https://shaders.paper.design/"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://shaders.paper.design/",
+          "note": "Site states 'ultra fast zero-dependency shaders', lists the effect families and gives the install command 'npm i @paper-design/shaders-react'."
+        },
+        {
+          "url": "https://registry.npmjs.org/@paper-design/shaders-react",
+          "note": "npm reports version 0.0.82 under Apache-2.0."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "unicorn-studio",
+      "tier": 1,
+      "name": "Unicorn Studio",
+      "website": "https://unicorn.studio/",
+      "docs_url": "https://unicorn.studio/docs",
+      "category": "three-d",
+      "technologies": [
+        "WebGL",
+        "JavaScript",
+        "React",
+        "JSON scene export"
+      ],
+      "capabilities": [
+        "75+ configurable WebGL effects and scene presets",
+        "Interactive 3D scenes and cinematic animated backgrounds",
+        "Lightweight production runtime (~50 KB gzipped) served as an embed",
+        "Browser editor and an MCP agent for composing scenes",
+        "High-quality video export and hosted embeds on the paid plan"
+      ],
+      "react_compatibility": "adapter-required",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": null,
+        "package": null,
+        "notes": "Embed through the UMD runtime https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.4.3/dist/unicornStudio.umd.js and call UnicornStudio.init(). The runtime returns a live canvas, so a React scene must mount it imperatively and drive it from the seek hook rather than relying on its internal player clock."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No public scene-authoring REST API. Scenes are authored in the browser editor or with their MCP agent and consumed as embeds; treat this as an embed runtime, not an automation surface."
+      },
+      "programmatic_access": false,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Unicorn Studio embed guide",
+          "url": "https://unicorn.studio/embed"
+        },
+        {
+          "title": "Unicorn Studio documentation",
+          "url": "https://unicorn.studio/docs"
+        }
+      ],
+      "access_model": "cdn",
+      "automation_status": "manual-only",
+      "cost_model": "freemium",
+      "evidence": [
+        {
+          "url": "https://unicorn.studio/pricing",
+          "note": "Pricing page: free plan gives 8 publishes with Unicorn branding; the Legend plan adds a commercial licence, watermark-free publishing and JSON export."
+        },
+        {
+          "url": "https://unicorn.studio/docs",
+          "note": "Embed guide publishes the jsDelivr UMD runtime URL and the UnicornStudio.init() bootstrap."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "lummi",
+      "tier": 2,
+      "name": "Lummi",
+      "website": "https://www.lummi.ai/",
+      "docs_url": "https://www.lummi.ai/license",
+      "category": "image-illustration",
+      "technologies": [
+        "Raster imagery (JPEG/PNG/WebP)",
+        "AI-generated illustrations"
+      ],
+      "capabilities": [
+        "AI-generated photographs, illustrations and 3D-style imagery",
+        "Searchable curated library with collections",
+        "Free perpetual licence for personal and commercial projects",
+        "No attribution required"
+      ],
+      "react_compatibility": "not-applicable",
+      "js_ts_compatibility": "not-applicable",
+      "installation": {
+        "command": null,
+        "package": null,
+        "notes": "Manual download only. No documented public API for search or bulk download; images are fetched by a human and committed beside the scene."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No documented public API. A probe of https://api.lummi.ai/v1/images returned HTTP 401, i.e. an authenticated endpoint exists but is not published for general use; the workflow must not treat it as an available interface."
+      },
+      "programmatic_access": false,
+      "asset_download": true,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Lummi licence terms",
+          "url": "https://www.lummi.ai/license"
+        }
+      ],
+      "access_model": "manual-download",
+      "automation_status": "manual-only",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://www.lummi.ai/license",
+          "note": "Licence page grants free personal and commercial use with no credit and forbids resale or competing stock services."
+        },
+        {
+          "url": "https://api.lummi.ai/v1/images",
+          "note": "HTTP 401: an authenticated API exists but is undocumented for public use."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "svgl",
+      "tier": 2,
+      "name": "SVGL",
+      "website": "https://svgl.app/",
+      "docs_url": "https://svgl.app/api",
+      "category": "image-illustration",
+      "technologies": [
+        "SVG",
+        "JSON",
+        "REST",
+        "React",
+        "shadcn/ui"
+      ],
+      "capabilities": [
+        "676+ brand and product SVG logos",
+        "Light and dark variants plus wordmark-only variants for some brands",
+        "Category tags (AI, Devtool, Database, Framework, ...) for filtering",
+        "Public JSON API returning per-logo hosted SVG URLs"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": null,
+        "package": null,
+        "notes": "Fetch https://api.svgl.app and read each entry's `route` (a string, or an object with light/dark URLs); download the SVG once and commit it beside the scene so rendering never depends on a third party at frame time."
+      },
+      "api_availability": {
+        "available": true,
+        "endpoint": "https://api.svgl.app",
+        "notes": "Unauthenticated JSON array; each record carries id, title, category list, `url` (the brand's site) and `route` pointing at the hosted SVG. Verified 132 KB, content-type application/json."
+      },
+      "programmatic_access": true,
+      "asset_download": true,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "SVGL API documentation",
+          "url": "https://svgl.app/api"
+        },
+        {
+          "title": "SVGL logo library",
+          "url": "https://svgl.app/"
+        }
+      ],
+      "access_model": "api",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://api.svgl.app",
+          "note": "HTTP 200 application/json; first record: id 0, title 'Pi', category [AI, Devtool], route https://svgl.app/library/pi.svg."
+        },
+        {
+          "url": "https://svgl.app/api",
+          "note": "Site publishes the API shape and usage."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "nicelydone",
+      "tier": 3,
+      "name": "Nicelydone",
+      "website": "https://nicelydone.club/",
+      "docs_url": "https://nicelydone.club/about",
+      "category": "inspiration-gallery",
+      "technologies": [
+        "Interface screenshots",
+        "Design references"
+      ],
+      "capabilities": [
+        "Real-world SaaS and product interface examples",
+        "Layout, spacing and visual-hierarchy references",
+        "Pattern inspiration for data-dense explanatory screens"
+      ],
+      "react_compatibility": "not-applicable",
+      "js_ts_compatibility": "not-applicable",
+      "installation": {
+        "command": null,
+        "package": null,
+        "notes": "Not installable: this is a reference gallery. Nothing is transferred into a run; it informs composition decisions recorded in the scene design spec."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No public API; the /llms path returns the site's 404 page. Browsing is a human activity by design."
+      },
+      "programmatic_access": false,
+      "asset_download": false,
+      "chromium_renderable": false,
+      "examples": [
+        {
+          "title": "Nicelydone interface gallery",
+          "url": "https://nicelydone.club/"
+        }
+      ],
+      "access_model": "inspiration-only",
+      "automation_status": "manual-only",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://nicelydone.club/about",
+          "note": "About page describes the curated interface gallery."
+        },
+        {
+          "url": "https://nicelydone.club/llms",
+          "note": "HTTP 200 but serves the site's 'Page not found' page."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "realtime-colors",
+      "tier": 3,
+      "name": "Realtime Colors",
+      "website": "https://www.realtimecolors.com/",
+      "docs_url": "https://www.realtimecolors.com/",
+      "category": "typography-design",
+      "technologies": [
+        "CSS custom properties",
+        "SCSS",
+        "Design tokens",
+        "Figma plugin"
+      ],
+      "capabilities": [
+        "Preview a full palette on a realistic page layout",
+        "Type pairing and font-size preview alongside the palette",
+        "WCAG contrast checker reporting AA/AAA pass or fail per combination",
+        "Export as CSS, SCSS, ZIP, PNG, QR code and a Figma plugin"
+      ],
+      "react_compatibility": "not-applicable",
+      "js_ts_compatibility": "not-applicable",
+      "installation": {
+        "command": null,
+        "package": null,
+        "notes": "No package or API. A human exports CSS/SCSS tokens from the tool and those values become the scene's palette variables in the design spec."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No documented API; /faq returns 404. Palette values are copied from the export UI, which keeps this a design-inspiration resource rather than an automated one."
+      },
+      "programmatic_access": false,
+      "asset_download": false,
+      "chromium_renderable": false,
+      "examples": [
+        {
+          "title": "Realtime Colors palette tool",
+          "url": "https://www.realtimecolors.com/"
+        }
+      ],
+      "access_model": "inspiration-only",
+      "automation_status": "manual-only",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://www.realtimecolors.com/",
+          "note": "Site states the tool is '100% free forever', documents CSS/SCSS/ZIP/PNG exports and the AA/AAA contrast checker, and publishes no API."
+        },
+        {
+          "url": "https://www.realtimecolors.com/faq",
+          "note": "HTTP 404 (checked 2026-11-02): no FAQ, API documentation or machine-readable endpoint is published, so palettes can only be read from the export UI. That absence is why this entry is inspiration-only rather than api."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "motion",
+      "tier": 1,
+      "name": "Motion (formerly Framer Motion)",
+      "website": "https://motion.dev/",
+      "docs_url": "https://motion.dev/docs",
+      "category": "react-animation",
+      "technologies": [
+        "React",
+        "JavaScript",
+        "TypeScript",
+        "CSS",
+        "SVG",
+        "WAAPI"
+      ],
+      "capabilities": [
+        "Declarative React animations with variants and orchestration",
+        "Layout and shared-element transitions",
+        "Gesture-driven and scroll-linked animation",
+        "SVG path drawing and morphing helpers",
+        "Spring and decay physics",
+        "Imperative animate() and timeline() APIs driven by explicit values"
+      ],
+      "react_compatibility": "first-class",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i motion",
+        "package": "motion",
+        "notes": "`motion/react` is the React entry point. For frame-exact rendering prefer the imperative animate()/timeline() API with an explicit time argument over self-driving transitions, which cannot be seeked."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a client-side animation library."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Motion animate() documentation",
+          "url": "https://motion.dev/docs/animate"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/motion",
+          "note": "npm reports version 14.9.0 under MIT."
+        },
+        {
+          "url": "https://motion.dev/docs",
+          "note": "Documentation covers the React and imperative APIs."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "gsap",
+      "tier": 1,
+      "name": "GSAP",
+      "website": "https://gsap.com/",
+      "docs_url": "https://gsap.com/docs/v3/",
+      "category": "js-animation",
+      "technologies": [
+        "JavaScript",
+        "TypeScript",
+        "CSS",
+        "SVG",
+        "Canvas"
+      ],
+      "capabilities": [
+        "Master timelines with labels, nesting and precise seeking",
+        "SVG path drawing (DrawSVG) and morphing (MorphSVG)",
+        "Split-text character and word choreography",
+        "Motion paths, easing curves and stagger utilities",
+        "Timeline.progress()/seek() gives a deterministic frame hook",
+        "ScrollTrigger for scroll-linked choreography"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i gsap",
+        "package": "gsap",
+        "notes": "The @gsap/react useGSAP() hook manages cleanup inside React. Drive rendering with timeline.seek(t, false) so the timeline stays paused and pixel output depends only on t."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a client-side animation library."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "GSAP timeline documentation",
+          "url": "https://gsap.com/docs/v3/GSAP/Timeline/"
+        },
+        {
+          "title": "GSAP standard licence",
+          "url": "https://gsap.com/standard-license"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/gsap",
+          "note": "npm reports version 3.15.0 licensed as \"Standard 'no charge' license\", pointing at https://gsap.com/standard-license."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "threejs",
+      "tier": 1,
+      "name": "Three.js",
+      "website": "https://threejs.org/",
+      "docs_url": "https://threejs.org/docs/",
+      "category": "three-d",
+      "technologies": [
+        "WebGL2",
+        "WebGPU",
+        "GLSL",
+        "JavaScript",
+        "TypeScript"
+      ],
+      "capabilities": [
+        "Full 3D scene graph with cameras, lights and PBR materials",
+        "Custom vertex and fragment shaders via ShaderMaterial",
+        "Post-processing chains and render targets",
+        "Instanced meshes for dense scientific data",
+        "Raycasting and object picking",
+        "Renderer can be driven one frame at a time by calling render() explicitly"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i three",
+        "package": "three",
+        "notes": "Call renderer.render(scene, camera) inside the seek hook instead of a requestAnimationFrame loop; set renderer.setAnimationLoop(null) so nothing advances the scene on its own."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a client-side rendering library."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Three.js examples",
+          "url": "https://threejs.org/examples/"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/three",
+          "note": "npm reports version 0.187.0 under MIT."
+        },
+        {
+          "url": "https://threejs.org/docs/",
+          "note": "Documentation covers WebGLRenderer and ShaderMaterial."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "react-three-fiber",
+      "tier": 1,
+      "name": "React Three Fiber",
+      "website": "https://r3f.docs.pmnd.rs/",
+      "docs_url": "https://r3f.docs.pmnd.rs/getting-started/introduction",
+      "category": "three-d",
+      "technologies": [
+        "React",
+        "Three.js",
+        "TypeScript",
+        "GLSL"
+      ],
+      "capabilities": [
+        "Declarative 3D scene graph as React components",
+        "Hooks for lifecycle, resources and pointer interaction",
+        "drei helper catalogue (text, cards, controls, environment)",
+        "frameloop='demand' plus invalidate() renders only when the seek hook asks"
+      ],
+      "react_compatibility": "first-class",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i three @react-three/fiber",
+        "package": "@react-three/fiber",
+        "notes": "Determinism rule: mount <Canvas frameloop=\"demand\"> and mutate scene state from window.__sceneSeek, calling invalidate() once per seek. useFrame must not be used to advance animation, because it is driven by requestAnimationFrame."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a React renderer for Three.js."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "React Three Fiber introduction",
+          "url": "https://r3f.docs.pmnd.rs/getting-started/introduction"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/@react-three/fiber",
+          "note": "npm reports version 9.8.2 under MIT."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "animejs",
+      "tier": 1,
+      "name": "Anime.js",
+      "website": "https://animejs.com/",
+      "docs_url": "https://animejs.com/documentation",
+      "category": "js-animation",
+      "technologies": [
+        "JavaScript",
+        "TypeScript",
+        "CSS",
+        "SVG",
+        "WAAPI"
+      ],
+      "capabilities": [
+        "Small timeline engine with staggering and keyframes",
+        "SVG line drawing and morphing",
+        "Spring and physics-based easing",
+        "Timeline.seek() for explicit timestamp control",
+        "CSS variable and CSS property animation"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i animejs",
+        "package": "animejs",
+        "notes": "Pause the timeline (autoplay: false) and call seek(t) from the render hook."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a client-side animation library."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Anime.js documentation",
+          "url": "https://animejs.com/documentation"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/animejs",
+          "note": "npm reports version 4.5.0 under MIT."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "lottie",
+      "tier": 1,
+      "name": "Lottie (lottie-web)",
+      "website": "https://airbnb.io/lottie/",
+      "docs_url": "https://airbnb.io/lottie/#/web",
+      "category": "js-animation",
+      "technologies": [
+        "JSON (Bodymovin)",
+        "SVG renderer",
+        "Canvas renderer",
+        "JavaScript"
+      ],
+      "capabilities": [
+        "Playback of After Effects vector animations exported as JSON",
+        "goToAndStop(frame, true) renders an exact frame, which maps cleanly onto seek(t)",
+        "SVG, Canvas and HTML renderers",
+        "Rich vector illustration without authoring keyframes by hand"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i lottie-web",
+        "package": "lottie-web",
+        "notes": "Use goToAndStop with isFrame=true after load; the animation must never run on its own clock during rendering. lottie-react is the React wrapper if a component tree is preferred."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; animations are local JSON files."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Lottie web documentation",
+          "url": "https://airbnb.io/lottie/#/web"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/lottie-web",
+          "note": "npm reports version 5.13.0 under MIT."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "theatrejs",
+      "tier": 1,
+      "name": "Theatre.js",
+      "website": "https://www.theatrejs.com/",
+      "docs_url": "https://www.theatrejs.com/docs",
+      "category": "js-animation",
+      "technologies": [
+        "JavaScript",
+        "TypeScript",
+        "Three.js",
+        "DOM",
+        "React"
+      ],
+      "capabilities": [
+        "Keyframed sequencing with a visual studio editor",
+        "sheet.sequence.position returns or accepts a normalised time, an ideal seek hook",
+        "Animation of Three.js objects, DOM properties and custom props",
+        "Reusable project state exported as JSON and loaded at render time"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i @theatre/core",
+        "package": "@theatre/core",
+        "notes": "Set sheet.sequence.position = t and read the resulting object values; do not let the sequence play during frame capture."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; project state is a local JSON export."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Theatre.js documentation",
+          "url": "https://www.theatrejs.com/docs"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/@theatre/core",
+          "note": "npm reports version 0.7.2 under Apache-2.0."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "d3",
+      "tier": 1,
+      "name": "D3.js",
+      "website": "https://d3js.org/",
+      "docs_url": "https://d3js.org/",
+      "category": "data-visualisation",
+      "technologies": [
+        "JavaScript",
+        "SVG",
+        "Canvas",
+        "TypeScript"
+      ],
+      "capabilities": [
+        "Scales, axes and tick generation for accurate quantitative graphics",
+        "Data joins and enter/update/exit for bar, line and area charts",
+        "Force, hierarchy, chord and geographic layout algorithms",
+        "Interpolation and colour utilities shared with any renderer",
+        "Computes geometry only, so it can feed SVG, Canvas or WebGL alike"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i d3",
+        "package": "d3",
+        "notes": "Let D3 compute scales and paths and let React (or plain SVG) render them; avoid D3 transitions when frame-exact output is required, because they own their own clock."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a client-side library."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "D3 example gallery",
+          "url": "https://observablehq.com/@d3/gallery"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/d3",
+          "note": "npm reports version 7.9.0 under ISC."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "plotlyjs",
+      "tier": 1,
+      "name": "Plotly.js",
+      "website": "https://plotly.com/javascript/",
+      "docs_url": "https://plotly.com/javascript/",
+      "category": "scientific-visualisation",
+      "technologies": [
+        "JavaScript",
+        "SVG",
+        "WebGL (gl2d/gl3d)",
+        "TypeScript"
+      ],
+      "capabilities": [
+        "Scientific chart types: 3D surface, scatter3d, contour, heatmap, ternary, sankey",
+        "Full axis control including explicit range and tick labelling",
+        "WebGL-accelerated rendering for large point counts",
+        "Declarative figure specification that is easy to validate for accuracy"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i plotly.js",
+        "package": "plotly.js",
+        "notes": "Use Plotly.react() with a static layout; never enable animated transitions during deterministic capture. react-plotly.js is the React wrapper."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; figures are rendered client-side."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Plotly.js reference",
+          "url": "https://plotly.com/javascript/reference/"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/plotly.js",
+          "note": "npm reports version 4.2.0 under MIT."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "pixijs",
+      "tier": 1,
+      "name": "PixiJS",
+      "website": "https://pixijs.com/",
+      "docs_url": "https://pixijs.com/8.x/guides",
+      "category": "canvas-animation",
+      "technologies": [
+        "WebGL",
+        "WebGPU",
+        "Canvas",
+        "JavaScript",
+        "TypeScript"
+      ],
+      "capabilities": [
+        "GPU-accelerated 2D scene graph with sprites, text and containers",
+        "Filters and blend modes (blur, glow, displacement)",
+        "ParticleContainer for large particle systems",
+        "Manual renderer.render() call for one-frame-at-a-time capture"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i pixi.js",
+        "package": "pixi.js",
+        "notes": "Stop the shared ticker (app.ticker.stop()) and call app.renderer.render(app.stage) from the seek hook so nothing advances asynchronously."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a client-side renderer."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "PixiJS v8 guides",
+          "url": "https://pixijs.com/8.x/guides"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/pixi.js",
+          "note": "npm reports version 8.22.0 under MIT."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "p5js",
+      "tier": 1,
+      "name": "p5.js",
+      "website": "https://p5js.org/",
+      "docs_url": "https://p5js.org/reference/",
+      "category": "canvas-animation",
+      "technologies": [
+        "Canvas 2D",
+        "WebGL",
+        "JavaScript"
+      ],
+      "capabilities": [
+        "Sketch-style drawing API for procedural illustration",
+        "Perlin noise, randomness seeding and vector maths helpers",
+        "WEBGL mode with custom shaders",
+        "noLoop() plus redraw() gives explicit, timestamp-driven frames"
+      ],
+      "react_compatibility": "adapter-required",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i p5",
+        "package": "p5",
+        "notes": "Use instance mode, call noLoop() and drive draw() through redraw() from the seek hook; seed noiseSeed()/randomSeed() so procedural detail is reproducible."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a client-side library."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "p5.js reference",
+          "url": "https://p5js.org/reference/"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/p5",
+          "note": "npm reports version 2.3.4 under LGPL-2.1."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "matterjs",
+      "tier": 1,
+      "name": "Matter.js",
+      "website": "https://brm.io/matter-js/",
+      "docs_url": "https://brm.io/matter-js/docs/",
+      "category": "canvas-animation",
+      "technologies": [
+        "JavaScript",
+        "Canvas 2D",
+        "TypeScript"
+      ],
+      "capabilities": [
+        "2D rigid-body physics with constraints and collision detection",
+        "Deterministic stepping via Engine.update(engine, delta) with a fixed delta",
+        "Compound bodies and composite structures for mechanical diagrams",
+        "Renderer-agnostic bodies that can be drawn by Canvas, SVG or Three.js"
+      ],
+      "react_compatibility": "adapter-required",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i matter-js",
+        "package": "matter-js",
+        "notes": "Never use Runner (it is wall-clock driven). Instead, on each seek call Engine.update(engine, 1000/60) the correct number of times so simulation time is a function of t alone."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a client-side simulation library."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Matter.js documentation",
+          "url": "https://brm.io/matter-js/docs/"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/matter-js",
+          "note": "npm reports version 0.20.0 under MIT."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "rive",
+      "tier": 1,
+      "name": "Rive",
+      "website": "https://rive.app/",
+      "docs_url": "https://rive.app/docs",
+      "category": "canvas-animation",
+      "technologies": [
+        "Canvas",
+        "WebGL",
+        " .riv runtime",
+        "JavaScript",
+        "React"
+      ],
+      "capabilities": [
+        "State-machine driven vector animation authored in the Rive editor",
+        "Data binding to drive artwork from scene state",
+        "GPU renderer with small runtime footprint",
+        "Deterministic advance when the state machine is stepped with an explicit delta"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i @rive-app/canvas",
+        "package": "@rive-app/canvas",
+        "notes": "Authoring is manual (Rive editor). At render time, advance the state machine by an explicit delta per seek rather than letting it run on its own clock."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; the runtime loads local .riv files."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Rive documentation",
+          "url": "https://rive.app/docs"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "semi-automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/@rive-app/canvas",
+          "note": "npm reports version 2.49.0 under MIT; authoring happens in the Rive editor."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "svgjs",
+      "tier": 1,
+      "name": "SVG.js",
+      "website": "https://svgjs.dev/",
+      "docs_url": "https://svgjs.dev/docs/3.2/",
+      "category": "svg-animation",
+      "technologies": [
+        "SVG",
+        "JavaScript",
+        "TypeScript"
+      ],
+      "capabilities": [
+        "Lightweight DOM-like SVG creation and manipulation",
+        "Path data construction and morphing via plugins",
+        "Runner-based animation with progress() for explicit seeking",
+        "Gradient, mask, clip and filter support"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i @svgdotjs/svg.js",
+        "package": "@svgdotjs/svg.js",
+        "notes": "Set runner.progress(p) instead of starting a runner, so the drawing state is a pure function of the requested timestamp."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; it is a client-side SVG library."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "SVG.js documentation",
+          "url": "https://svgjs.dev/docs/3.2/"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/@svgdotjs/svg.js",
+          "note": "npm reports version 3.2.8 under MIT."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "animate-css",
+      "tier": 1,
+      "name": "Animate.css",
+      "website": "https://animate.style/",
+      "docs_url": "https://animate.style/",
+      "category": "css-animation",
+      "technologies": [
+        "CSS keyframes",
+        "CSS custom properties"
+      ],
+      "capabilities": [
+        "Prebuilt entrance, exit and attention keyframe classes",
+        "Assignable animation-duration/delay custom properties",
+        "Zero JavaScript: applies to any HTML/SVG element",
+        "Deterministic when paused and seeked via negative animation-delay"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "not-applicable",
+      "installation": {
+        "command": "npm i animate.css",
+        "package": "animate.css",
+        "notes": "For frame-exact capture set animation-play-state: paused and animation-delay: -<t>s so the rendered state is a function of t. The renderer also passes animations=\"disabled\" to screenshot(), which freezes CSS animation at its current state, so the paused/negative-delay technique is required."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No API; it is a stylesheet."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "Animate.css documentation",
+          "url": "https://animate.style/"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/animate.css",
+          "note": "npm reports version 4.1.1 under MIT."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "katex",
+      "tier": 1,
+      "name": "KaTeX",
+      "website": "https://katex.org/",
+      "docs_url": "https://katex.org/docs/supported",
+      "category": "typography-design",
+      "technologies": [
+        "HTML + CSS rendering",
+        "MathML",
+        "JavaScript",
+        "TypeScript"
+      ],
+      "capabilities": [
+        "Fast TeX-to-HTML rendering with no asynchronous layout step",
+        "Deterministic output: same input always yields the same markup",
+        "Full coverage of common mathematical notation used in explainers",
+        "Renders to selectable, crisply scalable text rather than raster images"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i katex",
+        "package": "katex",
+        "notes": "Render at build time with katex.renderToString() and embed the resulting HTML, so equations are not affected by font-loading timing during capture. Load the KaTeX CSS and fonts locally."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; rendering is local."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "KaTeX supported functions",
+          "url": "https://katex.org/docs/supported"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/katex",
+          "note": "npm reports version 0.19.1 under MIT."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    },
+    {
+      "id": "mathjax",
+      "tier": 1,
+      "name": "MathJax",
+      "website": "https://www.mathjax.org/",
+      "docs_url": "https://docs.mathjax.org/en/latest/",
+      "category": "typography-design",
+      "technologies": [
+        "TeX",
+        "MathML",
+        "AsciiMath",
+        "SVG output",
+        "CommonHTML output"
+      ],
+      "capabilities": [
+        "Converts TeX, MathML or AsciiMath to SVG or CHTML",
+        "Server-side SVG generation removes all browser timing from equation layout",
+        "Broad macro and package coverage for advanced notation",
+        "Accessible MathML output alongside visual rendering"
+      ],
+      "react_compatibility": "compatible",
+      "js_ts_compatibility": "first-class",
+      "installation": {
+        "command": "npm i mathjax",
+        "package": "mathjax",
+        "notes": "Prefer the node API to produce SVG strings at build time; browser-side typesetting adds an unpredictable layout delay before the frame is captured."
+      },
+      "api_availability": {
+        "available": false,
+        "endpoint": null,
+        "notes": "No web API; typesetting is local."
+      },
+      "programmatic_access": true,
+      "asset_download": false,
+      "chromium_renderable": true,
+      "examples": [
+        {
+          "title": "MathJax documentation",
+          "url": "https://docs.mathjax.org/en/latest/"
+        }
+      ],
+      "access_model": "npm",
+      "automation_status": "automated",
+      "cost_model": "free",
+      "evidence": [
+        {
+          "url": "https://registry.npmjs.org/mathjax",
+          "note": "npm reports version 4.1.3 under Apache-2.0."
+        }
+      ],
+      "verified_at": "2026-11-02"
+    }
+  ]
+}
