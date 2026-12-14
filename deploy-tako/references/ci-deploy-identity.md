@@ -47,5 +47,6 @@ digest with `tako deploy --image <name@sha256:…>`.
   identity and deploy.
 - Scoping with `--deploy` limits blast radius; grant full clients only to people who administer
   the network.
-- Rotate by adding the client again (`tako network client add my-app-ci …`). Revoke with
-  `tako network client revoke my-app-ci`.
+- Rotate by adding the client again with `-y/--yes` (`tako network client add my-app-ci
+  --network production -y …`) so an active key is replaced without an interactive prompt.
+  Revoke with `tako network client revoke my-app-ci`.

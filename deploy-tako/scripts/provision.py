@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""Walk the workstation-provisioning steps (stdlib only).
+"""Verify or print the steps to provision a Tako workstation (stdlib only).
 
-This is a guided, side-effect-light wrapper around the documented order: install CLI -> join
-network -> verify. It refuses to run the join step on a machine that already has a membership,
-never logs an invitation, and runs only the read-only verifications itself.
-
-It does NOT download or execute the installer for you — that step prints the exact commands
-because the installer must be read in full before running (see the workstation reference).
+This does not download or execute the installer for you — the installer must be read in
+full before running — and it never logs an invitation.
 
 Usage:
-  python3 provision.py --check                       # verify an already-provisioned machine
-  python3 provision.py --print-install               # print the install commands
-  python3 provision.py --print-join --alias prod     # print the safe join invocation
+  python3 provision.py --check                 # verify an already-provisioned machine
+  python3 provision.py --print-install         # print the install commands
+  python3 provision.py --print-join --alias production
 
 Exit 0 when the requested step is satisfiable / the machine verifies clean.
 """
@@ -24,12 +20,16 @@ import subprocess
 import sys
 
 
-def tako_json(*args: str) -> dict | None:
+def run(cmd: list[str], timeout: int = 120):
     try:
-        out = subprocess.run(["tako", *args, "--json"], capture_output=True, text=True, timeout=120)
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
         return None
-    if out.returncode != 0:
+
+
+def tako_json(*args: str) -> dict | None:
+    out = run(["tako", *args, "--json"])
+    if out is None or out.returncode != 0:
         return None
     try:
         return json.loads(out.stdout)
@@ -45,9 +45,11 @@ def has_membership() -> bool:
 def check() -> int:
     problems: list[str] = []
 
-    ver = subprocess.run(["tako", "--version"], capture_output=True, text=True)
-    if ver.returncode != 0:
-        problems.append("tako CLI not found on PATH (~/.local/bin)")
+    ver = run(["tako", "--version"])
+    if ver is None:
+        problems.append("tako not found on PATH (expected under ~/.local/bin)")
+    elif ver.returncode != 0:
+        problems.append(f"tako --version failed: {ver.stderr.strip()}")
     else:
         print(f"PASS cli: {ver.stdout.strip()}")
 
@@ -63,7 +65,9 @@ def check() -> int:
         problems.append("no servers visible; membership may be incomplete")
     else:
         for s in servers["servers"]:
-            print(f"PASS server: {s.get('name')} {s.get('host')}:{s.get('https_port')}")
+            print(
+                f"PASS server: {s.get('name')} {s.get('host')}:{s.get('https_port')}"
+            )
 
     status = tako_json("status")
     if status is None:
@@ -83,7 +87,7 @@ def check() -> int:
 def print_install() -> int:
     print("# Read the installer in full before running it:")
     print("curl -fsSL https://tako.sh/install.sh -o /tmp/tako-install.sh")
-    print("less /tmp/tako-install.sh   # it verifies an RSA + ML-DSA-65 signed checksum manifest")
+    print("less /tmp/tako-install.sh   # verifies an RSA + ML-DSA-65 signed checksum manifest")
     print("sh /tmp/tako-install.sh")
     print('export PATH="$HOME/.local/bin:$PATH"')
     print("tako --version")

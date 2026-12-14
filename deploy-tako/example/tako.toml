@@ -8,7 +8,9 @@ port = 8080
 health_path = "/health"
 
 [envs.production]
-route = "tako-demo.apps.asyncmove.com"
-# Placeholder: replace with your network's 32-char ID from `tako network list --json`.
+# Replace with the hostname you point at a server (or a zone wildcard you serve).
+route = "tako-demo.example.com"
+# Replace with your network's 32-char ID from `tako network list --json` (or omit).
 network = "0123456789abcdef0123456789abcdef"
+# Omit `servers` to target every server in the network.
 servers = ["edge"]
