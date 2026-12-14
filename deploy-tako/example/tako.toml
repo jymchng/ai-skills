@@ -1,0 +1,14 @@
+name = "tako-demo"
+
+container = "Dockerfile"
+
+[container_options]
+sdk = false
+port = 8080
+health_path = "/health"
+
+[envs.production]
+route = "tako-demo.apps.asyncmove.com"
+# Placeholder: replace with your network's 32-char ID from `tako network list --json`.
+network = "0123456789abcdef0123456789abcdef"
+servers = ["edge"]
