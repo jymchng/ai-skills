@@ -16,6 +16,7 @@ dependency on any other skill's internals:
 | `rust-web-backend/` | A Rust web-backend scaffold, in progress | Not yet merged into `main` — exists on its own branch/worktree |
 | `wasmer/` | A bundle of six `wasmer-edge-*` skills for deploying full-stack apps to Wasmer Edge (deploy, databases, volumes/S3, secrets, jobs/observability, fullstack) | On `wasmer-skills`, pending merge |
 | `book-prose/` | Guides natural, reader-facing book prose with first-person narration, direct address, inclusive voice, and connective flow | Proposed on `book-prose-skill` |
+| `deploy-tako/` | Provisions a Tako workstation or CI identity, writes a correct `tako.toml`, deploys a container app, and **verifies the live route and certificate** rather than trusting the release ID | Proposed on `deploy-tako-skill` |
 
 Each skill is self-contained: it does not import, reference or depend on another skill's
 code, template, or scripts. Shared conventions (described below) are duplicated per skill
@@ -58,6 +59,10 @@ python3 -m pytest vulnerabilities-scan/tests -q
 # wasmer (structural checks only — no Wasmer account needed)
 python3 wasmer/tests/validate_skills.py wasmer
 python3 -m unittest discover -s wasmer/tests -v
+
+# deploy-tako (stdlib only — no Tako network needed for structural checks)
+python3 deploy-tako/scripts/validate_skill.py
+python3 -m unittest discover -s deploy-tako/tests
 ```
 
 A skill whose validator is green but whose rendered output doesn't actually run (a
