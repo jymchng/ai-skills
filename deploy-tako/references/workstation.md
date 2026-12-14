@@ -8,7 +8,8 @@ role; it must never reuse the server's identity.
 | Item | Where it comes from |
 | --- | --- |
 | A one-time invitation (`tako-invite-…`) | An existing full member runs `tako network client add <name> --network production` on a machine with access. |
-| Outbound TCP 443 to the server and `tako.sh`, `github.com` | For install and deploys. |
+| Outbound TCP to the server's advertised HTTPS port | From `tako network server list --json` (`https_port`, e.g. 443 or 8443). Management/deploy runs over signed HTTPS on this port. |
+| Outbound TCP 443 to `tako.sh` and `github.com` | For the installer and release download. |
 | Outbound UDP 51820 | Only for `tako ssh` / `tako connect`; deploys work without it. |
 | Docker Engine + Buildx | Only when the app builds an image locally. |
 
@@ -55,15 +56,18 @@ admitted the device, rerun the same command on the same machine to recover.
 
 ```bash
 tako network list --json          # alias + 32-char id + this device
-tako network server list --json   # production/edge at <host>:8443
+tako network server list --json   # production/edge, host, https_port
 tako doctor                       # "edge UDP <host>:51820 reachable" when WireGuard is up
 tako status --json                # authenticated call
 ```
 
-`tako status` succeeding is the real proof: it means the CLI negotiated with the server. A
-version string mismatch between `tako --version` and the server's `tako-server --version`
-does **not** necessarily block you — if `status` works, deploys will too. Do not copy
-`~/.config/tako` between machines.
+`tako status` succeeding proves the CLI is authenticated and the network API answers. It does
+**not** prove deploy protocol compatibility: the deploy path checks the server's protocol
+version before building, and can fail on a CLI/server version mismatch (`--force` attempts it
+anyway). Align versions with `tako upgrade` if the deploy reports a mismatch.
+
+`tako status` works over the server's advertised HTTPS port; WireGuard/UDP 51820 is only
+required for `tako ssh` and `tako connect`. Do not copy `~/.config/tako` between machines.
 
 ## What lives where
 
@@ -77,7 +81,7 @@ does **not** necessarily block you — if `status` works, deploys will too. Do n
 
 ## Scripted path
 
-`scripts/provision.py` wraps the read-only verifications:
+`scripts/provision.py` wraps the read-only verifications and prints safe commands:
 
 ```bash
 python3 scripts/provision.py --check            # verify a provisioned machine

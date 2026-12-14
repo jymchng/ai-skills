@@ -1,8 +1,10 @@
 # tako.toml
 
-The project config sits at the repository root. `scripts/check.py` enforces the rules below.
+The project config sits at the repository root. Authoritative JSON schema:
+`https://tako.sh/schemas/tako-toml.json` (generated from the CLI's parser). `scripts/check.py`
+enforces the rules below.
 
-## Minimal container app
+## Minimal plain-container app
 
 ```toml
 name = "my-app"
@@ -15,50 +17,82 @@ port = 8080
 health_path = "/health"
 
 [envs.production]
-route = "my-app.apps.asyncmove.com"
+route = "my-app.example.com"
+# Optional explicit target (both default: network = first trusted, servers = all):
 network = "0123456789abcdef0123456789abcdef"
 servers = ["edge"]
 ```
 
-## Fields that matter
+## Entrypoints (mutually exclusive: `container`, `image`, `[compose]`)
+
+| Field | Meaning |
+| --- | --- |
+| `container = "Dockerfile"` | Build this Dockerfile locally with Buildx. |
+| `image = "registry/name:tag"` | Use a prebuilt image reference. |
+| `[compose] file = "compose.yaml"` | Compose application group deployed on one server; services with `x-tako` are apps. |
+| `runtime = "bun\|go\|rust"` | Generated production image for that runtime (with `main`, `preset`, `assets`). |
+
+## `[container_options]`
+
+| Field | Default | Rule |
+| --- | --- | --- |
+| `sdk` | `true` | `true` uses the Tako SDK bootstrap and `/status` health contract; `false` for plain HTTP images. |
+| `port` | `3000` | Port inside the container. |
+| `health_path` | `/status` | SDK containers must use `/status`; plain images may use e.g. `/health`. |
+| `secret_env` | `[]` | Plain images only: secret names delivered as environment variables. |
+| `health_host` | — | HTTP `Host` header sent with health checks (plain images). |
+| `data_dir` | `/tako/data` | Persistent data directory inside the container. |
+| `command` / `entrypoint` | — | Override the image command (`command` is a string list). |
+| `user` | — | Map the container identity to the service user's host identity. |
+
+## `[envs.<environment>]`
 
 | Field | Rule |
 | --- | --- |
-| `name` | Lowercase DNS label `[a-z][a-z0-9-]*[a-z0-9]`, ≤63. It is the app *identity*: changing it deploys a different app. |
-| `container` | Path to a Dockerfile built locally by Buildx. Set this **or** `compose`, not both. |
-| `container_options.sdk` | `true` only when the app embeds a Tako SDK. `false` means plain HTTP on `port`. |
-| `container_options.port` | The port the process listens on **inside** the container. |
-| `container_options.health_path` | Must answer 2xx/3xx or the deploy fails its health check. |
-| `envs.<env>.route` / `routes` | One hostname or a list. Never both. Each must be unique network-wide. |
-| `envs.<env>.network` | The 32-char network **ID**, never the local alias. |
-| `envs.<env>.servers` | Server **names** (`edge`), not selectors (`production/edge`). |
+| `route` | One route string. |
+| `routes` | List of route strings; mutually exclusive with `route`. |
+| `network` | Optional; the 32-char hexadecimal network **ID**, never a local alias. |
+| `servers` | Optional; enrolled server **names** or device IDs. Omit to target every server in the network. |
+| `idle_timeout` | Seconds; default 300. |
+| `ssl` | `letsencrypt` (default) or `cloudflare` (needed for wildcard routes on some setups). |
 
-## Listener rule
+Every deploy environment (anything except `development`) must define `route` or `routes`.
 
-With `sdk = false` the container must listen on `0.0.0.0:<port>`. Binding `127.0.0.1` inside
-the container makes Caddy's upstream unreachable — the deploy still "succeeds", but the URL
-returns 502. This is the single most common production-only failure.
+Route syntax: an exact host (`app.example.com`), a wildcard host (`*.example.com`), or either
+with a path (`example.com/api/*`). No scheme, no whitespace, no `:`.
 
-## Routes
+**DNS is separate.** Declaring a route does not create public DNS records — point the host's
+DNS at a server from `tako network server list --json` (wildcard DNS for a zone covers
+`*.zone`). An undeclared/unknown production route returns 404.
 
-| Pattern | Served? |
-| --- | --- |
-| `<name>.apps.asyncmove.com` | Yes (on-demand TLS) |
-| `<name>.apps.uvwx.ai` | Yes (on-demand TLS) |
-| `apps.asyncmove.com`, `apps.uvwx.ai` | Reserved for the Tako catch-all |
-| anything else | No Caddy site block → will not resolve through ingress |
+## `name`
 
-`*.apps.<zone>` records already point at the server; do not add DNS records yourself.
-
-## Compose
-
-`[compose]` is a **local `tako dev`** construct. This release has no production Compose
-backend. To run several services in production, build one image per service and deploy them as
-separate Tako apps, or add the services to the existing Docker stack instead.
+Optional (derived from the config directory). Lowercase letters, numbers and hyphens; starts
+with a lowercase letter; ends with a letter or number; ≤63 chars. It is the app *identity*:
+renaming deploys a different app.
 
 ## Secrets
 
-`tako.toml` refers to secrets by name only; production interpolation resolves `${NAME}`.
-Set them with `tako secret set NAME --env production` (prompts, no shell history) and publish
-with `tako secret sync --env production`. Drafts live, encrypted, in `.tako/state.local.json`
-— git-ignore `.tako/`.
+Plain images (`sdk = false`) only receive secrets listed in `container_options.secret_env`;
+SDK containers read secrets through the bootstrap envelope. Set secrets with
+`tako secret set NAME --env production` (prompts, or reads stdin with `--ci`) and publish
+drafts with `tako secret sync --env production`. Drafts live encrypted in `.tako/state.local.json`
+— git-ignore `.tako/`. `[vars]` / `[vars.<env>]` are non-secret environment variables.
+
+## Compose
+
+`[compose] file = "compose.yaml"` deploys an application group to one server. Each service
+that should be a Tako app declares `x-tako`:
+
+```yaml
+services:
+  web:
+    image: nginx:alpine
+    x-tako:
+      envs:
+        production:
+          route: my-app.example.com
+```
+
+Compose services declare their routes under `x-tako.envs.<env>`, not under `[envs.*]` in
+`tako.toml`. `[envs.<env>].servers` still selects the target server for the group.
