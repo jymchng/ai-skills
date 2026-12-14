@@ -5,7 +5,6 @@ hand-rolled loop — asked to add, fix or review a skill here. `CLAUDE.md` adds 
 Claude Code session does differently; if the two ever disagree, this file is correct.
 
 ## What this repository is
-
 A collection of independent **Agent Skills**, each its own top-level directory with no
 dependency on any other skill's internals:
 
@@ -16,13 +15,13 @@ dependency on any other skill's internals:
 | `vulnerabilities-scan/` | Runs a security audit across a target repository and files findings | Merged |
 | `rust-web-backend/` | A Rust web-backend scaffold, in progress | Not yet merged into `main` — exists on its own branch/worktree |
 | `wasmer/` | A bundle of six `wasmer-edge-*` skills for deploying full-stack apps to Wasmer Edge (deploy, databases, volumes/S3, secrets, jobs/observability, fullstack) | On `wasmer-skills`, pending merge |
+| `book-prose/` | Guides natural, reader-facing book prose with first-person narration, direct address, inclusive voice, and connective flow | Proposed on `book-prose-skill` |
 
 Each skill is self-contained: it does not import, reference or depend on another skill's
 code, template, or scripts. Shared conventions (described below) are duplicated per skill
 on purpose — a rule enforced by one skill's own validator never silently applies to another.
 
 ## The shape a skill takes
-
 Not every skill has every piece, but the vocabulary is consistent:
 
 | Piece | Purpose |
@@ -38,7 +37,6 @@ Not every skill has every piece, but the vocabulary is consistent:
 `AGENTS.md` and `scripts/validate_template.py` before building a new skill from scratch.
 
 ## Validating a change
-
 There is no single repo-wide command: each skill's toolchain differs (`python3` standard
 library only for `python-project/` and `vulnerabilities-scan/`; `pnpm`/Node for
 `webapp-project/`). Run the specific skill's own validator before claiming a change works:
@@ -68,7 +66,6 @@ build`) is not done — the validator checks structure, not runtime correctness,
 matter.
 
 ## Git workflow actually used here
-
 Every merged skill (`python-project`, `webapp-project`) was built on its own branch via an
 isolated git worktree, opened as a pull request, and merged into `main` with a plain merge
 commit (`git merge --no-ff` / `gh pr merge --merge`) — never squashed, never rebased. See
@@ -86,7 +83,6 @@ a third convention.
 one — goes through a branch and a PR, reviewed before merge, even for a single maintainer.
 
 ## Invariants
-
 1. **`SKILL.md`'s `name` frontmatter matches its directory name.** An agent discovers
    skills by directory; a mismatch is a silent discovery failure, not a cosmetic issue.
 2. **A skill's `description` states *when* to use it, not only *what* it does.** The
@@ -97,8 +93,7 @@ one — goes through a branch and a PR, reviewed before merge, even for a single
    exists and is not a placeholder — `python-project`'s `check_leakage` and
    `webapp-project`'s `test_every_required_file_exists_and_is_not_empty` both enforce this
    mechanically; a new skill should have the equivalent.
-4. **A reference documents reality, or says plainly that it doesn't yet.**
-   `webapp-project/references/subscriptions-and-tagging.md` and
+4. **A reference documents reality, or says plainly that it doesn't yet.** `webapp-project/references/subscriptions-and-tagging.md` and
    `webapp-project/references/invoicing.md` are explicit about describing architecture to
    build, not code already in `template/` — do not let a reference imply something is
    wired up when it is only designed.
@@ -108,7 +103,6 @@ one — goes through a branch and a PR, reviewed before merge, even for a single
    any new skill with a `template/` needs the same discipline even without the same tool.
 
 ## Before adding a fifth top-level skill
-
 Check whether the thing being added is actually a new skill, or a reference/subskill that
 belongs inside an existing one — `webapp-project`'s `references/` directory is where that
 decomposition already happens (one skill, many focused reference docs) rather than a
