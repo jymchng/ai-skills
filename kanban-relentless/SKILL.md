@@ -27,6 +27,7 @@ These are the contract. Copy them verbatim into every subagent prompt where rele
 | **Hard budget** | `MAX_TOTAL = 15` | Never spawn more than 15 subagents *altogether* in one session. The cap is cumulative, not concurrent. Track it in a ledger. |
 | **Minimum active** | `MIN_ACTIVE = 10` | At all times, try to have at least 10 subagents non-idle. Reach it by **reusing idle sessions**, never by exceeding `MAX_TOTAL`. |
 | **Merged PR** | required | Every card must end in a **merged PR** to the GitHub repo with **passing CI**. A local commit is not done. |
+| **Targeted local tests** | required | An implementer tests only the files/packages it changed locally. It does **not** run the full suite. The orchestrator deconflicts with the base branch and the **full suite runs on CI** before merge. |
 | **Never idle** | required | After every completion, check the idle count and assign the next card. If no card is left, author new performance/ergonomics cards. |
 | **Clean as you go** | required | Delete stale worktrees and merged branches, stop temp DBs/containers, kill leftover test processes. Never delete a worktree a running agent still owns. |
 | **Throwaway DBs** | required | Integration tests run against a database you create and drop. Never against the deployed KanbanOS database. |
@@ -189,17 +190,29 @@ Work in your own worktree from current origin/main:
 Rules:
 - Read the repo's AGENTS.md first.
 - Implement the card exactly; do not expand scope.
-- Run gofmt, go vet ./..., go test ./..., plus the web build/Vitest if web/ changed.
-- Run integration tests only against a database you create and drop. Never the deployed DB.
-- Commit locally, push the branch, open a PR against main.
-- Watch CI; if BEHIND, merge origin/main (never force-push); merge the PR when green.
-- After merge: remove your worktree, delete the merged branch, stop temp containers/processes, and report.
+- Test ONLY what you changed, locally: gofmt on changed Go files, go vet on affected
+  packages, `go test ./<changed packages>` (never `go test ./...`), and only the
+  changed Vitest files (never the full web suite). A web typecheck is allowed.
+- Do NOT run the full suite locally: no full `go test ./...`, no full integration
+  suite, no full Vitest run, no full visual-regression run.
+- If a focused integration test is genuinely required, run it only against a
+  throwaway database you create and drop. Never the deployed DB.
+- Commit locally, push the branch, and open a PR against the target branch
+  (main, or dev if the user/repo uses it).
+- Do NOT merge the PR and do NOT deconflict with the base branch. The orchestrator
+  owns that: it merges the base branch into your PR branch, resolves conflicts,
+  and merges only after the FULL suite passes on CI.
+- After the orchestrator merges: remove your worktree, delete the merged branch,
+  stop temp containers/processes, and report.
 - Do not spawn subagents.
 
-Report: PR URL, merge commit, checks, before/after measurements if performance, cleanup done.
+Report: PR URL, branch/commit, the exact targeted test commands and output,
+before/after measurements if performance, and cleanup done.
 ```
 
 If the card is intentionally local-only, say so explicitly; otherwise the default is a merged PR.
+
+The full policy and evidence template: [references/test-and-merge-policy.md](references/test-and-merge-policy.md).
 
 ---
 
@@ -239,6 +252,11 @@ Research-derived cards must cite what they borrowed and why it fits KanbanOS.
 
 One agent should own the merge queue. Concurrent mergers race on the "branch must be up to date" rule.
 
+The merge owner is also the **deconflict owner**: it merges the base branch into each PR
+branch, resolves conflicts, keeps migration numbers unique, and merges only after the
+**full CI suite** passes. Target `main` by default, or `dev` when the user/repo uses a
+development branch - one target, never both.
+
 For every open PR collect:
 
 ```bash
@@ -256,7 +274,7 @@ Triage:
 | `DIRTY`/`CONFLICTING` | Resolve conflicts in a worktree, run tests, push normally. |
 | Failing checks | Fix or send back to the owning card agent. Never merge red. |
 
-Detailed playbook, including the local merge-train technique and migration-number collisions: [references/merge-train.md](references/merge-train.md).
+Detailed playbook, including the local merge-train technique and migration-number collisions: [references/merge-train.md](references/merge-train.md). The worker/CI split is in [references/test-and-merge-policy.md](references/test-and-merge-policy.md).
 
 ---
 
@@ -320,3 +338,6 @@ A claim without evidence is not a result. Include the PR URL, merge commit, chec
 - Keeping a worktree "just in case" after its PR merged.
 - Editing a historical migration instead of adding a new one.
 - Reporting a local commit as "done" when the card requires a merged PR.
+- An implementer running the full suite locally instead of its changed files.
+- An implementer merging its own PR or deconflicting with the base branch.
+- Merging before the full CI suite is green.

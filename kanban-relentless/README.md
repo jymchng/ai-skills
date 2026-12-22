@@ -11,7 +11,9 @@ a KanbanOS board.
   cursor and acking them.
 - Dispatching implementation subagents per card while keeping a **minimum number active**
   and never exceeding a **hard cumulative budget**.
-- Making every card end in a **merged PR with passing CI**.
+- Making every card end in a **merged PR with passing CI**: implementers run only
+  focused local tests, the orchestrator deconflicts and merges, and the full suite runs
+  on CI before merge.
 - Authoring new performance/ergonomics cards when the board runs dry.
 - Merge-train operation, migration-number coordination, conflict resolution and cleanup
   of stale worktrees, branches, temp databases, containers and processes.

@@ -1,5 +1,9 @@
 # Merge train and conflict playbook
 
+The worker/CI split this playbook assumes: implementers run only focused local
+tests, the merge owner deconflicts and merges, and the full suite runs on CI.
+See [test-and-merge-policy.md](test-and-merge-policy.md).
+
 ## 1. Snapshot the queue
 
 ```bash
@@ -50,8 +54,9 @@ git merge origin/main
 git add <files>
 git commit --no-edit
 gofmt -w <changed-go-files>
-go build ./... && go vet ./... && go test ./...
-git push origin <pr-branch>        # normal push
+go build ./... && go vet ./...
+go test ./<packages touched by the conflict>   # focused, not the full suite
+git push origin <pr-branch>        # normal push; full suite runs on CI
 ```
 
 Never `git push --force` a shared branch.
@@ -99,9 +104,9 @@ for n in <ordered-pr-numbers>; do
   git merge --no-ff --no-edit origin/<branch-n> || break
   # resolve conflicts, git add, git commit --no-edit
 done
-# run the full suite on a fresh throwaway DB
-go test ./...
-# web build if web changed
+# run focused tests for the merged areas on a fresh throwaway DB
+go test ./<affected packages>
+# web build if web changed; the FULL suite runs on CI after pushing
 # push the train and open ONE pull request
 git push origin merge-train
 gh pr create --base main --head merge-train --title 'Merge the outstanding PR queue' ...
