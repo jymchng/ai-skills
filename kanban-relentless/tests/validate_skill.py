@@ -34,6 +34,8 @@ if m:
           "frontmatter name must match the directory name")
     check(desc is not None and len(desc.group(1)) > 40, "description must say when to use the skill")
 
+    check(desc is None or len(desc.group(1)) <= 1024, "description is over 1024 characters")
+
 # Local markdown links must exist.
 for target in re.findall(r"\]\(([^)]+)\)", text):
     if re.match(r"^(https?:|mailto:|#)", target):
@@ -46,6 +48,21 @@ for base, _, files in os.walk(ROOT):
     for name in files:
         p = os.path.join(base, name)
         check(os.path.getsize(p) > 0, "empty file: %s" % os.path.relpath(p, ROOT))
+
+# The skill is for any project: only the board's own API page may be tied to KanbanOS
+# internals, and no command may throw work away.
+for base, _, files in os.walk(ROOT):
+    for name in files:
+        if not name.endswith(".md"):
+            continue
+        p = os.path.join(base, name)
+        rel = os.path.relpath(p, ROOT)
+        with open(p, encoding="utf-8") as f:
+            body = f.read()
+        check("worktree remove --force" not in body, "forces a worktree away: %s" % rel)
+        if name != "kanbanos-api.md":
+            check(re.search(r"<kanbanos-repo>|KANBANOS_|kanbanos-(server|worker)", body) is None,
+                  "tied to the KanbanOS repository: %s" % rel)
 
 # No secrets anywhere in the skill.
 for base, dirs, files in os.walk(ROOT):

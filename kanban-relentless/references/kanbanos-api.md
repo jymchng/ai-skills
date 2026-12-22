@@ -3,6 +3,44 @@
 All paths are relative to `http://<host>:8080/api/v1` unless noted. The exact routes
 come from the checkout's `docs/api/rest-api.md`; re-read it if the server disagrees.
 
+## Deploying
+
+Only if no board runs yet. The checkout's own README and Makefile are the source of truth.
+The login in the migration command is the default of its local Compose file; do not use it
+for a database others can reach. The generic Compose flow is:
+
+```bash
+cd <kanbanos-repo>
+docker compose up -d postgres
+
+# Apply every migration, including the demo seed. Do not use a -seed flag
+# unless the current migrate binary actually defines it.
+docker compose run --rm migrate \
+  -database "postgres://kanbanos:kanbanos@postgres:5432/kanbanos?sslmode=disable" up
+
+docker compose up -d --no-deps server worker web
+docker compose ps
+```
+
+Default ports from the repository's `docker-compose.yml`:
+
+| Service | Port |
+| --- | --- |
+| REST/WebSocket API | `8080` |
+| Web UI (nginx) | `3000` |
+| Server metrics | `9090` |
+| Worker metrics | `9091` |
+| PostgreSQL | `5432` |
+
+Verify, do not assume:
+
+```bash
+curl -fsS http://localhost:8080/api/v1/health
+curl -sS -X POST http://localhost:8080/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"tenant_slug":"<demo-tenant>","username":"<demo-user>","password":"<demo-password>"}'
+```
+
 ## Authentication
 
 ```bash

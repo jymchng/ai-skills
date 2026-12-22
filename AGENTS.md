@@ -17,6 +17,7 @@ dependency on any other skill's internals:
 | `wasmer/` | A bundle of six `wasmer-edge-*` skills for deploying full-stack apps to Wasmer Edge (deploy, databases, volumes/S3, secrets, jobs/observability, fullstack) | On `wasmer-skills`, pending merge |
 | `book-prose/` | Guides natural, reader-facing book prose with first-person narration, direct address, inclusive voice, and connective flow | Proposed on `book-prose-skill` |
 | `deploy-tako/` | Provisions a Tako workstation or CI identity, writes a correct `tako.toml`, deploys a container app, and **verifies the live route and certificate** rather than trusting the release ID | Proposed on `deploy-tako-skill` |
+| `kanban-relentless/` | Runs a budgeted multi-agent delivery loop from a Kanban board for any software project: one card, one worktree, one merged PR with passing CI. KanbanOS is the board it documents | Merged |
 | `working-agreement/` | Teaches an agent an owner's working rules for any repository: private instruction, progress and answer logs, commits and worktrees, delegation, tests, releases and honest reports. Two scripts set up the private files and check whether a worktree can be deleted | Merged |
 
 Each skill is self-contained: it does not import, reference or depend on another skill's
@@ -64,6 +65,9 @@ python3 -m unittest discover -s wasmer/tests -v
 # deploy-tako (stdlib only — no Tako network needed for structural checks)
 python3 deploy-tako/scripts/validate_skill.py
 python3 -m unittest discover -s deploy-tako/tests
+
+# kanban-relentless (stdlib only)
+python3 kanban-relentless/tests/validate_skill.py
 
 # working-agreement (stdlib and git only)
 python3 -m unittest discover -s working-agreement/tests

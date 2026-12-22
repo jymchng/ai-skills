@@ -1,18 +1,27 @@
 ---
 name: kanban-relentless
-description: "Runs a relentless multi-agent delivery loop on a KanbanOS board: deploys KanbanOS, subscribes an orchestrator to card transition events, dispatches implementation subagents, keeps a minimum number of agents busy without exceeding a hard session budget, and requires every card to end in a merged PR with passing CI. Use when asked to orchestrate a Kanban board, keep agents working on cards, parallelize implementation/review/merge work, manage a KanbanOS deployment, clean up stale worktrees/processes, or apply 'never idle' delivery rules."
+description: "Runs a relentless multi-agent delivery loop for any software project from a Kanban board: subscribes an orchestrator to card transition events, dispatches implementation subagents, keeps a minimum number of agents busy without exceeding a hard session budget, and requires every card to end in a merged PR with passing CI. Works with any repository, language and test runner; KanbanOS is the board it documents. Use when asked to orchestrate a Kanban board, keep agents working on cards, parallelize implementation, review and merge work, clean up stale worktrees or processes, or apply 'never idle' delivery rules."
 ---
 
 # Kanban Relentless
 
-This skill is a complete operating manual for running a **relentless, budgeted, multi-agent delivery loop** on top of a [KanbanOS](../../../) board. It is written for an agent that can spawn subagents and run shell commands.
+This skill is a complete operating manual for running a **relentless, budgeted, multi-agent delivery loop** for any software project. It is written for an agent that can spawn subagents and run shell commands.
 
 The loop has four jobs:
 
-1. **Deploy and operate KanbanOS** (API, worker, web, Postgres).
+1. **Keep the board running** and read the work from it.
 2. **Keep a minimum number of subagents busy** by handing them cards, reusing finished sessions before spawning new ones.
 3. **Turn every card into a merged PR with passing CI**.
 4. **Keep the workspace clean** (worktrees, branches, temp databases, containers, processes).
+
+Two things are separate throughout:
+
+- **The project**: the repository the cards are about. Any language, any test runner. Its own
+  `AGENTS.md`, `CONTRIBUTING.md` and CI say how to build, test and merge it.
+- **The board**: where the cards live. This skill documents
+  [KanbanOS](https://github.com/jymchng/kanbanos-platform). With another board, keep the rules
+  and stages, and use that board's API for listing cards, transitions, comments and events. If
+  it has no events, poll its card list instead.
 
 Read the whole file before starting. Load the reference files when the matching stage needs more detail.
 
@@ -30,7 +39,7 @@ These are the contract. Copy them verbatim into every subagent prompt where rele
 | **Targeted local tests** | required | An implementer tests only the files/packages it changed locally. It does **not** run the full suite. The orchestrator deconflicts with the base branch and the **full suite runs on CI** before merge. |
 | **Never idle** | required | After every completion, check the idle count and assign the next card. If no card is left, author new performance/ergonomics cards. |
 | **Clean as you go** | required | Delete stale worktrees and merged branches, stop temp DBs/containers, kill leftover test processes. Never delete a worktree a running agent still owns. |
-| **Throwaway DBs** | required | Integration tests run against a database you create and drop. Never against the deployed KanbanOS database. |
+| **Throwaway DBs** | required | Integration tests run against a database you create and drop. Never against a deployed database, the board's included. |
 | **No secrets** | required | Never print, log, commit or paste API keys, tokens or credential-store contents. Reference an env file by path instead. |
 | **No force-push** | required | Update branches by merging the base branch; never rewrite a shared branch. |
 
@@ -44,14 +53,16 @@ Check the environment before touching anything:
 
 ```bash
 id
-which git gh go docker node npm pnpm python3
+which git gh python3 curl      # plus whatever the project needs
 gh auth status
-docker version --format '{{.Server.Version}}'
-docker compose version
+docker version --format '{{.Server.Version}}'   # only if the board or the tests need it
 ```
 
 Record:
-- the repository root you will work in,
+- the project's repository root and the branch its PRs target,
+- its commands, from its own docs and CI files: format, lint, build, targeted test, full suite,
+- its shared numbered or generated files (migrations, lockfiles, generated code), which parallel
+  PRs will collide on,
 - whether `gh` is authenticated for the target repo,
 - the current subagent ledger (`SPAWNED`, `ACTIVE`, `IDLE`),
 - any pre-existing worktrees, containers or test processes.
@@ -60,45 +71,16 @@ If `gh` is not authenticated, stop and ask for credentials. Do not guess.
 
 ---
 
-## Stage 1 - Deploy KanbanOS
+## Stage 1 - Get the board running
 
-Use the repository's own README/Makefile as the source of truth. The generic Compose flow is:
+If the board already runs, check its health and reuse it. Do not redeploy it to look busy.
 
-```bash
-cd <kanbanos-repo>
-docker compose up -d postgres
+If it does not, deploy it by its own README or Makefile; that is the source of truth. How to
+start KanbanOS with Docker Compose, its default ports and the health check are in
+[references/kanbanos-api.md](references/kanbanos-api.md#deploying).
 
-# Apply every migration, including the demo seed. Do not use a -seed flag
-# unless the current migrate binary actually defines it.
-docker compose run --rm migrate \
-  -database "postgres://kanbanos:kanbanos@postgres:5432/kanbanos?sslmode=disable" up
-
-docker compose up -d --no-deps server worker web
-docker compose ps
-```
-
-Default ports from the repository's `docker-compose.yml`:
-
-| Service | Port |
-| --- | --- |
-| REST/WebSocket API | `8080` |
-| Web UI (nginx) | `3000` |
-| Server metrics | `9090` |
-| Worker metrics | `9091` |
-| PostgreSQL | `5432` |
-
-Verify, do not assume:
-
-```bash
-curl -fsS http://localhost:8080/api/v1/health
-curl -sS -X POST http://localhost:8080/api/v1/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"tenant_slug":"<demo-tenant>","username":"<demo-user>","password":"<demo-password>"}'
-```
-
-Use the demo credentials documented by the KanbanOS README of the checkout in front of you, or create your own tenant. Never hardcode a password you have not verified.
-
-If the deployment is already running, do not redeploy it just to look busy. Check health and reuse it.
+Verify that you can sign in before you continue. Use credentials the operator gave you or
+the demo ones its README documents. Never hardcode a password you have not verified.
 
 ---
 
@@ -128,8 +110,8 @@ Keep a table like this in your working notes and update it after every spawn or 
 
 | Session id | Project | Current card | State | Spawn order |
 | --- | --- | --- | --- | --- |
-| `ses_...` | KanbanOS | #41 | working | 1 |
-| `ses_...` | FDX | parity-input | working | 2 |
+| `ses_...` | `<project>` | #41 | working | 1 |
+| `ses_...` | `<project>` | #42 | working | 2 |
 | `ses_...` | - | - | idle | 3 |
 
 Decision procedure after every completion:
@@ -182,19 +164,19 @@ Orchestrator rules:
 Every implementation subagent gets this contract:
 
 ```text
-You are working on KanbanOS card #<n>: <title> (id <uuid>).
+You are working on <project> card #<n>: <title> (id <uuid>).
 
-Work in your own worktree from current origin/main:
-  git -C <kanbanos-repo> worktree add <worktree-root>/card-<n> -b card-<n>-<slug> origin/main
+Work in your own worktree from the current base branch:
+  git -C <repo> worktree add <worktree-root>/card-<n> -b card-<n>-<slug> origin/<base>
 
 Rules:
 - Read the repo's AGENTS.md first.
 - Implement the card exactly; do not expand scope.
-- Test ONLY what you changed, locally: gofmt on changed Go files, go vet on affected
-  packages, `go test ./<changed packages>` (never `go test ./...`), and only the
-  changed Vitest files (never the full web suite). A web typecheck is allowed.
-- Do NOT run the full suite locally: no full `go test ./...`, no full integration
-  suite, no full Vitest run, no full visual-regression run.
+- Test ONLY what you changed, locally: <format command> and <lint command> on the
+  changed files, and <targeted test command> for the changed packages or files.
+  A build or typecheck is allowed.
+- Do NOT run the full suite locally: not <full test command>, no full integration,
+  end-to-end or visual run.
 - If a focused integration test is genuinely required, run it only against a
   throwaway database you create and drop. Never the deployed DB.
 - Commit locally, push the branch, and open a PR against the target branch
@@ -233,18 +215,18 @@ Evidence required: <test output, EXPLAIN, screenshot, benchmark>
 
 Type-specific requirements:
 
-- **Performance:** a before/after measurement, a benchmark or `EXPLAIN` before/after, and the dataset size. "Faster" without a number is not a card.
-- **Ergonomics:** empty, loading, error and success states; keyboard path; ARIA/focus behavior; a test for each.
-- **Correctness/security:** a failing test first, tenant scoping, and a negative case.
+- **Performance:** a before/after measurement (benchmark, profile, query plan) and the size of the data. "Faster" without a number is not a card.
+- **Ergonomics:** for a UI, the empty, loading, error and success states, the keyboard path and focus behavior; for a CLI or API, the messages, exit codes and errors. A test for each.
+- **Correctness/security:** a failing test first, access checks where they apply, and a negative case.
 - **Docs/test-only:** the exact command that proves it.
 
 When the board runs dry, create cards from:
 - open review findings left non-blocking,
 - benchmark/query-plan gaps,
 - TODO/FIXME and "known gaps" docs,
-- competitor research (Linear, Jira, Asana, Trello and similar products): keyboard-first flows, cycles/sprints, triage, analytics, workload, saved views, offline/PWA, templates, bulk actions, dependencies, automation.
+- research into comparable products and what their users rely on.
 
-Research-derived cards must cite what they borrowed and why it fits KanbanOS.
+Research-derived cards must cite what they borrowed and why it fits the project.
 
 ---
 
@@ -253,7 +235,7 @@ Research-derived cards must cite what they borrowed and why it fits KanbanOS.
 One agent should own the merge queue. Concurrent mergers race on the "branch must be up to date" rule.
 
 The merge owner is also the **deconflict owner**: it merges the base branch into each PR
-branch, resolves conflicts, keeps migration numbers unique, and merges only after the
+branch, resolves conflicts, keeps shared numbers (such as migrations) unique, and merges only after the
 **full CI suite** passes. Target `main` by default, or `dev` when the user/repo uses a
 development branch - one target, never both.
 
@@ -274,7 +256,7 @@ Triage:
 | `DIRTY`/`CONFLICTING` | Resolve conflicts in a worktree, run tests, push normally. |
 | Failing checks | Fix or send back to the owning card agent. Never merge red. |
 
-Detailed playbook, including the local merge-train technique and migration-number collisions: [references/merge-train.md](references/merge-train.md). The worker/CI split is in [references/test-and-merge-policy.md](references/test-and-merge-policy.md).
+Detailed playbook, including the local merge-train technique and collisions of numbered files: [references/merge-train.md](references/merge-train.md). The worker/CI split is in [references/test-and-merge-policy.md](references/test-and-merge-policy.md).
 
 ---
 
@@ -285,27 +267,28 @@ After every merge, and at least once per batch:
 ```bash
 # Worktrees and branches
 git -C <repo> worktree list
-git -C <repo> worktree remove --force <merged-worktree>
-git -C <repo> branch -d <merged-branch>
+git -C <repo> fetch origin
+git -C <worktree> status --porcelain                              # must print nothing
+git -C <repo> merge-base --is-ancestor <branch> origin/<base>     # must succeed (not after a squash merge)
+git -C <repo> worktree remove <merged-worktree>                   # refuses if files would be lost
+git -C <repo> branch -d <merged-branch>                          # refuses if not merged
 git -C <repo> worktree prune
 
 # Containers and temp DBs
 docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 docker rm -f <temp-db-container>
 
-# Processes
-ps -eo pid,etime,cmd --sort=etime | grep -E 'fdx-session|kanbanos-(server|worker)|go test|vitest|merge-loop' | grep -v grep
-
-# Deployed DB sanity (only after deleting test leftovers)
-# SELECT workspace_id,next_number FROM workspace_sequences;
-# SELECT number,id,title FROM tasks WHERE number > <real-max>;
+# Processes: look for leftovers of the project's test and dev commands
+ps -eo pid,etime,cmd --sort=etime | grep -E '<test runner>|<dev server>' | grep -v grep
 ```
 
 Rules:
 - Never remove a worktree or branch a running agent still owns.
+- Never add `--force` to `worktree remove`, or use `branch -D`. If git refuses, there is work in it: look at it, commit and push it, or ask.
+- Remove containers and stop processes only if this session or its agents started them. Name them so that you can tell.
 - Drop every throwaway database you created.
-- If a test polluted the deployed DB, delete the test rows, delete orphan `workflow_instances`/`workflow_transition_history`, then reset `workspace_sequences.next_number` to `max(real number)+1`.
-- Keep the deployed server/worker/postgres containers.
+- If a test wrote into the board, cancel or delete the test cards through its API, and tell the operator. Do not edit its database by hand without their approval.
+- Keep the board and every deployed service running.
 
 ---
 
@@ -317,7 +300,6 @@ End each round with a compact report:
 Budget: SPAWNED <n>/MAX_TOTAL, ACTIVE <n>, IDLE <n>
 Cards:   created ..., in progress ..., merged ...
 PRs:     merged (<commits>), blocked (<reasons>)
-FDX:     parity tasks merged ...
 Cleanup: worktrees removed, temp DBs dropped, processes killed
 Blockers: ...
 ```
@@ -331,12 +313,14 @@ A claim without evidence is not a result. Include the PR URL, merge commit, chec
 - Spawning a new agent while an idle one could take the card.
 - Claiming "10 active" by counting completed sessions.
 - Merging without watching CI.
-- Running integration tests against the deployed database.
-- Leaving test cards or inflated workspace sequences behind.
-- Three PRs each adding migration `000019`.
+- Running integration tests against a deployed database.
+- Leaving test cards behind on the board.
+- Three PRs each adding a migration with the same number.
 - Force-pushing a shared branch to beat the up-to-date rule.
 - Keeping a worktree "just in case" after its PR merged.
-- Editing a historical migration instead of adding a new one.
+- Editing a migration that has already been applied instead of adding a new one.
+- Forcing a worktree away because git refused to remove it.
+- Re-running CI until a flaky test passes.
 - Reporting a local commit as "done" when the card requires a merged PR.
 - An implementer running the full suite locally instead of its changed files.
 - An implementer merging its own PR or deconflicting with the base branch.
