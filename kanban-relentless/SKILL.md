@@ -35,7 +35,8 @@ These are the contract. Copy them verbatim into every subagent prompt where rele
 | --- | --- | --- |
 | **Hard budget** | `MAX_TOTAL = 15` | Never spawn more than 15 subagents *altogether* in one session. The cap is cumulative, not concurrent. Track it in a ledger. |
 | **Minimum active** | `MIN_ACTIVE = 10` | At all times, try to have at least 10 subagents non-idle. Reach it by **reusing idle sessions**, never by exceeding `MAX_TOTAL`. |
-| **Merged PR** | required | Every card must end in a **merged PR** to the GitHub repo with **passing CI**. A local commit is not done. |
+| **Merged PR** | required | Every card must end in a **merged PR** to the GitHub repo with **passing CI**. A local commit or an opened PR is not done. |
+| **Orchestrator owns merge outcomes** | required | The orchestrator is accountable for draining the PR queue: deconflict, review/triage, keep migration numbers unique, run the full suite on CI, and merge the good PRs. It does not stop at "PR opened". |
 | **Targeted local tests** | required | An implementer tests only the files/packages it changed locally. It does **not** run the full suite. The orchestrator deconflicts with the base branch and the **full suite runs on CI** before merge. |
 | **Never idle** | required | After every completion, check the idle count and assign the next card. If no card is left, author new performance/ergonomics cards. |
 | **Clean as you go** | required | Delete stale worktrees and merged branches, stop temp DBs/containers, kill leftover test processes. Never delete a worktree a running agent still owns. |
@@ -232,12 +233,44 @@ Research-derived cards must cite what they borrowed and why it fits the project.
 
 ## Stage 7 - Merge operations
 
-One agent should own the merge queue. Concurrent mergers race on the "branch must be up to date" rule.
+The orchestrator's end goal is **high-quality PRs merged**, not PRs opened. Treat the merge
+queue as the primary work queue and keep draining it until it is empty or every remaining
+PR has a documented, real blocker.
+
+One agent should own the merge queue. Concurrent merge owners race on the "branch must be
+up to date" rule and can keep every PR stuck in BEHIND forever; prefer one merge owner, or
+give each owner a disjoint PR set and accept that they must re-sync after each other's
+merges.
 
 The merge owner is also the **deconflict owner**: it merges the base branch into each PR
-branch, resolves conflicts, keeps shared numbers (such as migrations) unique, and merges only after the
-**full CI suite** passes. Target `main` by default, or `dev` when the user/repo uses a
-development branch - one target, never both.
+branch, resolves conflicts, keeps shared numbers (such as migrations) unique, and merges only
+after the **full CI suite** passes. Target `main` by default, or `dev` when the user/repo
+uses a development branch - one target, never both.
+
+### Quality gates before any merge
+
+- The PR has a clear, scoped change and a description that matches the diff.
+- It has at least one independent review (or the merge owner has reviewed it when no
+  reviewer exists), and blocking findings are fixed or explicitly deferred with reasons.
+- The **full CI suite** is green on the final head - not a subset, not an earlier head.
+- Migration/file numbers are unique against the base branch.
+- No secrets, debug leftovers, or unrelated changes.
+- Docs/CHANGELOG are updated when behavior changes.
+- Conflict resolutions keep both sides' intent; re-run the focused tests for each
+  conflicted area after resolving.
+
+### Merge queue protocol
+
+1. Snapshot the queue (`gh pr list` with mergeable, mergeStateStatus, reviewDecision,
+   statusCheckRollup).
+2. Classify each PR: ready, needs review, needs fix, needs re-sync, or blocked.
+3. Fix or send back the blockers; re-review after every push.
+4. Merge **one at a time**, re-syncing the next PR after each merge.
+5. If the queue races faster than it drains, switch to a **merge train** (one integration
+   branch containing the ready PRs, merged as a single PR) instead of fighting the
+   up-to-date rule.
+6. After the batch: verify `main`, confirm the PRs are MERGED, and clean up worktrees,
+   branches, temp DBs and processes.
 
 For every open PR collect:
 
@@ -323,5 +356,10 @@ A claim without evidence is not a result. Include the PR URL, merge commit, chec
 - Re-running CI until a flaky test passes.
 - Reporting a local commit as "done" when the card requires a merged PR.
 - An implementer running the full suite locally instead of its changed files.
+- Treating an opened PR as the deliverable and walking away.
+- Several merge owners racing each other and keeping every PR permanently BEHIND.
+- Leaving approved, green PRs open because "the branch keeps moving" instead of using a merge train.
+- Merging without an independent review or with unresolved blocking findings.
+- Declaring the queue drained while a PR is still open without a documented blocker.
 - An implementer merging its own PR or deconflicting with the base branch.
 - Merging before the full CI suite is green.
