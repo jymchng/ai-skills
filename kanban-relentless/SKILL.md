@@ -39,7 +39,7 @@ These are the contract. Copy them verbatim into every subagent prompt where rele
 | **Orchestrator owns merge outcomes** | required | The orchestrator is accountable for draining the PR queue: deconflict, review/triage, keep migration numbers unique, run the full suite on CI, and merge the good PRs. It does not stop at "PR opened". |
 | **Targeted local tests** | required | An implementer tests only the files/packages it changed locally. It does **not** run the full suite. The orchestrator deconflicts with the base branch and the **full suite runs on CI** before merge. |
 | **Never idle** | required | After every completion, check the idle count and assign the next card. If no card is left, author new performance/ergonomics cards. |
-| **Clean as you go** | required | Delete stale worktrees and merged branches, stop temp DBs/containers, kill leftover test processes. Never delete a worktree a running agent still owns. |
+| **Regular cleanup** | required | Clean up on a cadence - after every merge batch and before starting new cards - not just at the end: stale worktrees, merged branches, throwaway DBs, test containers, leftover processes and stale scripts/logs. Never delete a worktree a running agent still owns. Full checklist: [references/cleanup.md](references/cleanup.md). |
 | **Throwaway DBs** | required | Integration tests run against a database you create and drop. Never against a deployed database, the board's included. |
 | **No secrets** | required | Never print, log, commit or paste API keys, tokens or credential-store contents. Reference an env file by path instead. |
 | **No force-push** | required | Update branches by merging the base branch; never rewrite a shared branch. |
@@ -294,6 +294,8 @@ Detailed playbook, including the local merge-train technique and collisions of n
 ---
 
 ## Stage 8 - Cleanup
+
+Cleanup is a recurring duty, not a final step. Do it after every merge batch, before starting new cards, when the disk fills, and at the end of a session. The full decision procedure - what is safe to remove, how to prove ownership, and what must be preserved - is in [references/cleanup.md](references/cleanup.md).
 
 After every merge, and at least once per batch:
 
