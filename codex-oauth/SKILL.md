@@ -1,9 +1,9 @@
 ---
-name: chatgpt-oauth
+name: codex-oauth
 description: Help implement or troubleshoot ChatGPT account sign-in for Codex CLI, Codex App Server, or a registered Sign in with ChatGPT app. Use for device-code login, browser OAuth with PKCE and loopback or HTTPS callbacks, account session renewal, or diagnosing model access after ChatGPT sign-in.
 ---
 
-# ChatGPT OAuth
+# Codex OAuth
 
 Identify the client, issuer, environment, and goal before choosing endpoints. Find the existing login entry point, where state and credentials live, and the first failing step.
 
